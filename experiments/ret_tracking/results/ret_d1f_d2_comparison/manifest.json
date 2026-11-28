@@ -1,0 +1,9 @@
+{
+  "experiment": "RET-D1-F & D2",
+  "git_commit": "9d4a3265bcadd6524801bbc39394417f315a9a15",
+  "v_grid_kms": [
+    0.0,
+    2000.0,
+    20.0
+  ]
+}
