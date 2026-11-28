@@ -160,7 +160,8 @@ def run_full_standard(config, *, until: str, run_dir, visualize=None):
     save()
     try:
         first = children / "01_02_preprocessing_detection"
-        execute_to_gates(config, until="detection", run_dir=first, visualize="off")
+        execute_to_gates(config, until="detection", run_dir=first, visualize="off",
+                         p16_visualize=config.vis_mode("detection", visualize))
         verify_stage(first, "preprocessing")
         verify_stage(first, "detection")
         for name in ("preprocessing", "detection"):
