@@ -1,0 +1,16 @@
+{
+  "experiment": "RET-D1",
+  "description": "Dominant Propagation Detection Using Continuous Score Volumes",
+  "timestamp": "2026-11-28T12:14:46.635324",
+  "velocity_grid_kms": {
+    "min": -500.0,
+    "max": 2000.0,
+    "step": 10.0,
+    "n_bins": 251
+  },
+  "datasets": [
+    "20101212",
+    "20240503",
+    "20240510"
+  ]
+}

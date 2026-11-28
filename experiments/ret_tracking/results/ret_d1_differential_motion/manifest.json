@@ -1,0 +1,10 @@
+{
+  "experiment": "RET-D1-D",
+  "description": "Differential Motion Evidence Against Stationary Hypotheses",
+  "timestamp": "2026-11-28T12:36:44.610889",
+  "datasets": [
+    "20101212",
+    "20240503",
+    "20240510"
+  ]
+}

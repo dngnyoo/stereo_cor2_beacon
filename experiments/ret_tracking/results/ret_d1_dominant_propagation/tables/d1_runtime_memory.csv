@@ -1,0 +1,4 @@
+dataset_id,n_frames,total_elapsed_sec,sec_per_observation,peak_memory_mb
+20101212,63,78.63,1.248,1461.46
+20240503,138,234.95,1.703,1554.81
+20240510,138,237.92,1.724,1730.67

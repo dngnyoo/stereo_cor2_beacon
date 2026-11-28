@@ -1,0 +1,16 @@
+{
+  "experiment": "RET-D1-E",
+  "git_commit": "9d4a3265bcadd6524801bbc39394417f315a9a15",
+  "command": "PYTHONPATH=. /home/aababc/stereo_cor2_clean/.venv/bin/python experiments/ret_tracking/run_d1e_real_data_evaluation.py",
+  "v_grid_kms": [
+    0.0,
+    2000.0,
+    10.0
+  ],
+  "win_hours_primary": 6.0,
+  "datasets": [
+    "20101212",
+    "20240503",
+    "20240510"
+  ]
+}
