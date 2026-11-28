@@ -44,3 +44,7 @@ Thumbs.db
 # Consolidation regression: locally preserved visual artifacts
 /experiments/consolidation_validation/**/*.png
 /experiments/consolidation_validation/**/*.gif
+/experiments/ret_tracking/results/ret_v2_elapsed_time/**/*.png
+/experiments/ret_tracking/results/ret_v2_elapsed_time/**/*.gif
+/experiments/ret_tracking/results/signed_evidence_diagnostics/**/*.png
+/experiments/ret_tracking/results/signed_evidence_diagnostics/**/*.gif

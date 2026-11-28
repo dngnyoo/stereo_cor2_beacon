@@ -1,0 +1,4 @@
+dataset_id,display_name,spacecraft,instrument,n_pairs_total,n_valid_observations,n_warmup_observations,n_eval_observations,cadence_median_min,n_large_gaps,solar_center_sx,solar_center_sy,rsun_px,occulter_inner_radius_px,coronagraph_r_min_px,coronagraph_fov_max_px,total_active_c0_patches
+20101212,2010-12-12 (Reference Benchmark),STEREO-A,COR2,63,31,30,33,30.0,1,126.6180326266,127.5027292716799,8.163,16.326,22.0,122.5,4697
+20240503,2024-05-03 (Solar Max Precursor),STEREO-A,COR2,138,89,95,43,30.0,1,126.6177401744,127.51456147154988,8.519214794390491,17.038429588780982,22.0,122.5,15861
+20240510,2024-05-10 (Solar Max Superstorm),STEREO-A,COR2,138,78,95,43,30.0,12,126.61816555998,127.51565240554987,8.525012615299058,17.050025230598116,22.0,122.5,13249

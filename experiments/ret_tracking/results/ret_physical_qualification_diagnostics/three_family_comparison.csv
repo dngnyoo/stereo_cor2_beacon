@@ -1,0 +1,48 @@
+domain,metric_key,metric_description,unit,FAM_T40,FAM_T41,FAM_T51
+Lifecycle & Kinematics,hits,Total Observations (Hits),count,7.0,16.0,9.0
+Lifecycle & Kinematics,duration_hours,Observed Duration,hours,3.0000002777777777,7.499999722222222,4.499999722222222
+Lifecycle & Kinematics,first_pair_index,First Observed Pair,pair,33.0,33.0,43.0
+Lifecycle & Kinematics,last_pair_index,Last Observed Pair,pair,39.0,48.0,52.0
+Lifecycle & Kinematics,r_front_start_px,Initial Observed Radius,px,36.06999969482422,34.060001373291016,39.084999084472656
+Lifecycle & Kinematics,r_front_end_px,Final Observed Radius,px,95.36499786376952,122.5,75.26499938964844
+Lifecycle & Kinematics,r_front_max_px,Maximum Front Radius,px,95.36499786376952,122.5,75.26499938964844
+Lifecycle & Kinematics,net_radial_displacement_px,Net Radial Displacement,px,59.2949981689453,88.43999862670898,36.18000030517578
+Lifecycle & Kinematics,max_radial_displacement_px,Maximum Radial Displacement,px,59.2949981689453,88.43999862670898,36.18000030517578
+Lifecycle & Kinematics,total_path_length_px,Total Radial Path Length,px,59.2949981689453,88.43999862670898,36.18000030517578
+Lifecycle & Kinematics,mean_v_instant_px_hr,Mean Instantaneous Velocity,px/hr,16.941432993906254,11.055001294002796,7.258333356151354
+Lifecycle & Kinematics,max_v_instant_px_hr,Peak Instantaneous Velocity,px/hr,26.130208117764525,20.100017270191888,12.060011887994886
+Lifecycle & Kinematics,mean_v_smoothed_px_hr,Mean Smoothed Velocity,px/hr,17.973333309725952,10.812868235351555,7.581120051516927
+Lifecycle & Kinematics,outward_consistency_fraction,Outward Consistency Fraction,fraction,1.0,1.0,1.0
+Lifecycle & Kinematics,mean_prediction_residual_px,Mean Motion Prediction Residual,px,4.637678020301063,2.6379671657150894,1.7803349897577645
+Lifecycle & Kinematics,fov_censored_frames,FOV-Censored Observations (>=122.5px),count,0.0,3.0,0.0
+Directional Geometry,cpa_mean_deg,Mean CPA,deg,106.9375,46.89258074760437,162.82751973470053
+Directional Geometry,cpa_jitter_deg,CPA Stability (Std Dev / Jitter),deg,1.3526555075952593,4.09173910350365,7.120910322915099
+Directional Geometry,pa_width_mean_deg,Mean Angular Lobe Width,deg,79.42857142857143,42.625,34.44444444444444
+Directional Geometry,pa_width_max_deg,Maximum Angular Lobe Width,deg,102.0,62.0,56.0
+Signed Evidence (Full Radial),median_s1_delta_r_peak_px,S1 Peak Separation (Pos - Neg),px,23.1150016784668,9.547502517700195,12.05999755859375
+Signed Evidence (Full Radial),median_s1_delta_r_centroid_px,S1 Centroid Separation,px,11.26462173461914,17.91733741760254,7.236652374267578
+Signed Evidence (Full Radial),median_s2_delta_r_peak_px,S2 PA-wise Peak Separation,px,13.064998626708984,9.798749446868896,9.045000076293944
+Signed Evidence (Full Radial),median_s2_delta_r_centroid_px,S2 PA-wise Centroid Separation,px,9.948076248168944,20.372517585754395,12.235147476196287
+Signed Evidence (Full Radial),median_s2_optimal_lag_px,S2 Optimal Cross-Correlation Lag,px,16.079986572265625,9.044992446899414,14.069988250732422
+Signed Evidence (Full Radial),mean_s2_max_correlation,Mean Maximum Cross-Correlation,corr,0.893701549087252,0.7795611936599016,0.7711752553780874
+Signed Evidence (Full Radial),mean_s2_joint_eligibility_fraction,Joint PA Eligibility Fraction,fraction,0.956061494365188,0.9591892281105991,0.9960317460317462
+Signed Evidence (Full Radial),mean_s2_q_lag_outward,Fraction PA Outward Consistent (Lag > 0),fraction,0.9058794171576127,0.763548516575266,0.8292929582489266
+Signed Evidence (Full Radial),mean_s2_q_peak_outward,Fraction PA Outward Consistent (Peak > 0),fraction,0.7471513485777086,0.7939793496109089,0.8191750534371793
+Signed Evidence (Full Radial),mean_s2_contiguous_outward_deg,Mean Longest Contiguous Outward Arc,deg,54.857142857142854,30.8125,21.88888888888889
+Signed Evidence (Full Radial),max_s2_contiguous_outward_deg,Peak Longest Contiguous Outward Arc,deg,87.0,58.0,36.0
+Signed Evidence (Full Radial),mean_s2_contiguous_coverage_fraction,Contiguous Outward / Lobe Width,fraction,0.7064449458430307,0.6846653514882103,0.659526676167543
+Signed Evidence (Full Radial),temporal_consistency_lag,Temporal Consistency (Fraction Obs Lag > 0),fraction,1.0,0.75,0.8888888888888888
+Signed Evidence (Front Window),r1_medium_optimal_lag_px,R1 Medium Window (±25px) Optimal Lag,px,14.07,9.045,8.04
+Signed Evidence (Front Window),r1_medium_q_lag,R1 Medium Outward Fraction (Lag > 0),fraction,0.8022857142857144,0.6890625,0.6613333333333333
+Spatial Patch Support,total_assigned_patches,Total Assigned Detection Patches,patches,454.0,1057.0,107.0
+Spatial Patch Support,mean_patches_per_frame,Mean Assigned Patches per Frame,patches/fr,64.85714285714286,66.0625,11.88888888888889
+Spatial Patch Support,max_patches_per_frame,Peak Assigned Patches in Single Frame,patches,118.0,122.0,39.0
+Spatial Patch Support,frames_ge_10_patches,Frames with >= 10 Patches,count,7.0,15.0,4.0
+Spatial Patch Support,patch_count_cv,Patch Count Coefficient of Variation,ratio,0.5441554059850164,0.5350856549644372,1.0583467414498742
+Spatial Patch Support,mean_valid_lobe_area_patches,Mean Valid Lobe Area,patch units,166.28571428571428,122.0,40.888888888888886
+Spatial Patch Support,mean_patch_coverage_fraction,Mean Patch Coverage of Lobe Area,fraction,0.528037346453608,0.5934308173110561,0.2382679779867661
+Spatial Patch Support,max_patch_coverage_fraction,Peak Patch Coverage of Lobe Area,fraction,0.813953488372093,0.8461538461538461,0.5492957746478874
+Spatial Patch Support,mean_largest_cluster_patches,Mean Largest Connected Patch Cluster,patches,57.142857142857146,61.1875,10.444444444444445
+Spatial Patch Support,max_largest_cluster_patches,Peak Largest Connected Patch Cluster,patches,118.0,118.0,33.0
+Spatial Patch Support,mean_primary_cluster_fraction,Primary Connected Component Fraction,fraction,0.9062332798287854,0.9445634893742103,0.5715303215303216
+Spatial Patch Support,mean_fragmentation_components,Mean Number of Connected Components,count,2.0,2.375,1.4444444444444444

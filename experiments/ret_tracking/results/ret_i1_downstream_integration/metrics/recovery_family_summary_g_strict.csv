@@ -1,0 +1,4 @@
+family_id,total_orig_detected_patches,total_newly_recovered_patches,total_final_patches,overall_expansion_ratio,active_pairs_orig,active_pairs_final,pairs_with_recovery_expansion,total_patches_outside_ret_angular_bounds,total_patches_outside_ret_radial_bounds,total_unassigned_detection_recovered
+FAM_T40,454,837,1291,2.844,7,7,7,373,154,25
+FAM_T41,1057,549,1606,1.519,16,16,16,241,190,74
+FAM_T51,107,288,395,3.692,6,6,6,164,35,32

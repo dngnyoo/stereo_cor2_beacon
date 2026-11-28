@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-11-26T14:14:41.802362",
+  "starting_commit": "9d4a3265bcadd6524801bbc39394417f315a9a15",
+  "modified_files": [
+    "experiments/ret_tracking/ret_tracker.py"
+  ],
+  "new_files": [
+    "tests/test_ret_v2_time.py",
+    "experiments/ret_tracking/run_ret_v2_experiment.py"
+  ],
+  "dataset": "runs/dual_archive_20101212/preprocessed",
+  "n_frames": 63,
+  "variants": [
+    "RET-B0",
+    "RET-Time",
+    "RET-V1",
+    "RET-V2"
+  ],
+  "runtimes_seconds": {
+    "RET-B0": 0.4131947380010388,
+    "RET-Time": 0.4171388520007895,
+    "RET-V1": 0.4250382909995096,
+    "RET-V2": 0.42504212699714117
+  },
+  "artifacts_generated": {
+    "metrics": [
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_v2_elapsed_time/metrics/full_sequence_comparison.csv",
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_v2_elapsed_time/metrics/pair33_49_candidate_diagnostics.csv",
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_v2_elapsed_time/metrics/tracks_RET_B0.csv",
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_v2_elapsed_time/metrics/tracks_RET_Time.csv",
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_v2_elapsed_time/metrics/tracks_RET_V1.csv",
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_v2_elapsed_time/metrics/tracks_RET_V2.csv"
+    ],
+    "animations": [
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_v2_elapsed_time/animations/ret_v2_4way_full_sequence.gif",
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_v2_elapsed_time/animations/ret_v2_event_pairs33_49.gif"
+    ],
+    "diagnostics": [
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_v2_elapsed_time/diagnostics/cme_46deg_and_track49_diagnostics.png",
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_v2_elapsed_time/diagnostics/all_variants_kinematics_and_residuals.png"
+    ]
+  }
+}

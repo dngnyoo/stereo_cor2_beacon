@@ -1,0 +1,4 @@
+family_id,track_id,orig_detected_patches,recovered_patches_added,final_patches_r1,patch_expansion_ratio,patches_outside_ret_ang_bounds,patches_outside_ret_rad_bounds,unassigned_det_patches_recovered,r0_segmented_pixels,r1_segmented_pixels,pixel_expansion_ratio,ret_mean_cpa_deg,catalog_cpa_deg_r0,catalog_cpa_deg_r1,ret_max_front_rsun,catalog_max_front_rsun_r0,catalog_max_front_rsun_r1,ret_smoothed_speed_km_s,catalog_pos_speed_km_s_r0,catalog_pos_speed_km_s_r1,catalog_speed_r2_r1
+FAM_T40,40,454,837,1291,2.844,373,154,25,5290,17766,3.358,106.9,103.0,108.1,11.68,10.3,12.58,425.5,275.1,475.9,0.957
+FAM_T41,41,1057,549,1606,1.519,241,190,74,8742,16781,1.92,46.9,44.4,45.9,15.01,15.01,15.01,256.0,312.8,268.2,0.979
+FAM_T51,51,107,288,395,3.692,164,35,32,1431,5653,3.95,162.8,172.2,163.2,9.22,8.72,10.39,179.5,238.8,231.2,0.85

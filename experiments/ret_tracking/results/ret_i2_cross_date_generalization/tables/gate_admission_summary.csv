@@ -1,0 +1,4 @@
+dataset_id,display_name,candidate_families,birth_gate_admitted,birth_gate_admission_rate,standard_size_admitted,standard_size_admission_rate,strict_size_admitted,strict_size_admission_rate,strict_admitted_families
+20101212,2010-12-12 (Reference Benchmark),75,59,0.7866666666666666,22,0.29333333333333333,3,0.04,"['FAM_T40', 'FAM_T41', 'FAM_T51']"
+20240503,2024-05-03 (Solar Max Precursor),189,144,0.7619047619047619,59,0.31216931216931215,9,0.047619047619047616,"['FAM_T09', 'FAM_T83', 'FAM_T118', 'FAM_T124', 'FAM_T148', 'FAM_T172', 'FAM_T177', 'FAM_T178', 'FAM_T181']"
+20240510,2024-05-10 (Solar Max Superstorm),130,113,0.8692307692307693,37,0.2846153846153846,8,0.06153846153846154,"['FAM_T48', 'FAM_T63', 'FAM_T72', 'FAM_T101', 'FAM_T104', 'FAM_T107', 'FAM_T108', 'FAM_T119']"

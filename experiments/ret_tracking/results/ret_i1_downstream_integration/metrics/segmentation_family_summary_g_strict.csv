@@ -1,0 +1,4 @@
+family_id,r0_segmented_pixels,r1_segmented_pixels,pixel_expansion_ratio,r0_max_pixels_in_frame,r1_max_pixels_in_frame,r0_active_pairs,r1_active_pairs
+FAM_T40,5290,17766,3.358,1306,3831,7,7
+FAM_T41,8742,16781,1.92,915,2040,16,16
+FAM_T51,1431,5653,3.95,440,1409,6,6

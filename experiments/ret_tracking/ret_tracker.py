@@ -36,8 +36,9 @@ from experiments.ret_tracking.ret_evidence_engine import (
 @dataclass
 class RETConfig:
     """Configuration for Radial Evidence Tracker (RET)."""
-    variant: str = "RET-1"  # 'RET-0', 'RET-1', 'RET-2', 'RET-3', 'RET-B0', 'RET-V1'
+    variant: str = "RET-1"  # 'RET-0', 'RET-1', 'RET-2', 'RET-3', 'RET-B0', 'RET-V1', 'RET-Time', 'RET-V2'
     lobe_width_mode: str = "prominence"  # 'prominence' or 'valley_symmetric'
+    elapsed_time_mode: str = "legacy_global"  # 'legacy_global' or 'track_specific'
     sigma_s: float = 2.0  # Gaussian spreading scale (0.0 = raw)
     evidence_formulation: str = "positive"  # 'positive' or 'compressed'
     min_prominence: float = 3.0  # Angular peak prominence threshold
@@ -65,10 +66,19 @@ class RETConfig:
     gating_cost_threshold: float = 40.0  # Max acceptable association cost
 
     def __post_init__(self):
+        # Configure preset variants
         if self.variant == "RET-B0":
             self.lobe_width_mode = "prominence"
+            self.elapsed_time_mode = "legacy_global"
+        elif self.variant == "RET-Time":
+            self.lobe_width_mode = "prominence"
+            self.elapsed_time_mode = "track_specific"
         elif self.variant == "RET-V1":
             self.lobe_width_mode = "valley_symmetric"
+            self.elapsed_time_mode = "legacy_global"
+        elif self.variant == "RET-V2":
+            self.lobe_width_mode = "valley_symmetric"
+            self.elapsed_time_mode = "track_specific"
 
 
 @dataclass
@@ -99,6 +109,8 @@ class RETTrackObservation:
     right_valley_dist_deg: Optional[float] = None
     selected_half_width_deg: Optional[float] = None
     fallback_used: bool = False
+    dt_frame_hours: float = 0.5
+    dt_track_hours: float = 0.5
 
 
 @dataclass
@@ -353,11 +365,19 @@ class RadialEvidenceTracker:
                 trk = self.tracks[tid]
                 last_obs = trk.latest
 
+                # Calculate track-specific elapsed time since last successful observation
+                dt_track_sec = (timestamp - last_obs.timestamp).total_seconds()
+                dt_track_val = max(0.01, dt_track_sec / 3600.0)
+                if self.config.elapsed_time_mode == "track_specific":
+                    dt_eff = dt_track_val
+                else:
+                    dt_eff = dt_hours
+
                 # Predict expected front radius
-                if self.config.variant in ("RET-2", "RET-3", "RET-B0", "RET-V1"):
+                if self.config.variant in ("RET-2", "RET-3", "RET-B0", "RET-V1", "RET-Time", "RET-V2"):
                     # Discovered motion prediction
                     v_pred = trk.current_vr if abs(trk.current_vr) > 0.1 else 10.0
-                    r_pred = last_obs.r_front_px + v_pred * dt_hours
+                    r_pred = last_obs.r_front_px + v_pred * dt_eff
                 else:
                     # RET-1: static front continuity
                     r_pred = last_obs.r_front_px
@@ -370,7 +390,7 @@ class RadialEvidenceTracker:
 
                     # 2. Front radial displacement gate
                     dr = cand.r_front_px - last_obs.r_front_px
-                    vr_instant = dr / dt_hours
+                    vr_instant = dr / dt_eff
 
                     if vr_instant < self.config.min_radial_velocity_px_hr:
                         continue  # Inward collapse violation
@@ -387,7 +407,7 @@ class RadialEvidenceTracker:
                     cost = 0.0
                     cost += self.config.w_pa * (d_cpa / 5.0)
 
-                    if self.config.variant in ("RET-2", "RET-3", "RET-B0", "RET-V1"):
+                    if self.config.variant in ("RET-2", "RET-3", "RET-B0", "RET-V1", "RET-Time", "RET-V2"):
                         pred_err = abs(cand.r_front_px - r_pred)
                         cost += self.config.w_front * (pred_err / 5.0)
                     else:
@@ -413,8 +433,15 @@ class RadialEvidenceTracker:
 
                     # Update track state
                     trk = self.tracks[tid]
+                    dt_track_sec = (timestamp - trk.latest.timestamp).total_seconds()
+                    dt_track_val = max(0.01, dt_track_sec / 3600.0)
+                    if self.config.elapsed_time_mode == "track_specific":
+                        dt_eff = dt_track_val
+                    else:
+                        dt_eff = dt_hours
+
                     dr = cand.r_front_px - trk.latest.r_front_px
-                    vr_instant = dr / dt_hours
+                    vr_instant = dr / dt_eff
                     vr_smooth = (
                         0.5 * trk.current_vr + 0.5 * vr_instant
                         if trk.hits >= 2
@@ -422,15 +449,15 @@ class RadialEvidenceTracker:
                     )
 
                     r_pred_val = (
-                        trk.latest.r_front_px + trk.current_vr * dt_hours
-                        if self.config.variant in ("RET-2", "RET-3", "RET-B0", "RET-V1")
+                        trk.latest.r_front_px + trk.current_vr * dt_eff
+                        if self.config.variant in ("RET-2", "RET-3", "RET-B0", "RET-V1", "RET-Time", "RET-V2")
                         else None
                     )
 
                     obs = RETTrackObservation(
                         frame_idx=frame_idx,
                         timestamp=timestamp,
-                        dt_hours=dt_hours,
+                        dt_hours=dt_eff,
                         candidate_id=cand.candidate_id,
                         cpa_deg=cand.weighted_cpa_deg,
                         peak_pa_deg=cand.peak_pa_deg,
@@ -453,6 +480,8 @@ class RadialEvidenceTracker:
                         right_valley_dist_deg=cand.right_valley_dist_deg,
                         selected_half_width_deg=cand.selected_half_width_deg,
                         fallback_used=cand.fallback_used,
+                        dt_frame_hours=dt_hours,
+                        dt_track_hours=dt_track_val,
                     )
                     trk.observations.append(obs)
                     trk.missed_count = 0
@@ -522,6 +551,8 @@ class RadialEvidenceTracker:
                         right_valley_dist_deg=cand.right_valley_dist_deg,
                         selected_half_width_deg=cand.selected_half_width_deg,
                         fallback_used=cand.fallback_used,
+                        dt_frame_hours=dt_hours,
+                        dt_track_hours=dt_hours,
                     )
                     new_track.observations.append(obs)
                     self.tracks[tid] = new_track
@@ -551,6 +582,8 @@ class RadialEvidenceTracker:
                     "frame_idx": obs.frame_idx,
                     "timestamp": obs.timestamp.isoformat() if isinstance(obs.timestamp, datetime) else str(obs.timestamp),
                     "dt_hours": obs.dt_hours,
+                    "dt_frame_hours": getattr(obs, "dt_frame_hours", obs.dt_hours),
+                    "dt_track_hours": getattr(obs, "dt_track_hours", obs.dt_hours),
                     "candidate_id": obs.candidate_id,
                     "cpa_deg": obs.cpa_deg,
                     "peak_pa_deg": obs.peak_pa_deg,

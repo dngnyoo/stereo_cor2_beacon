@@ -1,0 +1,4 @@
+dataset_id,display_name,active_c0_patches,assigned_patches,assignment_ratio,contested_patches,contested_resolved,arbitration_success_rate,ownership_runtime_sec
+20101212,2010-12-12 (Reference Benchmark),4697,2021,0.43027464338939747,24,24,1.0,1.3344032160021015
+20240503,2024-05-03 (Solar Max Precursor),15861,4474,0.28207553117710105,97,97,1.0,4.935764981993998
+20240510,2024-05-10 (Solar Max Superstorm),13249,2951,0.22273379122952675,67,67,1.0,3.509251502000552

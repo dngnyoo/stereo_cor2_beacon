@@ -1,0 +1,76 @@
+family_id,status,rejection_reason,member_count,anchor_count,member_track_ids,anchor_track_ids,first_pair_index,last_pair_index,n_active_pairs,n_size_qualified_pairs,longest_consecutive_size_qualified,consecutive_size_qualified_enabled,size_qualified_pairs,size_qualified_persistence_enabled,min_required_observed_pairs,min_required_detected_patches,max_detected_patches,max_detected_pair
+FAM_T41,ADMITTED,NONE,1,1,[41],[41],33,48,16,15,15,True,"[34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48]",True,3,10,118,44.0
+FAM_T40,ADMITTED,NONE,1,1,[40],[40],33,39,7,7,7,True,"[33, 34, 35, 36, 37, 38, 39]",True,3,10,110,36.0
+FAM_T54,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=1, total_qualified=1)",1,1,[54],[54],49,51,2,1,1,True,[51],True,3,10,56,51.0
+FAM_T51,ADMITTED,NONE,1,1,[51],[51],43,52,9,4,4,True,"[49, 50, 51, 52]",True,3,10,37,51.0
+FAM_T71,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=1, total_qualified=1)",1,1,[71],[71],59,61,2,1,1,True,[61],True,3,10,29,61.0
+FAM_T67,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=2, total_qualified=2)",1,1,[67],[67],57,63,6,2,2,True,"[60, 61]",True,3,10,17,61.0
+FAM_T69,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=1, total_qualified=1)",1,1,[69],[69],58,61,3,1,1,True,[61],True,3,10,15,61.0
+FAM_T68,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=1, total_qualified=1)",1,1,[68],[68],58,61,3,1,1,True,[60],True,3,10,14,60.0
+FAM_T50,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=1, total_qualified=1)",1,1,[50],[50],41,50,9,1,1,True,[50],True,3,10,14,50.0
+FAM_T57,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=1, total_qualified=1)",1,1,[57],[57],52,52,1,1,1,True,[52],True,3,10,13,52.0
+FAM_T65,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=1, total_qualified=1)",1,1,[65],[65],57,61,4,1,1,True,[60],True,3,10,13,60.0
+FAM_T60,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=1, total_qualified=1)",1,1,[60],[60],54,56,2,1,1,True,[54],True,3,10,12,54.0
+FAM_T73,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=1, total_qualified=1)",1,1,[73],[73],62,63,2,1,1,True,[63],True,3,10,11,63.0
+FAM_T58,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[58],[58],52,52,1,0,0,True,[],True,3,10,7,52.0
+FAM_T64,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[64],[64],57,61,4,0,0,True,[],True,3,10,7,57.0
+FAM_T53,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[53],[53],49,51,2,0,0,True,[],True,3,10,6,49.0
+FAM_T56,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[56],[56],50,51,2,0,0,True,[],True,3,10,5,50.0
+FAM_T61,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[61],[61],54,56,3,0,0,True,[],True,3,10,5,55.0
+FAM_T52,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[52],[52],45,48,3,0,0,True,[],True,3,10,5,45.0
+FAM_T49,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[49],[],41,47,7,0,0,True,[],True,3,10,4,47.0
+FAM_T45,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[45],[45],38,51,14,0,0,True,[],True,3,10,4,50.0
+FAM_T74,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[74],[74],62,63,2,0,0,True,[],True,3,10,4,62.0
+FAM_T59,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[59],[59],52,52,1,0,0,True,[],True,3,10,3,52.0
+FAM_T75,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[75],[75],62,62,1,0,0,True,[],True,3,10,3,62.0
+FAM_T62,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[62],[],54,55,2,0,0,True,[],True,3,10,2,55.0
+FAM_T70,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[70],[],59,61,2,0,0,True,[],True,3,10,2,61.0
+FAM_T66,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[66],[66],57,60,4,0,0,True,[],True,3,10,1,60.0
+FAM_T11,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[11],[11],7,12,4,0,0,True,[],True,3,10,0,
+FAM_T10,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[10],[10],7,12,4,0,0,True,[],True,3,10,0,
+FAM_T09,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[9],[],5,10,6,0,0,True,[],True,3,10,0,
+FAM_T08,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[8],[8],5,8,3,0,0,True,[],True,3,10,0,
+FAM_T07,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[7],[7],4,5,2,0,0,True,[],True,3,10,0,
+FAM_T06,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[6],[6],2,2,1,0,0,True,[],True,3,10,0,
+FAM_T05,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[5],[5],2,2,1,0,0,True,[],True,3,10,0,
+FAM_T04,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[4],[],1,1,1,0,0,True,[],True,3,10,0,
+FAM_T03,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[3],[3],1,1,1,0,0,True,[],True,3,10,0,
+FAM_T02,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[2],[2],1,1,1,0,0,True,[],True,3,10,0,
+FAM_T01,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[1],[1],1,1,1,0,0,True,[],True,3,10,0,
+FAM_T12,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[12],[12],11,11,1,0,0,True,[],True,3,10,0,
+FAM_T16,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[16],[16],15,16,2,0,0,True,[],True,3,10,0,
+FAM_T17,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[17],[],15,17,3,0,0,True,[],True,3,10,0,
+FAM_T14,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[14],[],11,11,1,0,0,True,[],True,3,10,0,
+FAM_T13,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[13],[],11,11,1,0,0,True,[],True,3,10,0,
+FAM_T43,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[43],[43],33,36,3,0,0,True,[],True,3,10,0,
+FAM_T42,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[42],[42],33,37,5,0,0,True,[],True,3,10,0,
+FAM_T38,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[38],[38],32,32,1,0,0,True,[],True,3,10,0,
+FAM_T39,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[39],[39],32,32,1,0,0,True,[],True,3,10,0,
+FAM_T37,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[37],[37],32,32,1,0,0,True,[],True,3,10,0,
+FAM_T36,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[36],[36],30,30,1,0,0,True,[],True,3,10,0,
+FAM_T34,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[34],[34],29,31,2,0,0,True,[],True,3,10,0,
+FAM_T35,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[35],[35],30,32,2,0,0,True,[],True,3,10,0,
+FAM_T31,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[31],[31],27,32,4,0,0,True,[],True,3,10,0,
+FAM_T30,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[30],[],26,32,5,0,0,True,[],True,3,10,0,
+FAM_T33,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[33],[33],29,31,3,0,0,True,[],True,3,10,0,
+FAM_T32,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[32],[],27,27,1,0,0,True,[],True,3,10,0,
+FAM_T29,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[29],[],26,28,2,0,0,True,[],True,3,10,0,
+FAM_T28,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[28],[],24,28,4,0,0,True,[],True,3,10,0,
+FAM_T26,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[26],[26],23,30,6,0,0,True,[],True,3,10,0,
+FAM_T27,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[27],[],24,28,3,0,0,True,[],True,3,10,0,
+FAM_T19,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[19],[19],17,17,1,0,0,True,[],True,3,10,0,
+FAM_T18,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[18],[18],17,17,1,0,0,True,[],True,3,10,0,
+FAM_T25,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[25],[25],23,28,5,0,0,True,[],True,3,10,0,
+FAM_T24,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[24],[24],23,26,4,0,0,True,[],True,3,10,0,
+FAM_T23,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[23],[23],22,22,1,0,0,True,[],True,3,10,0,
+FAM_T22,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[22],[22],18,22,3,0,0,True,[],True,3,10,0,
+FAM_T21,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[21],[21],18,21,3,0,0,True,[],True,3,10,0,
+FAM_T20,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[20],[20],18,22,3,0,0,True,[],True,3,10,0,
+FAM_T15,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[15],[],11,11,1,0,0,True,[],True,3,10,0,
+FAM_T55,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[55],[55],49,49,1,0,0,True,[],True,3,10,0,
+FAM_T44,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[44],[],38,40,3,0,0,True,[],True,3,10,0,
+FAM_T48,REJECTED,NO_SOLAR_ROOT_ANCHOR,1,0,[48],[],40,40,1,0,0,True,[],True,3,10,0,
+FAM_T47,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[47],[47],40,44,4,0,0,True,[],True,3,10,0,
+FAM_T46,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[46],[46],38,38,1,0,0,True,[],True,3,10,0,
+FAM_T63,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[63],[63],56,56,1,0,0,True,[],True,3,10,0,
+FAM_T72,REJECTED,"CONSECUTIVE_SIZE_QUALIFIED_BELOW_3 (max_run=0, total_qualified=0)",1,1,[72],[72],59,59,1,0,0,True,[],True,3,10,0,

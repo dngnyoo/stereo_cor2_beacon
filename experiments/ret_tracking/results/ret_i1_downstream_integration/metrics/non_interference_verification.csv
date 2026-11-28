@@ -1,0 +1,8 @@
+test_item,g_strict_r0,g_strict_r1,is_identical
+Detection Masks SHA256,80cfc529cb1a239a2430feb2796e949b176572ba0641391b21f555c2a3c79334,80cfc529cb1a239a2430feb2796e949b176572ba0641391b21f555c2a3c79334,True
+RET Track States SHA256,3d510dd41c7ad8bb6f334bc11f420220c3ebbd0b53604df943f36426f0f35bfa,3d510dd41c7ad8bb6f334bc11f420220c3ebbd0b53604df943f36426f0f35bfa,True
+Track Ownership Masks SHA256,264c82845116d04ac1f619a5459e021517028e03b4169635fe0339d386d48a44,264c82845116d04ac1f619a5459e021517028e03b4169635fe0339d386d48a44,True
+Identity Association Family Count,75,75,True
+Birth Gate Passed Families Count,59,59,True
+Size Gate Admitted Family IDs,"['FAM_T40', 'FAM_T41', 'FAM_T51']","['FAM_T40', 'FAM_T41', 'FAM_T51']",True
+Size Gate Admitted Track IDs,"[40, 41, 51]","[40, 41, 51]",True

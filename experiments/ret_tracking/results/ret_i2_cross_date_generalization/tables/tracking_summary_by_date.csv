@@ -1,0 +1,4 @@
+dataset_id,display_name,total_observations,initiated_tracks,confirmed_tracks_hits_ge_2,tracking_runtime_sec,terminated_tracks,active_confirmed_tracks
+20101212,2010-12-12 (Reference Benchmark),225,75,48,0.3414986339994357,214,10
+20240503,2024-05-03 (Solar Max Precursor),608,189,113,0.695033460004197,551,52
+20240510,2024-05-10 (Solar Max Superstorm),441,130,82,0.7113377670029877,428,10

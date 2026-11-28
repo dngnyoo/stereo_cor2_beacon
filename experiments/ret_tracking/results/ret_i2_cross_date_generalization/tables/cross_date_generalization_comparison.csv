@@ -1,0 +1,4 @@
+Dataset,Date,Pairs (Total / Valid),R_sun (px),Initiated Tracks,Confirmed Tracks (hits >= 2),Active Patches,Assigned Patches,Contested (Resolved),Birth Gate Admitted,Standard Admitted Families,Strict Admitted Families,Strict R0 Patches,Strict R1 Patches,Patch Expansion,Strict R1 Segmented Pixels,Pixel Expansion
+2010-12-12 (Reference Benchmark),20101212,63 / 31,8.163,75,48,4697,2021 (43.0%),24 (24),59 (78.7%),22 (29.3%),3 (4.0%),1618,2949,1.82x,35046,2.27x
+2024-05-03 (Solar Max Precursor),20240503,138 / 89,8.519,189,113,15861,4474 (28.2%),97 (97),144 (76.2%),59 (31.2%),9 (4.8%),2238,9830,4.39x,128995,4.75x
+2024-05-10 (Solar Max Superstorm),20240510,138 / 78,8.525,130,82,13249,2951 (22.3%),67 (67),113 (86.9%),37 (28.5%),8 (6.2%),1877,9338,4.97x,128370,5.02x

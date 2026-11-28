@@ -1,0 +1,2 @@
+comparison_item,ret_i1_reference,ret_i2_output,max_speed_diff_km_s,max_r2_diff,bitwise_match,status
+20101212 Strict-R1 CME Event Catalog,/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_i1_downstream_integration/catalog/event_catalog_g_strict_r1.csv,/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_i2_cross_date_generalization/tables/cme_event_catalog_g_strict_r1_20101212.csv,0.0,0.0,True,PASS

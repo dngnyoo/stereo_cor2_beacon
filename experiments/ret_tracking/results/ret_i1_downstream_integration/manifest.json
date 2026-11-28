@@ -1,0 +1,89 @@
+{
+  "experiment": "RET-I1: Existing Downstream Recovery, Segmentation, and Catalog Integration",
+  "timestamp": "2026-11-27T02:03:23.638058",
+  "runtime_seconds": 52.91,
+  "git_commit": "9d4a3265bcadd6524801bbc39394417f315a9a15",
+  "dataset": "dual_archive_20101212",
+  "n_frames": 63,
+  "n_tracks_total": 75,
+  "pipelines_evaluated": [
+    "G_std_R0",
+    "G_std_R1",
+    "G_strict_R0",
+    "G_strict_R1"
+  ],
+  "admitted_families": {
+    "G_standard": [
+      "FAM_T40",
+      "FAM_T41",
+      "FAM_T45",
+      "FAM_T50",
+      "FAM_T51",
+      "FAM_T52",
+      "FAM_T53",
+      "FAM_T54",
+      "FAM_T56",
+      "FAM_T57",
+      "FAM_T58",
+      "FAM_T59",
+      "FAM_T60",
+      "FAM_T61",
+      "FAM_T64",
+      "FAM_T65",
+      "FAM_T67",
+      "FAM_T68",
+      "FAM_T69",
+      "FAM_T71",
+      "FAM_T73",
+      "FAM_T74"
+    ],
+    "G_strict": [
+      "FAM_T40",
+      "FAM_T41",
+      "FAM_T51"
+    ]
+  },
+  "outputs": {
+    "metrics": [
+      "segmentation_framewise_g_strict.csv",
+      "non_interference_verification.csv",
+      "recovery_family_summary_g_standard.csv",
+      "segmentation_framewise_g_standard.csv",
+      "recovery_conflicts_g_standard.csv",
+      "recovery_framewise_g_standard.csv",
+      "recovery_framewise_g_strict.csv",
+      "catalog_kinematics_comparison_g_strict.csv",
+      "segmentation_family_summary_g_strict.csv",
+      "catalog_kinematics_comparison_g_standard.csv",
+      "segmentation_family_summary_g_standard.csv",
+      "three_family_detailed_kinematics.csv",
+      "recovery_family_summary_g_strict.csv",
+      "recovery_conflicts_g_strict.csv"
+    ],
+    "catalog": [
+      "frame_measurements_g_standard_r0.csv",
+      "event_catalog_g_standard_r1.csv",
+      "event_catalog_g_standard_r0.csv",
+      "frame_measurements_g_standard_r1.csv",
+      "frame_measurements_g_strict_r0.csv",
+      "frame_measurements_g_strict_r1.csv",
+      "event_catalog_g_strict_r0.csv",
+      "event_catalog_g_strict_r1.csv"
+    ],
+    "diagnostics": [
+      "03_cme_kinematics_and_growth_trajectories.png",
+      "01_pipeline_sync_pair_039.png",
+      "01_pipeline_sync_pair_048.png",
+      "01_pipeline_sync_pair_044.png",
+      "01_pipeline_sync_pair_036.png",
+      "02_recovery_r0_vs_r1_patch_expansion.png",
+      "01_pipeline_sync_pair_052.png"
+    ],
+    "animations": [
+      "ret_t40_recovery_segmentation_evolution.gif",
+      "ret_t51_recovery_segmentation_evolution.gif",
+      "g_strict_r1_full_pipeline_evolution.gif",
+      "ret_t41_recovery_segmentation_evolution.gif"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "task": "RET Qualification \u2014 Physical Reliability Diagnostic Comparison",
+  "timestamp_utc": "2026-11-26T23:55:40.759261",
+  "runtime_seconds": 10.976812839508057,
+  "reference_configuration": {
+    "tracking_method": "RET-V2",
+    "patch_eligibility": "patch_footprint",
+    "ownership_arbitration": "O1_Hybrid_A5b_Footprint",
+    "association_stage": "IdentityAssociationStage",
+    "strict_size_gate": {
+      "birth_radius_px": 30.0,
+      "min_detected_patches": 10,
+      "min_observed_pairs": 3,
+      "consecutive_required": true
+    }
+  },
+  "admitted_strict_family_ids": [
+    "FAM_T41",
+    "FAM_T40",
+    "FAM_T51"
+  ],
+  "admitted_strict_track_ids": [
+    41,
+    40,
+    51
+  ],
+  "population_counts": {
+    "total_initiated_tracks": 75,
+    "confirmed_tracks": 48,
+    "strict_admitted_families": 3,
+    "standard_admitted_families": 22,
+    "strict_rejected_families": 72
+  },
+  "deliverables": {
+    "three_family_comparison_csv": "three_family_comparison.csv",
+    "per_observation_metrics_csv": "per_observation_metrics.csv",
+    "all_family_metrics_csv": "all_family_metrics.csv",
+    "metric_correlations_csv": "metric_correlations.csv",
+    "diagnostics_directory": "diagnostics/",
+    "animations_directory": "animations/",
+    "report_markdown": "REPORT.md"
+  }
+}
