@@ -1,0 +1,34 @@
+# RET Reproducibility & Portability Guide
+
+## 1. Environment Setup
+- **Python**: `3.12.3` (tested in `/home/aababc/stereo_cor2_clean/.venv`).
+- **Core Dependencies**: `numpy`, `scipy`, `pandas`, `matplotlib`, `pillow`, `astropy`, `pytest`.
+- **Running from Repository Root**: Always run with `PYTHONPATH=.` from the worktree root.
+
+## 2. What Runs Using GitHub Contents Alone vs. Local-Only Data
+### Runs with GitHub Contents Alone (No External Data Needed)
+1. **All 60 Unit & Regression Tests**:
+   ```bash
+   PYTHONPATH=. pytest tests/test_d2g_gaussian_fitting.py tests/test_d1f_and_d2.py tests/test_d1e_best_static.py tests/test_d1d_differential.py tests/test_d1_score_volume.py tests/test_st3_multi_surface_family.py tests/test_st2_cross_pa_association.py tests/test_st1_velocity_aligned.py tests/test_ret_v2_time.py tests/test_ret_patch_association.py -v
+   ```
+2. **All Synthetic Validation & Sensitivity Suites**:
+   - `PYTHONPATH=. python experiments/ret_tracking/run_d1e_synthetic_and_sensitivity.py`
+   - `PYTHONPATH=. python experiments/ret_tracking/run_d2_synthetic_tracking_validation.py`
+   - `PYTHONPATH=. python experiments/ret_tracking/run_d2g_synthetic_validation.py`
+
+### Requires Local-Only Observation & Precomputed Volume Data
+Real-data runners (`20101212`, `20240503`, `20240510`) require two local-only directory trees excluded from GitHub:
+1. **Baseline Detection & RD Runs** (`runs/`):
+   - `runs/integrated_general_63_detection/` (`20101212`)
+   - `runs/20240503_full_002/stage_runs/01_02_preprocessing_detection/02_detection/data/qc/` (`20240503`)
+   - `runs/20240510_full_001/stage_runs/01_02_preprocessing_detection/02_detection/data/qc/` (`20240510`)
+   Each must contain `detection_metadata.json` pointing to its `01_rd_manifest.csv`, `north_up_RD_DNs_per_second.npy`, `north_up_pair_valid_masks.npy`, and `target_wcs_header.txt`.
+2. **ST0 Polar Evidence Volumes** (`experiments/ret_tracking/results/ret_st0_spatiotemporal_evidence/evidence_volumes/`):
+   - `20101212_polar_evidence_volume.npz`
+   - `20240503_polar_evidence_volume.npz`
+   - `20240510_polar_evidence_volume.npz`
+   These can be regenerated from `runs/` via `PYTHONPATH=. python experiments/ret_tracking/run_st0_spatiotemporal_exploration.py`.
+
+## 3. Portability Audit Notes
+- **Hardcoded `/home/aababc/stereo_cor2_ret`**: Existing experimental scripts (`run_d1e_*.py`, `run_d1f_d2_*.py`, `run_d2g_*.py`, etc.) define `REPO_ROOT = Path("/home/aababc/stereo_cor2_ret")`. On a new machine or ChatGPT Work container, update `REPO_ROOT = Path(__file__).resolve().parents[2]` (or symlink `/home/aababc/stereo_cor2_ret` to the cloned repo) if running real-data scripts.
+- **Historical `file:///` & `C:/Users/aabab/` Links**: Some earlier `REPORT.md` files inside `results/` contain historical provenance links to the original Windows/WSL workspace. They are preserved unmodified for provenance; all GitHub-committed files use repo-relative paths.
