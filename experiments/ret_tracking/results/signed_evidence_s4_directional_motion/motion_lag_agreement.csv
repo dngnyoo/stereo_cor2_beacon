@@ -1,0 +1,676 @@
+frame_idx,pair_number,timestamp,track_id,support_mode,cohort,dt_rd_hours,observed_lag_delta_star_px,exp_shift_smoothed_px,res_signed_smoothed_px,res_abs_smoothed_px,exp_shift_instant_px,res_signed_instant_px,res_abs_instant_px,exp_shift_central_px,res_signed_central_px,res_abs_central_px,dir_agree_smoothed,dir_agree_instant,dir_agree_central,motion_agree_tol3_smoothed,motion_agree_tol5_smoothed
+0,1,2010-12-11T00:54:24.007000,1,W0,Unconfirmed Tentative (Hits=1),0.5,-34.17,0.0,-34.17,34.17,,,,,,,False,,,False,False
+0,1,2010-12-11T00:54:24.007000,1,W25,Unconfirmed Tentative (Hits=1),0.5,,0.0,,,,,,,,,,,,,
+0,1,2010-12-11T00:54:24.007000,1,R1_medium,Unconfirmed Tentative (Hits=1),0.5,,0.0,,,,,,,,,,,,,
+0,1,2010-12-11T00:54:24.007000,2,W0,Unconfirmed Tentative (Hits=1),0.5,30.15,0.0,30.15,30.15,,,,,,,False,,,False,False
+0,1,2010-12-11T00:54:24.007000,2,W25,Unconfirmed Tentative (Hits=1),0.5,-9.04,0.0,-9.04,9.04,,,,,,,False,,,False,False
+0,1,2010-12-11T00:54:24.007000,2,R1_medium,Unconfirmed Tentative (Hits=1),0.5,-12.06,0.0,-12.06,12.06,,,,,,,False,,,False,False
+0,1,2010-12-11T00:54:24.007000,3,W0,Unconfirmed Tentative (Hits=1),0.5,21.61,0.0,21.61,21.61,,,,,,,False,,,False,False
+0,1,2010-12-11T00:54:24.007000,3,W25,Unconfirmed Tentative (Hits=1),0.5,8.04,0.0,8.04,8.04,,,,,,,False,,,False,False
+0,1,2010-12-11T00:54:24.007000,3,R1_medium,Unconfirmed Tentative (Hits=1),0.5,,0.0,,,,,,,,,,,,,
+0,1,2010-12-11T00:54:24.007000,4,W0,Unconfirmed Tentative (Hits=1),0.5,20.1,0.0,20.1,20.1,,,,,,,False,,,False,False
+0,1,2010-12-11T00:54:24.007000,4,W25,Unconfirmed Tentative (Hits=1),0.5,-10.05,0.0,-10.05,10.05,,,,,,,False,,,False,False
+0,1,2010-12-11T00:54:24.007000,4,R1_medium,Unconfirmed Tentative (Hits=1),0.5,-2.01,0.0,-2.01,2.01,,,,,,,False,,,True,True
+1,2,2010-12-11T03:54:24.019000,5,W0,Unconfirmed Tentative (Hits=1),0.5,-23.11,0.0,-23.11,23.11,,,,,,,False,,,False,False
+1,2,2010-12-11T03:54:24.019000,5,W25,Unconfirmed Tentative (Hits=1),0.5,12.06,0.0,12.06,12.06,,,,,,,False,,,False,False
+1,2,2010-12-11T03:54:24.019000,5,R1_medium,Unconfirmed Tentative (Hits=1),0.5,10.05,0.0,10.05,10.05,,,,,,,False,,,False,False
+1,2,2010-12-11T03:54:24.019000,6,W0,Unconfirmed Tentative (Hits=1),0.5,34.17,0.0,34.17,34.17,,,,,,,False,,,False,False
+1,2,2010-12-11T03:54:24.019000,6,W25,Unconfirmed Tentative (Hits=1),0.5,22.11,0.0,22.11,22.11,,,,,,,False,,,False,False
+1,2,2010-12-11T03:54:24.019000,6,R1_medium,Unconfirmed Tentative (Hits=1),0.5,,0.0,,,,,,,,,,,,,
+3,4,2010-12-11T06:24:24.005000,7,W0,Strict Rejected (Confirmed),0.5,-27.13,0.0,-27.13,27.13,,,,9.05,-36.18,36.18,False,,False,False,False
+3,4,2010-12-11T06:24:24.005000,7,W25,Strict Rejected (Confirmed),0.5,8.04,0.0,8.04,8.04,,,,9.05,-1.01,1.01,False,,True,False,False
+3,4,2010-12-11T06:24:24.005000,7,R1_medium,Strict Rejected (Confirmed),0.5,7.03,0.0,7.03,7.03,,,,9.05,-2.01,2.01,False,,True,False,False
+4,5,2010-12-11T06:54:24.005000,7,W0,Strict Rejected (Confirmed),0.5,16.08,9.05,7.03,7.03,9.05,7.03,7.03,9.05,7.03,7.03,True,True,True,False,False
+4,5,2010-12-11T06:54:24.005000,7,W25,Strict Rejected (Confirmed),0.5,19.09,9.05,10.05,10.05,9.05,10.05,10.05,9.05,10.05,10.05,True,True,True,False,False
+4,5,2010-12-11T06:54:24.005000,7,R1_medium,Strict Rejected (Confirmed),0.5,15.07,9.05,6.03,6.03,9.05,6.03,6.03,9.05,6.03,6.03,True,True,True,False,False
+4,5,2010-12-11T06:54:24.005000,8,W0,Strict Rejected (Confirmed),0.5,-3.01,0.0,-3.01,3.01,,,,38.69,-41.71,41.71,False,,False,False,True
+4,5,2010-12-11T06:54:24.005000,8,W25,Strict Rejected (Confirmed),0.5,,0.0,,,,,,38.69,,,,,,,
+4,5,2010-12-11T06:54:24.005000,8,R1_medium,Strict Rejected (Confirmed),0.5,,0.0,,,,,,38.69,,,,,,,
+4,5,2010-12-11T06:54:24.005000,9,W0,Strict Rejected (Confirmed),0.5,9.04,0.0,9.04,9.04,,,,8.04,1.0,1.0,False,,True,False,False
+4,5,2010-12-11T06:54:24.005000,9,W25,Strict Rejected (Confirmed),0.5,9.04,0.0,9.04,9.04,,,,8.04,1.0,1.0,False,,True,False,False
+4,5,2010-12-11T06:54:24.005000,9,R1_medium,Strict Rejected (Confirmed),0.5,9.04,0.0,9.04,9.04,,,,8.04,1.0,1.0,False,,True,False,False
+5,6,2010-12-11T07:24:24.004000,9,W0,Strict Rejected (Confirmed),0.5,11.56,8.04,3.52,3.52,8.04,3.52,3.52,9.55,2.01,2.01,True,True,True,False,True
+5,6,2010-12-11T07:24:24.004000,9,W25,Strict Rejected (Confirmed),0.5,7.03,8.04,-1.01,1.01,8.04,-1.01,1.01,9.55,-2.51,2.51,True,True,True,True,True
+5,6,2010-12-11T07:24:24.004000,9,R1_medium,Strict Rejected (Confirmed),0.5,11.05,8.04,3.01,3.01,8.04,3.01,3.01,9.55,1.51,1.51,True,True,True,False,True
+6,7,2010-12-11T07:54:24.005000,8,W0,Strict Rejected (Confirmed),0.5,-30.65,38.69,-69.34,69.34,38.69,-69.34,69.34,32.83,-63.48,63.48,False,False,False,False,False
+6,7,2010-12-11T07:54:24.005000,8,W25,Strict Rejected (Confirmed),0.5,-8.54,38.69,-47.23,47.23,38.69,-47.23,47.23,32.83,-41.37,41.37,False,False,False,False,False
+6,7,2010-12-11T07:54:24.005000,8,R1_medium,Strict Rejected (Confirmed),0.5,-8.04,38.69,-46.73,46.73,38.69,-46.73,46.73,32.83,-40.87,40.87,False,False,False,False,False
+6,7,2010-12-11T07:54:24.005000,9,W0,Strict Rejected (Confirmed),0.5,11.56,9.55,2.01,2.01,11.06,0.5,0.5,33.67,-22.11,22.11,True,True,True,True,True
+6,7,2010-12-11T07:54:24.005000,9,W25,Strict Rejected (Confirmed),0.5,-7.54,9.55,-17.09,17.09,11.06,-18.59,18.59,33.67,-41.21,41.21,False,False,False,False,False
+6,7,2010-12-11T07:54:24.005000,9,R1_medium,Strict Rejected (Confirmed),0.5,9.04,9.55,-0.5,0.5,11.06,-2.01,2.01,33.67,-24.62,24.62,True,True,True,True,True
+6,7,2010-12-11T07:54:24.005000,10,W0,Strict Rejected (Confirmed),0.5,19.09,0.0,19.09,19.09,,,,1.01,18.09,18.09,False,,True,False,False
+6,7,2010-12-11T07:54:24.005000,10,W25,Strict Rejected (Confirmed),0.5,7.03,0.0,7.03,7.03,,,,1.01,6.03,6.03,False,,True,False,False
+6,7,2010-12-11T07:54:24.005000,10,R1_medium,Strict Rejected (Confirmed),0.5,-13.06,0.0,-13.06,13.06,,,,1.01,-14.07,14.07,False,,False,False,False
+6,7,2010-12-11T07:54:24.005000,11,W0,Strict Rejected (Confirmed),0.5,36.68,0.0,36.68,36.68,,,,-1.0,37.69,37.69,False,,False,False,False
+6,7,2010-12-11T07:54:24.005000,11,W25,Strict Rejected (Confirmed),0.5,,0.0,,,,,,-1.0,,,,,,,
+6,7,2010-12-11T07:54:24.005000,11,R1_medium,Strict Rejected (Confirmed),0.5,,0.0,,,,,,-1.0,,,,,,,
+7,8,2010-12-11T08:24:24.006000,8,W0,Strict Rejected (Confirmed),0.5,-8.04,29.9,-37.94,37.94,21.1,-29.14,29.14,21.1,-29.14,29.14,False,False,False,False,False
+7,8,2010-12-11T08:24:24.006000,8,W25,Strict Rejected (Confirmed),0.5,-7.54,29.9,-37.44,37.44,21.1,-28.64,28.64,21.1,-28.64,28.64,False,False,False,False,False
+7,8,2010-12-11T08:24:24.006000,8,R1_medium,Strict Rejected (Confirmed),0.5,5.53,29.9,-24.37,24.37,21.1,-15.58,15.58,21.1,-15.58,15.58,True,True,True,False,False
+7,8,2010-12-11T08:24:24.006000,9,W0,Strict Rejected (Confirmed),0.5,9.04,32.91,-23.87,23.87,56.28,-47.24,47.24,27.14,-18.09,18.09,True,True,True,False,False
+7,8,2010-12-11T08:24:24.006000,9,W25,Strict Rejected (Confirmed),0.5,10.55,32.91,-22.36,22.36,56.28,-45.73,45.73,27.14,-16.58,16.58,True,True,True,False,False
+7,8,2010-12-11T08:24:24.006000,9,R1_medium,Strict Rejected (Confirmed),0.5,12.06,32.91,-20.85,20.85,56.28,-44.22,44.22,27.14,-15.08,15.08,True,True,True,False,False
+7,8,2010-12-11T08:24:24.006000,10,W0,Strict Rejected (Confirmed),0.5,-3.52,1.01,-4.52,4.52,1.01,-4.52,4.52,13.07,-16.58,16.58,False,False,False,False,True
+7,8,2010-12-11T08:24:24.006000,10,W25,Strict Rejected (Confirmed),0.5,17.08,1.01,16.08,16.08,1.01,16.08,16.08,13.07,4.02,4.02,True,True,True,False,False
+7,8,2010-12-11T08:24:24.006000,10,R1_medium,Strict Rejected (Confirmed),0.5,4.02,1.01,3.01,3.01,1.01,3.01,3.01,13.07,-9.05,9.05,True,True,True,False,True
+7,8,2010-12-11T08:24:24.006000,11,W0,Strict Rejected (Confirmed),0.5,-25.63,-1.0,-24.62,24.62,-1.0,-24.62,24.62,19.77,-45.39,45.39,True,True,False,False,False
+7,8,2010-12-11T08:24:24.006000,11,W25,Strict Rejected (Confirmed),0.5,7.03,-1.0,8.04,8.04,-1.0,8.04,8.04,19.77,-12.73,12.73,False,False,True,False,False
+7,8,2010-12-11T08:24:24.006000,11,R1_medium,Strict Rejected (Confirmed),0.5,-5.02,-1.0,-4.02,4.02,-1.0,-4.02,4.02,19.77,-24.79,24.79,True,True,False,False,True
+8,9,2010-12-11T08:54:24.005000,9,W0,Strict Rejected (Confirmed),0.5,8.54,15.45,-6.91,6.91,-2.01,10.55,10.55,3.52,5.02,5.02,True,False,True,False,False
+8,9,2010-12-11T08:54:24.005000,9,W25,Strict Rejected (Confirmed),0.5,16.08,15.45,0.63,0.63,-2.01,18.09,18.09,3.52,12.56,12.56,True,False,True,True,True
+8,9,2010-12-11T08:54:24.005000,9,R1_medium,Strict Rejected (Confirmed),0.5,-2.51,15.45,-17.96,17.96,-2.01,-0.5,0.5,3.52,-6.03,6.03,False,True,False,False,False
+9,10,2010-12-11T09:24:24.005000,9,W0,Strict Rejected (Confirmed),0.5,9.55,12.25,-2.7,2.7,9.04,0.5,0.5,9.04,0.5,0.5,True,True,True,True,True
+9,10,2010-12-11T09:24:24.005000,9,W25,Strict Rejected (Confirmed),0.5,11.06,12.25,-1.19,1.19,9.04,2.01,2.01,9.04,2.01,2.01,True,True,True,True,True
+9,10,2010-12-11T09:24:24.005000,9,R1_medium,Strict Rejected (Confirmed),0.5,14.07,12.25,1.82,1.82,9.04,5.03,5.03,9.04,5.03,5.03,True,True,True,True,True
+9,10,2010-12-11T09:24:24.005000,10,W0,Strict Rejected (Confirmed),0.5,31.15,10.05,21.1,21.1,19.1,12.06,12.06,23.11,8.04,8.04,True,True,True,False,False
+9,10,2010-12-11T09:24:24.005000,10,W25,Strict Rejected (Confirmed),0.5,-12.56,10.05,-22.61,22.61,19.1,-31.66,31.66,23.11,-35.68,35.68,False,False,False,False,False
+9,10,2010-12-11T09:24:24.005000,10,R1_medium,Strict Rejected (Confirmed),0.5,-12.56,10.05,-22.61,22.61,19.1,-31.66,31.66,23.11,-35.68,35.68,False,False,False,False,False
+9,10,2010-12-11T09:24:24.005000,11,W0,Strict Rejected (Confirmed),0.5,17.59,14.57,3.01,3.01,30.15,-12.56,12.56,23.11,-5.53,5.53,True,True,True,False,True
+9,10,2010-12-11T09:24:24.005000,11,W25,Strict Rejected (Confirmed),0.5,-9.04,14.57,-23.62,23.62,30.15,-39.19,39.19,23.11,-32.16,32.16,False,False,False,False,False
+9,10,2010-12-11T09:24:24.005000,11,R1_medium,Strict Rejected (Confirmed),0.5,-19.1,14.57,-33.67,33.67,30.15,-49.25,49.25,23.11,-42.21,42.21,False,False,False,False,False
+10,11,2010-12-11T09:54:24.008000,12,W0,Unconfirmed Tentative (Hits=1),0.5,-26.13,0.0,-26.13,26.13,,,,,,,False,,,False,False
+10,11,2010-12-11T09:54:24.008000,12,W25,Unconfirmed Tentative (Hits=1),0.5,6.03,0.0,6.03,6.03,,,,,,,False,,,False,False
+10,11,2010-12-11T09:54:24.008000,12,R1_medium,Unconfirmed Tentative (Hits=1),0.5,2.01,0.0,2.01,2.01,,,,,,,False,,,True,True
+10,11,2010-12-11T09:54:24.008000,13,W0,Unconfirmed Tentative (Hits=1),0.5,26.63,0.0,26.63,26.63,,,,,,,False,,,False,False
+10,11,2010-12-11T09:54:24.008000,13,W25,Unconfirmed Tentative (Hits=1),0.5,-17.08,0.0,-17.08,17.08,,,,,,,False,,,False,False
+10,11,2010-12-11T09:54:24.008000,13,R1_medium,Unconfirmed Tentative (Hits=1),0.5,0.0,0.0,0.0,0.0,,,,,,,True,,,True,True
+10,11,2010-12-11T09:54:24.008000,14,W0,Unconfirmed Tentative (Hits=1),0.5,-18.09,0.0,-18.09,18.09,,,,,,,False,,,False,False
+10,11,2010-12-11T09:54:24.008000,14,W25,Unconfirmed Tentative (Hits=1),0.5,12.06,0.0,12.06,12.06,,,,,,,False,,,False,False
+10,11,2010-12-11T09:54:24.008000,14,R1_medium,Unconfirmed Tentative (Hits=1),0.5,11.05,0.0,11.05,11.05,,,,,,,False,,,False,False
+10,11,2010-12-11T09:54:24.008000,15,W0,Unconfirmed Tentative (Hits=1),0.5,-26.63,0.0,-26.63,26.63,,,,,,,False,,,False,False
+10,11,2010-12-11T09:54:24.008000,15,W25,Unconfirmed Tentative (Hits=1),0.5,17.08,0.0,17.08,17.08,,,,,,,False,,,False,False
+10,11,2010-12-11T09:54:24.008000,15,R1_medium,Unconfirmed Tentative (Hits=1),0.5,-10.05,0.0,-10.05,10.05,,,,,,,False,,,False,False
+11,12,2010-12-11T10:24:24.007000,10,W0,Strict Rejected (Confirmed),0.5,30.15,18.59,11.56,11.56,27.13,3.02,3.02,27.13,3.02,3.02,True,True,True,False,False
+11,12,2010-12-11T10:24:24.007000,10,W25,Strict Rejected (Confirmed),0.5,-7.04,18.59,-25.63,25.63,27.13,-34.17,34.17,27.13,-34.17,34.17,False,False,False,False,False
+11,12,2010-12-11T10:24:24.007000,10,R1_medium,Strict Rejected (Confirmed),0.5,11.56,18.59,-7.03,7.03,27.13,-15.58,15.58,27.13,-15.58,15.58,True,True,True,False,False
+11,12,2010-12-11T10:24:24.007000,11,W0,Strict Rejected (Confirmed),0.5,18.09,15.33,2.76,2.76,16.08,2.01,2.01,16.08,2.01,2.01,True,True,True,True,True
+11,12,2010-12-11T10:24:24.007000,11,W25,Strict Rejected (Confirmed),0.5,-7.04,15.33,-22.36,22.36,16.08,-23.12,23.12,16.08,-23.12,23.12,False,False,False,False,False
+11,12,2010-12-11T10:24:24.007000,11,R1_medium,Strict Rejected (Confirmed),0.5,10.55,15.33,-4.77,4.77,16.08,-5.53,5.53,16.08,-5.53,5.53,True,True,True,False,True
+14,15,2010-12-11T13:54:24.018000,16,W0,Strict Rejected (Confirmed),0.5,29.14,0.0,29.14,29.14,,,,49.25,-20.1,20.1,False,,True,False,False
+14,15,2010-12-11T13:54:24.018000,16,W25,Strict Rejected (Confirmed),0.5,12.56,0.0,12.56,12.56,,,,49.25,-36.68,36.68,False,,True,False,False
+14,15,2010-12-11T13:54:24.018000,16,R1_medium,Strict Rejected (Confirmed),0.5,,0.0,,,,,,49.25,,,,,,,
+14,15,2010-12-11T13:54:24.018000,17,W0,Strict Rejected (Confirmed),0.5,15.07,0.0,15.07,15.07,,,,39.2,-24.12,24.12,False,,True,False,False
+14,15,2010-12-11T13:54:24.018000,17,W25,Strict Rejected (Confirmed),0.5,17.59,0.0,17.59,17.59,,,,39.2,-21.61,21.61,False,,True,False,False
+14,15,2010-12-11T13:54:24.018000,17,R1_medium,Strict Rejected (Confirmed),0.5,-7.03,0.0,-7.03,7.03,,,,39.2,-46.23,46.23,False,,False,False,False
+15,16,2010-12-11T14:24:24.006000,16,W0,Strict Rejected (Confirmed),0.5,-25.63,49.25,-74.87,74.87,49.25,-74.87,74.87,49.25,-74.87,74.87,False,False,False,False,False
+15,16,2010-12-11T14:24:24.006000,16,W25,Strict Rejected (Confirmed),0.5,10.55,49.25,-38.69,38.69,49.25,-38.69,38.69,49.25,-38.69,38.69,True,True,True,False,False
+15,16,2010-12-11T14:24:24.006000,16,R1_medium,Strict Rejected (Confirmed),0.5,-23.12,49.25,-72.36,72.36,49.25,-72.36,72.36,49.25,-72.36,72.36,False,False,False,False,False
+15,16,2010-12-11T14:24:24.006000,17,W0,Strict Rejected (Confirmed),0.5,19.09,39.2,-20.1,20.1,39.2,-20.1,20.1,27.13,-8.04,8.04,True,True,True,False,False
+15,16,2010-12-11T14:24:24.006000,17,W25,Strict Rejected (Confirmed),0.5,-24.12,39.2,-63.31,63.31,39.2,-63.31,63.31,27.13,-51.25,51.25,False,False,False,False,False
+15,16,2010-12-11T14:24:24.006000,17,R1_medium,Strict Rejected (Confirmed),0.5,-22.11,39.2,-61.31,61.31,39.2,-61.31,61.31,27.13,-49.24,49.24,False,False,False,False,False
+16,17,2010-12-11T14:54:24.005000,17,W0,Strict Rejected (Confirmed),0.5,8.04,27.14,-19.1,19.1,15.07,-7.04,7.04,15.07,-7.04,7.04,True,True,True,False,False
+16,17,2010-12-11T14:54:24.005000,17,W25,Strict Rejected (Confirmed),0.5,11.56,27.14,-15.58,15.58,15.07,-3.52,3.52,15.07,-3.52,3.52,True,True,True,False,False
+16,17,2010-12-11T14:54:24.005000,17,R1_medium,Strict Rejected (Confirmed),0.5,16.08,27.14,-11.06,11.06,15.07,1.01,1.01,15.07,1.01,1.01,True,True,True,False,False
+16,17,2010-12-11T14:54:24.005000,18,W0,Unconfirmed Tentative (Hits=1),0.5,-23.62,0.0,-23.62,23.62,,,,,,,False,,,False,False
+16,17,2010-12-11T14:54:24.005000,18,W25,Unconfirmed Tentative (Hits=1),0.5,-11.05,0.0,-11.05,11.05,,,,,,,False,,,False,False
+16,17,2010-12-11T14:54:24.005000,18,R1_medium,Unconfirmed Tentative (Hits=1),0.5,-11.05,0.0,-11.05,11.05,,,,,,,False,,,False,False
+16,17,2010-12-11T14:54:24.005000,19,W0,Unconfirmed Tentative (Hits=1),0.5,10.05,0.0,10.05,10.05,,,,,,,False,,,False,False
+16,17,2010-12-11T14:54:24.005000,19,W25,Unconfirmed Tentative (Hits=1),0.5,14.07,0.0,14.07,14.07,,,,,,,False,,,False,False
+16,17,2010-12-11T14:54:24.005000,19,R1_medium,Unconfirmed Tentative (Hits=1),0.5,15.07,0.0,15.07,15.07,,,,,,,False,,,False,False
+17,18,2010-12-11T17:54:24.005000,20,W0,Strict Rejected (Confirmed),0.5,-26.13,0.0,-26.13,26.13,,,,3.52,-29.65,29.65,False,,False,False,False
+17,18,2010-12-11T17:54:24.005000,20,W25,Strict Rejected (Confirmed),0.5,-11.05,0.0,-11.05,11.05,,,,3.52,-14.57,14.57,False,,False,False,False
+17,18,2010-12-11T17:54:24.005000,20,R1_medium,Strict Rejected (Confirmed),0.5,11.05,0.0,11.05,11.05,,,,3.52,7.54,7.54,False,,True,False,False
+17,18,2010-12-11T17:54:24.005000,21,W0,Strict Rejected (Confirmed),0.5,9.04,0.0,9.04,9.04,,,,28.64,-19.6,19.6,False,,True,False,False
+17,18,2010-12-11T17:54:24.005000,21,W25,Strict Rejected (Confirmed),0.5,9.04,0.0,9.04,9.04,,,,28.64,-19.6,19.6,False,,True,False,False
+17,18,2010-12-11T17:54:24.005000,21,R1_medium,Strict Rejected (Confirmed),0.5,9.04,0.0,9.04,9.04,,,,28.64,-19.6,19.6,False,,True,False,False
+17,18,2010-12-11T17:54:24.005000,22,W0,Strict Rejected (Confirmed),0.5,-11.05,0.0,-11.05,11.05,,,,2.51,-13.57,13.57,False,,False,False,False
+17,18,2010-12-11T17:54:24.005000,22,W25,Strict Rejected (Confirmed),0.5,9.04,0.0,9.04,9.04,,,,2.51,6.53,6.53,False,,True,False,False
+17,18,2010-12-11T17:54:24.005000,22,R1_medium,Strict Rejected (Confirmed),0.5,11.05,0.0,11.05,11.05,,,,2.51,8.54,8.54,False,,True,False,False
+19,20,2010-12-11T18:54:24.005000,20,W0,Strict Rejected (Confirmed),0.5,-18.09,3.52,-21.61,21.61,3.52,-21.61,21.61,18.09,-36.18,36.18,False,False,False,False,False
+19,20,2010-12-11T18:54:24.005000,20,W25,Strict Rejected (Confirmed),0.5,-20.1,3.52,-23.62,23.62,3.52,-23.62,23.62,18.09,-38.19,38.19,False,False,False,False,False
+19,20,2010-12-11T18:54:24.005000,20,R1_medium,Strict Rejected (Confirmed),0.5,18.09,3.52,14.57,14.57,3.52,14.57,14.57,18.09,-0.0,0.0,True,True,True,False,False
+19,20,2010-12-11T18:54:24.005000,21,W0,Strict Rejected (Confirmed),0.5,15.07,28.64,-13.57,13.57,28.64,-13.57,13.57,24.79,-9.71,9.71,True,True,True,False,False
+19,20,2010-12-11T18:54:24.005000,21,W25,Strict Rejected (Confirmed),0.5,6.53,28.64,-22.11,22.11,28.64,-22.11,22.11,24.79,-18.26,18.26,True,True,True,False,False
+19,20,2010-12-11T18:54:24.005000,21,R1_medium,Strict Rejected (Confirmed),0.5,7.54,28.64,-21.1,21.1,28.64,-21.1,21.1,24.79,-17.25,17.25,True,True,True,False,False
+19,20,2010-12-11T18:54:24.005000,22,W0,Strict Rejected (Confirmed),0.5,-19.6,2.51,-22.11,22.11,2.51,-22.11,22.11,22.11,-41.71,41.71,False,False,False,False,False
+19,20,2010-12-11T18:54:24.005000,22,W25,Strict Rejected (Confirmed),0.5,15.07,2.51,12.56,12.56,2.51,12.56,12.56,22.11,-7.03,7.03,True,True,True,False,False
+19,20,2010-12-11T18:54:24.005000,22,R1_medium,Strict Rejected (Confirmed),0.5,-3.52,2.51,-6.03,6.03,2.51,-6.03,6.03,22.11,-25.63,25.63,False,False,False,False,False
+20,21,2010-12-11T19:24:24.005000,21,W0,Strict Rejected (Confirmed),0.5,14.57,22.86,-8.29,8.29,17.08,-2.51,2.51,17.08,-2.51,2.51,True,True,True,False,False
+20,21,2010-12-11T19:24:24.005000,21,W25,Strict Rejected (Confirmed),0.5,-0.5,22.86,-23.37,23.37,17.08,-17.59,17.59,17.08,-17.59,17.59,False,False,False,False,False
+20,21,2010-12-11T19:24:24.005000,21,R1_medium,Strict Rejected (Confirmed),0.5,18.09,22.86,-4.77,4.77,17.08,1.01,1.01,17.08,1.01,1.01,True,True,True,False,True
+21,22,2010-12-11T19:54:24.005000,20,W0,Strict Rejected (Confirmed),0.5,21.1,18.09,3.01,3.01,32.66,-11.56,11.56,32.66,-11.56,11.56,True,True,True,False,True
+21,22,2010-12-11T19:54:24.005000,20,W25,Strict Rejected (Confirmed),0.5,-17.59,18.09,-35.68,35.68,32.66,-50.25,50.25,32.66,-50.25,50.25,False,False,False,False,False
+21,22,2010-12-11T19:54:24.005000,20,R1_medium,Strict Rejected (Confirmed),0.5,-2.01,18.09,-20.1,20.1,32.66,-34.67,34.67,32.66,-34.67,34.67,False,False,False,False,False
+21,22,2010-12-11T19:54:24.005000,22,W0,Strict Rejected (Confirmed),0.5,-23.11,22.11,-45.22,45.22,41.71,-64.82,64.82,41.71,-64.82,64.82,False,False,False,False,False
+21,22,2010-12-11T19:54:24.005000,22,W25,Strict Rejected (Confirmed),0.5,-9.05,22.11,-31.16,31.16,41.71,-50.75,50.75,41.71,-50.75,50.75,False,False,False,False,False
+21,22,2010-12-11T19:54:24.005000,22,R1_medium,Strict Rejected (Confirmed),0.5,20.1,22.11,-2.01,2.01,41.71,-21.61,21.61,41.71,-21.61,21.61,True,True,True,True,True
+21,22,2010-12-11T19:54:24.005000,23,W0,Unconfirmed Tentative (Hits=1),0.5,30.65,0.0,30.65,30.65,,,,,,,False,,,False,False
+21,22,2010-12-11T19:54:24.005000,23,W25,Unconfirmed Tentative (Hits=1),0.5,0.0,0.0,0.0,0.0,,,,,,,True,,,True,True
+21,22,2010-12-11T19:54:24.005000,23,R1_medium,Unconfirmed Tentative (Hits=1),0.5,8.04,0.0,8.04,8.04,,,,,,,False,,,False,False
+22,23,2010-12-11T20:24:24.006000,24,W0,Strict Rejected (Confirmed),0.5,15.58,0.0,15.58,15.58,,,,5.03,10.55,10.55,False,,True,False,False
+22,23,2010-12-11T20:24:24.006000,24,W25,Strict Rejected (Confirmed),0.5,12.06,0.0,12.06,12.06,,,,5.03,7.03,7.03,False,,True,False,False
+22,23,2010-12-11T20:24:24.006000,24,R1_medium,Strict Rejected (Confirmed),0.5,-0.5,0.0,-0.5,0.5,,,,5.03,-5.53,5.53,False,,False,True,True
+22,23,2010-12-11T20:24:24.006000,25,W0,Strict Rejected (Confirmed),0.5,21.1,0.0,21.1,21.1,,,,3.02,18.09,18.09,False,,True,False,False
+22,23,2010-12-11T20:24:24.006000,25,W25,Strict Rejected (Confirmed),0.5,-17.08,0.0,-17.08,17.08,,,,3.02,-20.1,20.1,False,,False,False,False
+22,23,2010-12-11T20:24:24.006000,25,R1_medium,Strict Rejected (Confirmed),0.5,-17.08,0.0,-17.08,17.08,,,,3.02,-20.1,20.1,False,,False,False,False
+22,23,2010-12-11T20:24:24.006000,26,W0,Strict Rejected (Confirmed),0.5,-17.59,0.0,-17.59,17.59,,,,-1.01,-16.58,16.58,False,,True,False,False
+22,23,2010-12-11T20:24:24.006000,26,W25,Strict Rejected (Confirmed),0.5,-16.08,0.0,-16.08,16.08,,,,-1.01,-15.07,15.07,False,,True,False,False
+22,23,2010-12-11T20:24:24.006000,26,R1_medium,Strict Rejected (Confirmed),0.5,14.07,0.0,14.07,14.07,,,,-1.01,15.07,15.07,False,,False,False,False
+23,24,2010-12-11T20:54:24.005000,24,W0,Strict Rejected (Confirmed),0.5,32.16,5.03,27.13,27.13,5.03,27.13,27.13,5.53,26.63,26.63,True,True,True,False,False
+23,24,2010-12-11T20:54:24.005000,24,W25,Strict Rejected (Confirmed),0.5,8.04,5.03,3.01,3.01,5.03,3.01,3.01,5.53,2.51,2.51,True,True,True,False,True
+23,24,2010-12-11T20:54:24.005000,24,R1_medium,Strict Rejected (Confirmed),0.5,-4.02,5.03,-9.04,9.04,5.03,-9.04,9.04,5.53,-9.55,9.55,False,False,False,False,False
+23,24,2010-12-11T20:54:24.005000,25,W0,Strict Rejected (Confirmed),0.5,19.09,3.02,16.08,16.08,3.02,16.08,16.08,18.59,0.5,0.5,True,True,True,False,False
+23,24,2010-12-11T20:54:24.005000,25,W25,Strict Rejected (Confirmed),0.5,-21.1,3.02,-24.12,24.12,3.02,-24.12,24.12,18.59,-39.7,39.7,False,False,False,False,False
+23,24,2010-12-11T20:54:24.005000,25,R1_medium,Strict Rejected (Confirmed),0.5,18.59,3.02,15.58,15.58,3.02,15.58,15.58,18.59,-0.0,0.0,True,True,True,False,False
+23,24,2010-12-11T20:54:24.005000,26,W0,Strict Rejected (Confirmed),0.5,-21.1,-1.0,-20.1,20.1,-1.0,-20.1,20.1,4.69,-25.79,25.79,True,True,False,False,False
+23,24,2010-12-11T20:54:24.005000,26,W25,Strict Rejected (Confirmed),0.5,11.56,-1.0,12.56,12.56,-1.0,12.56,12.56,4.69,6.87,6.87,False,False,True,False,False
+23,24,2010-12-11T20:54:24.005000,26,R1_medium,Strict Rejected (Confirmed),0.5,7.03,-1.0,8.04,8.04,-1.0,8.04,8.04,4.69,2.35,2.35,False,False,True,False,False
+23,24,2010-12-11T20:54:24.005000,27,W0,Strict Rejected (Confirmed),0.5,12.06,0.0,12.06,12.06,,,,12.56,-0.5,0.5,False,,True,False,False
+23,24,2010-12-11T20:54:24.005000,27,W25,Strict Rejected (Confirmed),0.5,15.58,0.0,15.58,15.58,,,,12.56,3.02,3.02,False,,True,False,False
+23,24,2010-12-11T20:54:24.005000,27,R1_medium,Strict Rejected (Confirmed),0.5,12.06,0.0,12.06,12.06,,,,12.56,-0.5,0.5,False,,True,False,False
+23,24,2010-12-11T20:54:24.005000,28,W0,Strict Rejected (Confirmed),0.5,29.65,0.0,29.65,29.65,,,,54.27,-24.62,24.62,False,,True,False,False
+23,24,2010-12-11T20:54:24.005000,28,W25,Strict Rejected (Confirmed),0.5,-28.14,0.0,-28.14,28.14,,,,54.27,-82.41,82.41,False,,False,False,False
+23,24,2010-12-11T20:54:24.005000,28,R1_medium,Strict Rejected (Confirmed),0.5,-12.06,0.0,-12.06,12.06,,,,54.27,-66.33,66.33,False,,False,False,False
+24,25,2010-12-11T21:24:24.006000,24,W0,Strict Rejected (Confirmed),0.5,13.06,5.53,7.54,7.54,6.03,7.03,7.03,24.62,-11.56,11.56,True,True,True,False,False
+24,25,2010-12-11T21:24:24.006000,24,W25,Strict Rejected (Confirmed),0.5,14.57,5.53,9.05,9.05,6.03,8.54,8.54,24.62,-10.05,10.05,True,True,True,False,False
+24,25,2010-12-11T21:24:24.006000,24,R1_medium,Strict Rejected (Confirmed),0.5,12.06,5.53,6.53,6.53,6.03,6.03,6.03,24.62,-12.56,12.56,True,True,True,False,False
+24,25,2010-12-11T21:24:24.006000,25,W0,Strict Rejected (Confirmed),0.5,30.65,18.59,12.06,12.06,34.17,-3.52,3.52,38.19,-7.54,7.54,True,True,True,False,False
+24,25,2010-12-11T21:24:24.006000,25,W25,Strict Rejected (Confirmed),0.5,-15.07,18.59,-33.67,33.67,34.17,-49.24,49.24,38.19,-53.26,53.26,False,False,False,False,False
+24,25,2010-12-11T21:24:24.006000,25,R1_medium,Strict Rejected (Confirmed),0.5,20.1,18.59,1.51,1.51,34.17,-14.07,14.07,38.19,-18.09,18.09,True,True,True,True,True
+24,25,2010-12-11T21:24:24.006000,28,W0,Strict Rejected (Confirmed),0.5,-23.11,54.27,-77.38,77.38,54.27,-77.38,77.38,17.42,-40.53,40.53,False,False,False,False,False
+24,25,2010-12-11T21:24:24.006000,28,W25,Strict Rejected (Confirmed),0.5,-0.5,54.27,-54.77,54.77,54.27,-54.77,54.77,17.42,-17.92,17.92,False,False,False,False,False
+24,25,2010-12-11T21:24:24.006000,28,R1_medium,Strict Rejected (Confirmed),0.5,12.56,54.27,-41.71,41.71,54.27,-41.71,41.71,17.42,-4.86,4.86,True,True,True,False,False
+25,26,2010-12-11T21:54:24.017000,24,W0,Strict Rejected (Confirmed),0.5,14.07,24.37,-10.3,10.3,43.22,-29.15,29.15,43.22,-29.15,29.15,True,True,True,False,False
+25,26,2010-12-11T21:54:24.017000,24,W25,Strict Rejected (Confirmed),0.5,16.58,24.37,-7.79,7.79,43.22,-26.63,26.63,43.22,-26.63,26.63,True,True,True,False,False
+25,26,2010-12-11T21:54:24.017000,24,R1_medium,Strict Rejected (Confirmed),0.5,22.11,24.37,-2.26,2.26,43.22,-21.1,21.1,43.22,-21.1,21.1,True,True,True,True,True
+25,26,2010-12-11T21:54:24.017000,25,W0,Strict Rejected (Confirmed),0.5,-21.1,30.4,-51.51,51.51,42.21,-63.31,63.31,14.07,-35.18,35.18,False,False,False,False,False
+25,26,2010-12-11T21:54:24.017000,25,W25,Strict Rejected (Confirmed),0.5,7.04,30.4,-23.37,23.37,42.21,-35.17,35.17,14.07,-7.04,7.04,True,True,True,False,False
+25,26,2010-12-11T21:54:24.017000,25,R1_medium,Strict Rejected (Confirmed),0.5,-12.06,30.4,-42.46,42.46,42.21,-54.27,54.27,14.07,-26.13,26.13,False,False,False,False,False
+25,26,2010-12-11T21:54:24.017000,26,W0,Strict Rejected (Confirmed),0.5,9.04,3.27,5.78,5.78,7.54,1.51,1.51,14.74,-5.7,5.7,True,True,True,False,False
+25,26,2010-12-11T21:54:24.017000,26,W25,Strict Rejected (Confirmed),0.5,9.04,3.27,5.78,5.78,7.54,1.51,1.51,14.74,-5.7,5.7,True,True,True,False,False
+25,26,2010-12-11T21:54:24.017000,26,R1_medium,Strict Rejected (Confirmed),0.5,-14.07,3.27,-17.34,17.34,7.54,-21.61,21.61,14.74,-28.81,28.81,False,False,False,False,False
+25,26,2010-12-11T21:54:24.017000,27,W0,Strict Rejected (Confirmed),0.5,22.61,12.56,10.05,10.05,12.56,10.05,10.05,19.85,2.76,2.76,True,True,True,False,False
+25,26,2010-12-11T21:54:24.017000,27,W25,Strict Rejected (Confirmed),0.5,9.05,12.56,-3.52,3.52,12.56,-3.52,3.52,19.85,-10.8,10.8,True,True,True,False,True
+25,26,2010-12-11T21:54:24.017000,27,R1_medium,Strict Rejected (Confirmed),0.5,10.05,12.56,-2.51,2.51,12.56,-2.51,2.51,19.85,-9.8,9.8,True,True,True,True,True
+25,26,2010-12-11T21:54:24.017000,29,W0,Strict Rejected (Confirmed),0.5,1.0,0.0,1.0,1.0,,,,28.14,-27.14,27.14,False,,True,True,True
+25,26,2010-12-11T21:54:24.017000,29,W25,Strict Rejected (Confirmed),0.5,-8.04,0.0,-8.04,8.04,,,,28.14,-36.18,36.18,False,,False,False,False
+25,26,2010-12-11T21:54:24.017000,29,R1_medium,Strict Rejected (Confirmed),0.5,-8.54,0.0,-8.54,8.54,,,,28.14,-36.68,36.68,False,,False,False,False
+25,26,2010-12-11T21:54:24.017000,30,W0,Strict Rejected (Confirmed),0.5,-1.51,0.0,-1.51,1.51,,,,9.05,-10.55,10.55,False,,False,True,True
+25,26,2010-12-11T21:54:24.017000,30,W25,Strict Rejected (Confirmed),0.5,-11.05,0.0,-11.05,11.05,,,,9.05,-20.1,20.1,False,,False,False,False
+25,26,2010-12-11T21:54:24.017000,30,R1_medium,Strict Rejected (Confirmed),0.5,5.02,0.0,5.02,5.02,,,,9.05,-4.02,4.02,False,,True,False,False
+26,27,2010-12-11T22:24:24.005000,26,W0,Strict Rejected (Confirmed),0.5,-23.11,16.21,-39.32,39.32,29.15,-52.26,52.26,21.61,-44.72,44.72,False,False,False,False,False
+26,27,2010-12-11T22:24:24.005000,26,W25,Strict Rejected (Confirmed),0.5,6.03,16.21,-10.18,10.18,29.15,-23.11,23.11,21.61,-15.58,15.58,True,True,True,False,False
+26,27,2010-12-11T22:24:24.005000,26,R1_medium,Strict Rejected (Confirmed),0.5,9.55,16.21,-6.66,6.66,29.15,-19.6,19.6,21.61,-12.06,12.06,True,True,True,False,False
+26,27,2010-12-11T22:24:24.005000,28,W0,Strict Rejected (Confirmed),0.5,27.13,26.63,0.5,0.5,-1.0,28.14,28.14,7.03,20.1,20.1,True,False,True,True,True
+26,27,2010-12-11T22:24:24.005000,28,W25,Strict Rejected (Confirmed),0.5,-4.02,26.63,-30.65,30.65,-1.0,-3.01,3.01,7.03,-11.05,11.05,False,True,False,False,False
+26,27,2010-12-11T22:24:24.005000,28,R1_medium,Strict Rejected (Confirmed),0.5,-11.06,26.63,-37.69,37.69,-1.0,-10.05,10.05,7.03,-18.09,18.09,False,True,False,False,False
+26,27,2010-12-11T22:24:24.005000,30,W0,Strict Rejected (Confirmed),0.5,12.56,9.04,3.52,3.52,9.04,3.52,3.52,2.68,9.88,9.88,True,True,True,False,True
+26,27,2010-12-11T22:24:24.005000,30,W25,Strict Rejected (Confirmed),0.5,16.08,9.04,7.03,7.03,9.04,7.03,7.03,2.68,13.4,13.4,True,True,True,False,False
+26,27,2010-12-11T22:24:24.005000,30,R1_medium,Strict Rejected (Confirmed),0.5,-16.08,9.04,-25.12,25.12,9.04,-25.12,25.12,2.68,-18.76,18.76,False,False,False,False,False
+26,27,2010-12-11T22:24:24.005000,31,W0,Strict Rejected (Confirmed),0.5,11.56,0.0,11.56,11.56,,,,3.01,8.54,8.54,False,,True,False,False
+26,27,2010-12-11T22:24:24.005000,31,W25,Strict Rejected (Confirmed),0.5,15.07,0.0,15.07,15.07,,,,3.01,12.06,12.06,False,,True,False,False
+26,27,2010-12-11T22:24:24.005000,31,R1_medium,Strict Rejected (Confirmed),0.5,4.02,0.0,4.02,4.02,,,,3.01,1.01,1.01,False,,True,False,True
+26,27,2010-12-11T22:24:24.005000,32,W0,Unconfirmed Tentative (Hits=1),0.5,11.05,0.0,11.05,11.05,,,,,,,False,,,False,False
+26,27,2010-12-11T22:24:24.005000,32,W25,Unconfirmed Tentative (Hits=1),0.5,8.54,0.0,8.54,8.54,,,,,,,False,,,False,False
+26,27,2010-12-11T22:24:24.005000,32,R1_medium,Unconfirmed Tentative (Hits=1),0.5,7.03,0.0,7.03,7.03,,,,,,,False,,,False,False
+27,28,2010-12-11T22:54:24.006000,25,W0,Strict Rejected (Confirmed),0.5,-16.58,15.2,-31.78,31.78,0.0,-16.58,16.58,0.0,-16.58,16.58,False,False,False,False,False
+27,28,2010-12-11T22:54:24.006000,25,W25,Strict Rejected (Confirmed),0.5,-0.5,15.2,-15.7,15.7,0.0,-0.5,0.5,0.0,-0.5,0.5,False,False,False,False,False
+27,28,2010-12-11T22:54:24.006000,25,R1_medium,Strict Rejected (Confirmed),0.5,-13.57,15.2,-28.77,28.77,0.0,-13.57,13.57,0.0,-13.57,13.57,False,False,False,False,False
+27,28,2010-12-11T22:54:24.006000,26,W0,Strict Rejected (Confirmed),0.5,16.58,15.14,1.44,1.44,14.07,2.51,2.51,3.35,13.23,13.23,True,True,True,True,True
+27,28,2010-12-11T22:54:24.006000,26,W25,Strict Rejected (Confirmed),0.5,-5.53,15.14,-20.67,20.67,14.07,-19.6,19.6,3.35,-8.88,8.88,False,False,False,False,False
+27,28,2010-12-11T22:54:24.006000,26,R1_medium,Strict Rejected (Confirmed),0.5,17.09,15.14,1.95,1.95,14.07,3.02,3.02,3.35,13.74,13.74,True,True,True,True,True
+27,28,2010-12-11T22:54:24.006000,27,W0,Strict Rejected (Confirmed),0.5,18.59,19.85,-1.26,1.26,27.14,-8.54,8.54,27.14,-8.54,8.54,True,True,True,True,True
+27,28,2010-12-11T22:54:24.006000,27,W25,Strict Rejected (Confirmed),0.5,3.01,19.85,-16.83,16.83,27.14,-24.12,24.12,27.14,-24.12,24.12,True,True,True,False,False
+27,28,2010-12-11T22:54:24.006000,27,R1_medium,Strict Rejected (Confirmed),0.5,3.02,19.85,-16.83,16.83,27.14,-24.12,24.12,27.14,-24.12,24.12,True,True,True,False,False
+27,28,2010-12-11T22:54:24.006000,28,W0,Strict Rejected (Confirmed),0.5,2.51,24.87,-22.36,22.36,23.12,-20.6,20.6,23.12,-20.6,20.6,True,True,True,False,False
+27,28,2010-12-11T22:54:24.006000,28,W25,Strict Rejected (Confirmed),0.5,4.02,24.87,-20.85,20.85,23.12,-19.1,19.1,23.12,-19.1,19.1,True,True,True,False,False
+27,28,2010-12-11T22:54:24.006000,28,R1_medium,Strict Rejected (Confirmed),0.5,12.06,24.87,-12.81,12.81,23.12,-11.06,11.06,23.12,-11.06,11.06,True,True,True,False,False
+27,28,2010-12-11T22:54:24.006000,29,W0,Strict Rejected (Confirmed),0.5,6.03,28.14,-22.11,22.11,28.14,-22.11,22.11,28.14,-22.11,22.11,True,True,True,False,False
+27,28,2010-12-11T22:54:24.006000,29,W25,Strict Rejected (Confirmed),0.5,13.06,28.14,-15.08,15.08,28.14,-15.08,15.08,28.14,-15.08,15.08,True,True,True,False,False
+27,28,2010-12-11T22:54:24.006000,29,R1_medium,Strict Rejected (Confirmed),0.5,-20.6,28.14,-48.74,48.74,28.14,-48.74,48.74,28.14,-48.74,48.74,False,False,False,False,False
+28,29,2010-12-11T23:24:24.005000,30,W0,Strict Rejected (Confirmed),0.5,-27.64,4.27,-31.91,31.91,-0.5,-27.13,27.13,0.67,-28.31,28.31,False,True,False,False,False
+28,29,2010-12-11T23:24:24.005000,30,W25,Strict Rejected (Confirmed),0.5,18.09,4.27,13.82,13.82,-0.5,18.59,18.59,0.67,17.42,17.42,True,False,True,False,False
+28,29,2010-12-11T23:24:24.005000,30,R1_medium,Strict Rejected (Confirmed),0.5,6.03,4.27,1.76,1.76,-0.5,6.53,6.53,0.67,5.36,5.36,True,False,True,True,True
+28,29,2010-12-11T23:24:24.005000,31,W0,Strict Rejected (Confirmed),0.5,18.09,3.01,15.07,15.07,3.01,15.07,15.07,22.86,-4.77,4.77,True,True,True,False,False
+28,29,2010-12-11T23:24:24.005000,31,W25,Strict Rejected (Confirmed),0.5,9.04,3.01,6.03,6.03,3.01,6.03,6.03,22.86,-13.82,13.82,True,True,True,False,False
+28,29,2010-12-11T23:24:24.005000,31,R1_medium,Strict Rejected (Confirmed),0.5,8.04,3.01,5.02,5.02,3.01,5.02,5.02,22.86,-14.82,14.82,True,True,True,False,False
+28,29,2010-12-11T23:24:24.005000,33,W0,Strict Rejected (Confirmed),0.5,11.56,0.0,11.56,11.56,,,,23.11,-11.56,11.56,False,,True,False,False
+28,29,2010-12-11T23:24:24.005000,33,W25,Strict Rejected (Confirmed),0.5,12.56,0.0,12.56,12.56,,,,23.11,-10.55,10.55,False,,True,False,False
+28,29,2010-12-11T23:24:24.005000,33,R1_medium,Strict Rejected (Confirmed),0.5,12.06,0.0,12.06,12.06,,,,23.11,-11.05,11.05,False,,True,False,False
+28,29,2010-12-11T23:24:24.005000,34,W0,Strict Rejected (Confirmed),0.5,14.07,0.0,14.07,14.07,,,,23.11,-9.04,9.04,False,,True,False,False
+28,29,2010-12-11T23:24:24.005000,34,W25,Strict Rejected (Confirmed),0.5,-1.51,0.0,-1.51,1.51,,,,23.11,-24.62,24.62,False,,False,True,True
+28,29,2010-12-11T23:24:24.005000,34,R1_medium,Strict Rejected (Confirmed),0.5,-10.05,0.0,-10.05,10.05,,,,23.11,-33.16,33.16,False,,False,False,False
+29,30,2010-12-11T23:54:24.017000,26,W0,Strict Rejected (Confirmed),0.5,-6.03,6.56,-12.59,12.59,-2.01,-4.02,4.02,-2.01,-4.02,4.02,False,True,True,False,False
+29,30,2010-12-11T23:54:24.017000,26,W25,Strict Rejected (Confirmed),0.5,14.07,6.56,7.51,7.51,-2.01,16.08,16.08,-2.01,16.08,16.08,True,False,False,False,False
+29,30,2010-12-11T23:54:24.017000,26,R1_medium,Strict Rejected (Confirmed),0.5,-5.03,6.56,-11.59,11.59,-2.01,-3.01,3.01,-2.01,-3.01,3.01,False,True,True,False,False
+29,30,2010-12-11T23:54:24.017000,30,W0,Strict Rejected (Confirmed),0.5,3.01,3.64,-0.63,0.63,3.01,-0.0,0.0,8.38,-5.36,5.36,True,True,True,True,True
+29,30,2010-12-11T23:54:24.017000,30,W25,Strict Rejected (Confirmed),0.5,-7.03,3.64,-10.68,10.68,3.01,-10.05,10.05,8.38,-15.41,15.41,False,False,False,False,False
+29,30,2010-12-11T23:54:24.017000,30,R1_medium,Strict Rejected (Confirmed),0.5,-7.03,3.64,-10.68,10.68,3.01,-10.05,10.05,8.38,-15.41,15.41,False,False,False,False,False
+29,30,2010-12-11T23:54:24.017000,33,W0,Strict Rejected (Confirmed),0.5,21.1,23.12,-2.01,2.01,23.12,-2.01,2.01,22.11,-1.01,1.01,True,True,True,True,True
+29,30,2010-12-11T23:54:24.017000,33,W25,Strict Rejected (Confirmed),0.5,-16.08,23.12,-39.19,39.19,23.12,-39.19,39.19,22.11,-38.19,38.19,False,False,False,False,False
+29,30,2010-12-11T23:54:24.017000,33,R1_medium,Strict Rejected (Confirmed),0.5,18.09,23.12,-5.02,5.02,23.12,-5.02,5.02,22.11,-4.02,4.02,True,True,True,False,False
+29,30,2010-12-11T23:54:24.017000,35,W0,Strict Rejected (Confirmed),0.5,-16.08,0.0,-16.08,16.08,,,,25.63,-41.71,41.71,False,,False,False,False
+29,30,2010-12-11T23:54:24.017000,35,W25,Strict Rejected (Confirmed),0.5,6.03,0.0,6.03,6.03,,,,25.63,-19.6,19.6,False,,True,False,False
+29,30,2010-12-11T23:54:24.017000,35,R1_medium,Strict Rejected (Confirmed),0.5,6.03,0.0,6.03,6.03,,,,25.63,-19.6,19.6,False,,True,False,False
+29,30,2010-12-11T23:54:24.017000,36,W0,Unconfirmed Tentative (Hits=1),0.5,-9.04,0.0,-9.04,9.04,,,,,,,False,,,False,False
+29,30,2010-12-11T23:54:24.017000,36,W25,Unconfirmed Tentative (Hits=1),0.5,-2.01,0.0,-2.01,2.01,,,,,,,False,,,True,True
+29,30,2010-12-11T23:54:24.017000,36,R1_medium,Unconfirmed Tentative (Hits=1),0.5,-6.03,0.0,-6.03,6.03,,,,,,,False,,,False,False
+30,31,2010-12-12T00:24:24.018000,31,W0,Strict Rejected (Confirmed),0.5,23.62,22.86,0.75,0.75,42.71,-19.09,19.09,29.82,-6.2,6.2,True,True,True,True,True
+30,31,2010-12-12T00:24:24.018000,31,W25,Strict Rejected (Confirmed),0.5,-15.07,22.86,-37.94,37.94,42.71,-57.79,57.79,29.82,-44.89,44.89,False,False,False,False,False
+30,31,2010-12-12T00:24:24.018000,31,R1_medium,Strict Rejected (Confirmed),0.5,3.01,22.86,-19.85,19.85,42.71,-39.7,39.7,29.82,-26.8,26.8,True,True,True,False,False
+30,31,2010-12-12T00:24:24.018000,33,W0,Strict Rejected (Confirmed),0.5,-27.13,22.11,-49.24,49.24,21.1,-48.24,48.24,21.1,-48.24,48.24,False,False,False,False,False
+30,31,2010-12-12T00:24:24.018000,33,W25,Strict Rejected (Confirmed),0.5,-16.58,22.11,-38.69,38.69,21.1,-37.69,37.69,21.1,-37.69,37.69,False,False,False,False,False
+30,31,2010-12-12T00:24:24.018000,33,R1_medium,Strict Rejected (Confirmed),0.5,15.58,22.11,-6.53,6.53,21.1,-5.53,5.53,21.1,-5.53,5.53,True,True,True,False,False
+30,31,2010-12-12T00:24:24.018000,34,W0,Strict Rejected (Confirmed),0.5,26.13,23.11,3.02,3.02,23.11,3.02,3.02,23.11,3.02,3.02,True,True,True,False,True
+30,31,2010-12-12T00:24:24.018000,34,W25,Strict Rejected (Confirmed),0.5,0.0,23.11,-23.11,23.11,23.11,-23.11,23.11,23.11,-23.11,23.11,False,False,False,False,False
+30,31,2010-12-12T00:24:24.018000,34,R1_medium,Strict Rejected (Confirmed),0.5,12.56,23.11,-10.55,10.55,23.11,-10.55,10.55,23.11,-10.55,10.55,True,True,True,False,False
+31,32,2010-12-12T00:54:24.005000,30,W0,Strict Rejected (Confirmed),0.5,-7.54,7.35,-14.89,14.89,11.05,-18.59,18.59,11.05,-18.59,18.59,False,False,False,False,False
+31,32,2010-12-12T00:54:24.005000,30,W25,Strict Rejected (Confirmed),0.5,-6.03,7.35,-13.38,13.38,11.05,-17.08,17.08,11.05,-17.08,17.08,False,False,False,False,False
+31,32,2010-12-12T00:54:24.005000,30,R1_medium,Strict Rejected (Confirmed),0.5,-1.51,7.35,-8.86,8.86,11.05,-12.56,12.56,11.05,-12.56,12.56,False,False,False,False,False
+31,32,2010-12-12T00:54:24.005000,31,W0,Strict Rejected (Confirmed),0.5,-5.02,13.44,-18.47,18.47,4.02,-9.05,9.05,4.02,-9.05,9.05,False,False,False,False,False
+31,32,2010-12-12T00:54:24.005000,31,W25,Strict Rejected (Confirmed),0.5,6.03,13.44,-7.41,7.41,4.02,2.01,2.01,4.02,2.01,2.01,True,True,True,False,False
+31,32,2010-12-12T00:54:24.005000,31,R1_medium,Strict Rejected (Confirmed),0.5,22.11,13.44,8.67,8.67,4.02,18.09,18.09,4.02,18.09,18.09,True,True,True,False,False
+31,32,2010-12-12T00:54:24.005000,35,W0,Strict Rejected (Confirmed),0.5,-24.12,25.63,-49.75,49.75,25.63,-49.75,49.75,25.63,-49.75,49.75,False,False,False,False,False
+31,32,2010-12-12T00:54:24.005000,35,W25,Strict Rejected (Confirmed),0.5,-3.02,25.63,-28.64,28.64,25.63,-28.64,28.64,25.63,-28.64,28.64,False,False,False,False,False
+31,32,2010-12-12T00:54:24.005000,35,R1_medium,Strict Rejected (Confirmed),0.5,-16.08,25.63,-41.71,41.71,25.63,-41.71,41.71,25.63,-41.71,41.71,False,False,False,False,False
+31,32,2010-12-12T00:54:24.005000,37,W0,Unconfirmed Tentative (Hits=1),0.5,-25.12,0.0,-25.12,25.12,,,,,,,False,,,False,False
+31,32,2010-12-12T00:54:24.005000,37,W25,Unconfirmed Tentative (Hits=1),0.5,8.54,0.0,8.54,8.54,,,,,,,False,,,False,False
+31,32,2010-12-12T00:54:24.005000,37,R1_medium,Unconfirmed Tentative (Hits=1),0.5,-9.04,0.0,-9.04,9.04,,,,,,,False,,,False,False
+31,32,2010-12-12T00:54:24.005000,38,W0,Unconfirmed Tentative (Hits=1),0.5,30.15,0.0,30.15,30.15,,,,,,,False,,,False,False
+31,32,2010-12-12T00:54:24.005000,38,W25,Unconfirmed Tentative (Hits=1),0.5,9.55,0.0,9.55,9.55,,,,,,,False,,,False,False
+31,32,2010-12-12T00:54:24.005000,38,R1_medium,Unconfirmed Tentative (Hits=1),0.5,-9.04,0.0,-9.04,9.04,,,,,,,False,,,False,False
+31,32,2010-12-12T00:54:24.005000,39,W0,Unconfirmed Tentative (Hits=1),0.5,-38.19,0.0,-38.19,38.19,,,,,,,False,,,False,False
+31,32,2010-12-12T00:54:24.005000,39,W25,Unconfirmed Tentative (Hits=1),0.5,-13.06,0.0,-13.06,13.06,,,,,,,False,,,False,False
+31,32,2010-12-12T00:54:24.005000,39,R1_medium,Unconfirmed Tentative (Hits=1),0.5,-13.06,0.0,-13.06,13.06,,,,,,,False,,,False,False
+32,33,2010-12-12T05:24:24.006000,40,W0,"Strict Admitted (T40, T41, T51)",0.5,14.07,0.0,14.07,14.07,,,,10.05,4.02,4.02,False,,True,False,False
+32,33,2010-12-12T05:24:24.006000,40,W25,"Strict Admitted (T40, T41, T51)",0.5,18.09,0.0,18.09,18.09,,,,10.05,8.04,8.04,False,,True,False,False
+32,33,2010-12-12T05:24:24.006000,40,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,13.06,0.0,13.06,13.06,,,,10.05,3.02,3.02,False,,True,False,False
+32,33,2010-12-12T05:24:24.006000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,-13.06,0.0,-13.06,13.06,,,,0.0,-13.06,13.06,False,,False,False,False
+32,33,2010-12-12T05:24:24.006000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,-14.07,0.0,-14.07,14.07,,,,0.0,-14.07,14.07,False,,False,False,False
+32,33,2010-12-12T05:24:24.006000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,-14.07,0.0,-14.07,14.07,,,,0.0,-14.07,14.07,False,,False,False,False
+32,33,2010-12-12T05:24:24.006000,42,W0,Strict Rejected (Confirmed),0.5,-21.1,0.0,-21.1,21.1,,,,1.0,-22.11,22.11,False,,False,False,False
+32,33,2010-12-12T05:24:24.006000,42,W25,Strict Rejected (Confirmed),0.5,-18.09,0.0,-18.09,18.09,,,,1.0,-19.09,19.09,False,,False,False,False
+32,33,2010-12-12T05:24:24.006000,42,R1_medium,Strict Rejected (Confirmed),0.5,-10.05,0.0,-10.05,10.05,,,,1.0,-11.05,11.05,False,,False,False,False
+32,33,2010-12-12T05:24:24.006000,43,W0,Strict Rejected (Confirmed),0.5,-19.09,0.0,-19.09,19.09,,,,8.04,-27.13,27.13,False,,False,False,False
+32,33,2010-12-12T05:24:24.006000,43,W25,Strict Rejected (Confirmed),0.5,-20.1,0.0,-20.1,20.1,,,,8.04,-28.14,28.14,False,,False,False,False
+32,33,2010-12-12T05:24:24.006000,43,R1_medium,Strict Rejected (Confirmed),0.5,13.06,0.0,13.06,13.06,,,,8.04,5.03,5.03,False,,True,False,False
+33,34,2010-12-12T05:54:24.018000,40,W0,"Strict Admitted (T40, T41, T51)",0.5,14.07,10.05,4.02,4.02,10.05,4.02,4.02,11.56,2.51,2.51,True,True,True,False,True
+33,34,2010-12-12T05:54:24.018000,40,W25,"Strict Admitted (T40, T41, T51)",0.5,14.57,10.05,4.52,4.52,10.05,4.52,4.52,11.56,3.01,3.01,True,True,True,False,True
+33,34,2010-12-12T05:54:24.018000,40,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,13.06,10.05,3.01,3.01,10.05,3.01,3.01,11.56,1.51,1.51,True,True,True,False,True
+33,34,2010-12-12T05:54:24.018000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,7.03,0.0,7.03,7.03,0.0,7.03,7.03,1.51,5.53,5.53,False,False,True,False,False
+33,34,2010-12-12T05:54:24.018000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,-12.06,0.0,-12.06,12.06,0.0,-12.06,12.06,1.51,-13.57,13.57,False,False,False,False,False
+33,34,2010-12-12T05:54:24.018000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,7.03,0.0,7.03,7.03,0.0,7.03,7.03,1.51,5.53,5.53,False,False,True,False,False
+33,34,2010-12-12T05:54:24.018000,42,W0,Strict Rejected (Confirmed),0.5,3.01,1.01,2.01,2.01,1.01,2.01,2.01,1.51,1.51,1.51,True,True,True,True,True
+33,34,2010-12-12T05:54:24.018000,42,W25,Strict Rejected (Confirmed),0.5,-19.09,1.01,-20.1,20.1,1.01,-20.1,20.1,1.51,-20.6,20.6,False,False,False,False,False
+33,34,2010-12-12T05:54:24.018000,42,R1_medium,Strict Rejected (Confirmed),0.5,-9.04,1.01,-10.05,10.05,1.01,-10.05,10.05,1.51,-10.55,10.55,False,False,False,False,False
+33,34,2010-12-12T05:54:24.018000,43,W0,Strict Rejected (Confirmed),0.5,19.09,8.04,11.05,11.05,8.04,11.05,11.05,4.36,14.74,14.74,True,True,True,False,False
+33,34,2010-12-12T05:54:24.018000,43,W25,Strict Rejected (Confirmed),0.5,19.09,8.04,11.05,11.05,8.04,11.05,11.05,4.36,14.74,14.74,True,True,True,False,False
+33,34,2010-12-12T05:54:24.018000,43,R1_medium,Strict Rejected (Confirmed),0.5,19.09,8.04,11.05,11.05,8.04,11.05,11.05,4.36,14.74,14.74,True,True,True,False,False
+34,35,2010-12-12T06:24:24.004000,40,W0,"Strict Admitted (T40, T41, T51)",0.5,14.07,11.56,2.51,2.51,13.07,1.0,1.0,13.06,1.01,1.01,True,True,True,True,True
+34,35,2010-12-12T06:24:24.004000,40,W25,"Strict Admitted (T40, T41, T51)",0.5,19.1,11.56,7.54,7.54,13.07,6.03,6.03,13.06,6.03,6.03,True,True,True,False,False
+34,35,2010-12-12T06:24:24.004000,40,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,12.06,11.56,0.5,0.5,13.07,-1.01,1.01,13.06,-1.0,1.0,True,True,True,True,True
+34,35,2010-12-12T06:24:24.004000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,7.03,1.51,5.53,5.53,3.01,4.02,4.02,4.52,2.51,2.51,True,True,True,False,False
+34,35,2010-12-12T06:24:24.004000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,-12.06,1.51,-13.57,13.57,3.01,-15.07,15.07,4.52,-16.58,16.58,False,False,False,False,False
+34,35,2010-12-12T06:24:24.004000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,-12.06,1.51,-13.57,13.57,3.01,-15.07,15.07,4.52,-16.58,16.58,False,False,False,False,False
+34,35,2010-12-12T06:24:24.004000,42,W0,Strict Rejected (Confirmed),0.5,-30.15,1.51,-31.66,31.66,2.01,-32.16,32.16,5.02,-35.17,35.17,False,False,False,False,False
+34,35,2010-12-12T06:24:24.004000,42,W25,Strict Rejected (Confirmed),0.5,-12.56,1.51,-14.07,14.07,2.01,-14.57,14.57,5.02,-17.59,17.59,False,False,False,False,False
+34,35,2010-12-12T06:24:24.004000,42,R1_medium,Strict Rejected (Confirmed),0.5,-9.04,1.51,-10.55,10.55,2.01,-11.05,11.05,5.02,-14.07,14.07,False,False,False,False,False
+35,36,2010-12-12T06:54:24.009000,40,W0,"Strict Admitted (T40, T41, T51)",0.5,17.59,12.31,5.28,5.28,13.06,4.52,4.52,13.07,4.52,4.52,True,True,True,False,False
+35,36,2010-12-12T06:54:24.009000,40,W25,"Strict Admitted (T40, T41, T51)",0.5,20.1,12.31,7.79,7.79,13.06,7.03,7.03,13.07,7.03,7.03,True,True,True,False,False
+35,36,2010-12-12T06:54:24.009000,40,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,16.08,12.31,3.77,3.77,13.06,3.01,3.01,13.07,3.01,3.01,True,True,True,False,True
+35,36,2010-12-12T06:54:24.009000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,8.04,3.77,4.27,4.27,6.03,2.01,2.01,7.54,0.5,0.5,True,True,True,False,True
+35,36,2010-12-12T06:54:24.009000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,8.04,3.77,4.27,4.27,6.03,2.01,2.01,7.54,0.5,0.5,True,True,True,False,True
+35,36,2010-12-12T06:54:24.009000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,8.04,3.77,4.27,4.27,6.03,2.01,2.01,7.54,0.5,0.5,True,True,True,False,True
+35,36,2010-12-12T06:54:24.009000,42,W0,Strict Rejected (Confirmed),0.5,21.61,4.77,16.83,16.83,8.04,13.57,13.57,8.04,13.57,13.57,True,True,True,False,False
+35,36,2010-12-12T06:54:24.009000,42,W25,Strict Rejected (Confirmed),0.5,-14.07,4.77,-18.84,18.84,8.04,-22.11,22.11,8.04,-22.11,22.11,False,False,False,False,False
+35,36,2010-12-12T06:54:24.009000,42,R1_medium,Strict Rejected (Confirmed),0.5,-15.07,4.77,-19.85,19.85,8.04,-23.11,23.11,8.04,-23.12,23.12,False,False,False,False,False
+35,36,2010-12-12T06:54:24.009000,43,W0,Strict Rejected (Confirmed),0.5,33.16,5.28,27.89,27.89,2.51,30.65,30.65,2.51,30.65,30.65,True,True,True,False,False
+35,36,2010-12-12T06:54:24.009000,43,W25,Strict Rejected (Confirmed),0.5,-21.11,5.28,-26.38,26.38,2.51,-23.62,23.62,2.51,-23.62,23.62,False,False,False,False,False
+35,36,2010-12-12T06:54:24.009000,43,R1_medium,Strict Rejected (Confirmed),0.5,-21.1,5.28,-26.38,26.38,2.51,-23.62,23.62,2.51,-23.62,23.62,False,False,False,False,False
+36,37,2010-12-12T07:24:24.007000,40,W0,"Strict Admitted (T40, T41, T51)",0.5,16.08,12.69,3.39,3.39,13.07,3.01,3.01,10.05,6.03,6.03,True,True,True,False,True
+36,37,2010-12-12T07:24:24.007000,40,W25,"Strict Admitted (T40, T41, T51)",0.5,22.11,12.69,9.42,9.42,13.07,9.05,9.05,10.05,12.06,12.06,True,True,True,False,False
+36,37,2010-12-12T07:24:24.007000,40,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,11.05,12.69,-1.63,1.63,13.07,-2.01,2.01,10.05,1.0,1.0,True,True,True,True,True
+36,37,2010-12-12T07:24:24.007000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,9.04,6.41,2.64,2.64,9.05,-0.0,0.0,8.04,1.0,1.0,True,True,True,True,True
+36,37,2010-12-12T07:24:24.007000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,8.04,6.41,1.63,1.63,9.05,-1.01,1.01,8.04,-0.0,0.0,True,True,True,True,True
+36,37,2010-12-12T07:24:24.007000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,8.04,6.41,1.63,1.63,9.05,-1.01,1.01,8.04,-0.0,0.0,True,True,True,True,True
+36,37,2010-12-12T07:24:24.007000,42,W0,Strict Rejected (Confirmed),0.5,-25.12,6.41,-31.53,31.53,8.04,-33.16,33.16,8.04,-33.16,33.16,False,False,False,False,False
+36,37,2010-12-12T07:24:24.007000,42,W25,Strict Rejected (Confirmed),0.5,-24.12,6.41,-30.53,30.53,8.04,-32.16,32.16,8.04,-32.16,32.16,False,False,False,False,False
+36,37,2010-12-12T07:24:24.007000,42,R1_medium,Strict Rejected (Confirmed),0.5,14.07,6.41,7.66,7.66,8.04,6.03,6.03,8.04,6.03,6.03,True,True,True,False,False
+37,38,2010-12-12T07:54:24.005000,40,W0,"Strict Admitted (T40, T41, T51)",0.5,16.08,9.86,6.22,6.22,7.03,9.04,9.04,5.02,11.05,11.05,True,True,True,False,False
+37,38,2010-12-12T07:54:24.005000,40,W25,"Strict Admitted (T40, T41, T51)",0.5,16.08,9.86,6.22,6.22,7.03,9.04,9.04,5.02,11.05,11.05,True,True,True,False,False
+37,38,2010-12-12T07:54:24.005000,40,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,14.07,9.86,4.21,4.21,7.03,7.03,7.03,5.02,9.04,9.04,True,True,True,False,True
+37,38,2010-12-12T07:54:24.005000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,9.04,6.72,2.32,2.32,7.03,2.01,2.01,7.03,2.01,2.01,True,True,True,True,True
+37,38,2010-12-12T07:54:24.005000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,9.05,6.72,2.32,2.32,7.03,2.01,2.01,7.03,2.01,2.01,True,True,True,True,True
+37,38,2010-12-12T07:54:24.005000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,8.04,6.72,1.32,1.32,7.03,1.0,1.0,7.03,1.01,1.01,True,True,True,True,True
+37,38,2010-12-12T07:54:24.005000,44,W0,Strict Rejected (Confirmed),0.5,16.08,0.0,16.08,16.08,,,,4.02,12.06,12.06,False,,True,False,False
+37,38,2010-12-12T07:54:24.005000,44,W25,Strict Rejected (Confirmed),0.5,12.06,0.0,12.06,12.06,,,,4.02,8.04,8.04,False,,True,False,False
+37,38,2010-12-12T07:54:24.005000,44,R1_medium,Strict Rejected (Confirmed),0.5,12.06,0.0,12.06,12.06,,,,4.02,8.04,8.04,False,,True,False,False
+37,38,2010-12-12T07:54:24.005000,45,W0,Standard Admitted Only,0.5,-19.09,0.0,-19.09,19.09,,,,4.02,-23.11,23.11,False,,False,False,False
+37,38,2010-12-12T07:54:24.005000,45,W25,Standard Admitted Only,0.5,-0.5,0.0,-0.5,0.5,,,,4.02,-4.52,4.52,False,,False,True,True
+37,38,2010-12-12T07:54:24.005000,45,R1_medium,Standard Admitted Only,0.5,13.06,0.0,13.06,13.06,,,,4.02,9.04,9.04,False,,True,False,False
+37,38,2010-12-12T07:54:24.005000,46,W0,Unconfirmed Tentative (Hits=1),0.5,-24.62,0.0,-24.62,24.62,,,,,,,False,,,False,False
+37,38,2010-12-12T07:54:24.005000,46,W25,Unconfirmed Tentative (Hits=1),0.5,-25.12,0.0,-25.12,25.12,,,,,,,False,,,False,False
+37,38,2010-12-12T07:54:24.005000,46,R1_medium,Unconfirmed Tentative (Hits=1),0.5,18.09,0.0,18.09,18.09,,,,,,,False,,,False,False
+38,39,2010-12-12T08:24:24.007000,40,W0,"Strict Admitted (T40, T41, T51)",0.5,17.59,6.44,11.15,11.15,3.01,14.57,14.57,3.01,14.57,14.57,True,True,True,False,False
+38,39,2010-12-12T08:24:24.007000,40,W25,"Strict Admitted (T40, T41, T51)",0.5,15.07,6.44,8.64,8.64,3.01,12.06,12.06,3.01,12.06,12.06,True,True,True,False,False
+38,39,2010-12-12T08:24:24.007000,40,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,17.09,6.44,10.65,10.65,3.01,14.07,14.07,3.01,14.07,14.07,True,True,True,False,False
+38,39,2010-12-12T08:24:24.007000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,10.05,6.88,3.17,3.17,7.03,3.01,3.01,7.54,2.51,2.51,True,True,True,False,True
+38,39,2010-12-12T08:24:24.007000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,9.05,6.88,2.17,2.17,7.03,2.01,2.01,7.54,1.51,1.51,True,True,True,True,True
+38,39,2010-12-12T08:24:24.007000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,8.04,6.88,1.16,1.16,7.03,1.0,1.0,7.54,0.5,0.5,True,True,True,True,True
+38,39,2010-12-12T08:24:24.007000,44,W0,Strict Rejected (Confirmed),0.5,10.05,4.02,6.03,6.03,4.02,6.03,6.03,6.03,4.02,4.02,True,True,True,False,False
+38,39,2010-12-12T08:24:24.007000,44,W25,Strict Rejected (Confirmed),0.5,13.06,4.02,9.04,9.04,4.02,9.04,9.04,6.03,7.03,7.03,True,True,True,False,False
+38,39,2010-12-12T08:24:24.007000,44,R1_medium,Strict Rejected (Confirmed),0.5,-20.1,4.02,-24.12,24.12,4.02,-24.12,24.12,6.03,-26.13,26.13,False,False,False,False,False
+38,39,2010-12-12T08:24:24.007000,45,W0,Standard Admitted Only,0.5,-23.62,4.02,-27.64,27.64,4.02,-27.64,27.64,4.52,-28.14,28.14,False,False,False,False,False
+38,39,2010-12-12T08:24:24.007000,45,W25,Standard Admitted Only,0.5,8.54,4.02,4.52,4.52,4.02,4.52,4.52,4.52,4.02,4.02,True,True,True,False,True
+38,39,2010-12-12T08:24:24.007000,45,R1_medium,Standard Admitted Only,0.5,-7.03,4.02,-11.05,11.05,4.02,-11.05,11.05,4.52,-11.56,11.56,False,False,False,False,False
+39,40,2010-12-12T08:54:24.005000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,28.14,7.46,20.68,20.68,8.04,20.1,20.1,9.04,19.09,19.09,True,True,True,False,False
+39,40,2010-12-12T08:54:24.005000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,9.55,7.46,2.09,2.09,8.04,1.51,1.51,9.04,0.5,0.5,True,True,True,True,True
+39,40,2010-12-12T08:54:24.005000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,17.08,7.46,9.63,9.63,8.04,9.04,9.04,9.04,8.04,8.04,True,True,True,False,False
+39,40,2010-12-12T08:54:24.005000,44,W0,Strict Rejected (Confirmed),0.5,15.58,6.03,9.55,9.55,8.04,7.54,7.54,8.04,7.54,7.54,True,True,True,False,False
+39,40,2010-12-12T08:54:24.005000,44,W25,Strict Rejected (Confirmed),0.5,14.57,6.03,8.54,8.54,8.04,6.53,6.53,8.04,6.53,6.53,True,True,True,False,False
+39,40,2010-12-12T08:54:24.005000,44,R1_medium,Strict Rejected (Confirmed),0.5,9.55,6.03,3.52,3.52,8.04,1.51,1.51,8.04,1.51,1.51,True,True,True,False,True
+39,40,2010-12-12T08:54:24.005000,45,W0,Standard Admitted Only,0.5,26.13,4.52,21.61,21.61,5.03,21.1,21.1,6.03,20.1,20.1,True,True,True,False,False
+39,40,2010-12-12T08:54:24.005000,45,W25,Standard Admitted Only,0.5,-21.1,4.52,-25.63,25.63,5.03,-26.13,26.13,6.03,-27.13,27.13,False,False,False,False,False
+39,40,2010-12-12T08:54:24.005000,45,R1_medium,Standard Admitted Only,0.5,14.57,4.52,10.05,10.05,5.03,9.55,9.55,6.03,8.54,8.54,True,True,True,False,False
+39,40,2010-12-12T08:54:24.005000,47,W0,Strict Rejected (Confirmed),0.5,-30.15,0.0,-30.15,30.15,,,,1.0,-31.15,31.15,False,,False,False,False
+39,40,2010-12-12T08:54:24.005000,47,W25,Strict Rejected (Confirmed),0.5,12.06,0.0,12.06,12.06,,,,1.0,11.05,11.05,False,,True,False,False
+39,40,2010-12-12T08:54:24.005000,47,R1_medium,Strict Rejected (Confirmed),0.5,15.07,0.0,15.07,15.07,,,,1.0,14.07,14.07,False,,True,False,False
+39,40,2010-12-12T08:54:24.005000,48,W0,Unconfirmed Tentative (Hits=1),0.5,-17.59,0.0,-17.59,17.59,,,,,,,False,,,False,False
+39,40,2010-12-12T08:54:24.005000,48,W25,Unconfirmed Tentative (Hits=1),0.5,14.07,0.0,14.07,14.07,,,,,,,False,,,False,False
+39,40,2010-12-12T08:54:24.005000,48,R1_medium,Unconfirmed Tentative (Hits=1),0.5,17.08,0.0,17.08,17.08,,,,,,,False,,,False,False
+40,41,2010-12-12T09:24:24.006000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,19.09,8.75,10.34,10.34,10.05,9.04,9.04,10.05,9.04,9.04,True,True,True,False,False
+40,41,2010-12-12T09:24:24.006000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,15.08,8.75,6.32,6.32,10.05,5.03,5.03,10.05,5.03,5.03,True,True,True,False,False
+40,41,2010-12-12T09:24:24.006000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,9.55,8.75,0.79,0.79,10.05,-0.5,0.5,10.05,-0.5,0.5,True,True,True,True,True
+40,41,2010-12-12T09:24:24.006000,45,W0,Standard Admitted Only,0.5,18.09,5.78,12.31,12.31,7.03,11.05,11.05,6.53,11.56,11.56,True,True,True,False,False
+40,41,2010-12-12T09:24:24.006000,45,W25,Standard Admitted Only,0.5,11.05,5.78,5.28,5.28,7.03,4.02,4.02,6.53,4.52,4.52,True,True,True,False,False
+40,41,2010-12-12T09:24:24.006000,45,R1_medium,Standard Admitted Only,0.5,10.05,5.78,4.27,4.27,7.03,3.01,3.01,6.53,3.52,3.52,True,True,True,False,True
+40,41,2010-12-12T09:24:24.006000,47,W0,Strict Rejected (Confirmed),0.5,-31.66,1.01,-32.66,32.66,1.01,-32.66,32.66,30.15,-61.81,61.81,False,False,False,False,False
+40,41,2010-12-12T09:24:24.006000,47,W25,Strict Rejected (Confirmed),0.5,18.09,1.01,17.08,17.08,1.01,17.08,17.08,30.15,-12.06,12.06,True,True,True,False,False
+40,41,2010-12-12T09:24:24.006000,47,R1_medium,Strict Rejected (Confirmed),0.5,16.08,1.01,15.07,15.07,1.01,15.07,15.07,30.15,-14.07,14.07,True,True,True,False,False
+40,41,2010-12-12T09:24:24.006000,49,W0,Strict Rejected (Confirmed),0.5,34.17,0.0,34.17,34.17,,,,5.03,29.14,29.14,False,,True,False,False
+40,41,2010-12-12T09:24:24.006000,49,W25,Strict Rejected (Confirmed),0.5,8.04,0.0,8.04,8.04,,,,5.03,3.01,3.01,False,,True,False,False
+40,41,2010-12-12T09:24:24.006000,49,R1_medium,Strict Rejected (Confirmed),0.5,8.04,0.0,8.04,8.04,,,,5.03,3.01,3.01,False,,True,False,False
+40,41,2010-12-12T09:24:24.006000,50,W0,Standard Admitted Only,0.5,,0.0,,,,,,4.02,,,,,,,
+40,41,2010-12-12T09:24:24.006000,50,W25,Standard Admitted Only,0.5,,0.0,,,,,,4.02,,,,,,,
+40,41,2010-12-12T09:24:24.006000,50,R1_medium,Standard Admitted Only,0.5,,0.0,,,,,,4.02,,,,,,,
+41,42,2010-12-12T09:54:24.005000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,25.63,9.4,16.23,16.23,10.05,15.58,15.58,8.04,17.59,17.59,True,True,True,False,False
+41,42,2010-12-12T09:54:24.005000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,25.13,9.4,15.72,15.72,10.05,15.08,15.08,8.04,17.09,17.09,True,True,True,False,False
+41,42,2010-12-12T09:54:24.005000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,9.05,9.4,-0.36,0.36,10.05,-1.0,1.0,8.04,1.01,1.01,True,True,True,True,True
+41,42,2010-12-12T09:54:24.005000,45,W0,Standard Admitted Only,0.5,13.06,5.9,7.16,7.16,6.03,7.03,7.03,7.54,5.53,5.53,True,True,True,False,False
+41,42,2010-12-12T09:54:24.005000,45,W25,Standard Admitted Only,0.5,13.06,5.9,7.16,7.16,6.03,7.03,7.03,7.54,5.53,5.53,True,True,True,False,False
+41,42,2010-12-12T09:54:24.005000,45,R1_medium,Standard Admitted Only,0.5,13.06,5.9,7.16,7.16,6.03,7.03,7.03,7.54,5.53,5.53,True,True,True,False,False
+41,42,2010-12-12T09:54:24.005000,47,W0,Strict Rejected (Confirmed),0.5,9.04,30.15,-21.11,21.11,59.29,-50.25,50.25,26.8,-17.75,17.75,True,True,True,False,False
+41,42,2010-12-12T09:54:24.005000,47,W25,Strict Rejected (Confirmed),0.5,12.56,30.15,-17.59,17.59,59.29,-46.73,46.73,26.8,-14.24,14.24,True,True,True,False,False
+41,42,2010-12-12T09:54:24.005000,47,R1_medium,Strict Rejected (Confirmed),0.5,11.05,30.15,-19.1,19.1,59.29,-48.24,48.24,26.8,-15.75,15.75,True,True,True,False,False
+41,42,2010-12-12T09:54:24.005000,49,W0,Strict Rejected (Confirmed),0.5,-11.05,5.03,-16.08,16.08,5.03,-16.08,16.08,12.56,-23.62,23.62,False,False,False,False,False
+41,42,2010-12-12T09:54:24.005000,49,W25,Strict Rejected (Confirmed),0.5,-26.13,5.03,-31.15,31.15,5.03,-31.15,31.15,12.56,-38.69,38.69,False,False,False,False,False
+41,42,2010-12-12T09:54:24.005000,49,R1_medium,Strict Rejected (Confirmed),0.5,15.07,5.03,10.05,10.05,5.03,10.05,10.05,12.56,2.51,2.51,True,True,True,False,False
+41,42,2010-12-12T09:54:24.005000,50,W0,Standard Admitted Only,0.5,-18.09,4.02,-22.11,22.11,4.02,-22.11,22.11,3.52,-21.61,21.61,False,False,False,False,False
+41,42,2010-12-12T09:54:24.005000,50,W25,Standard Admitted Only,0.5,-18.09,4.02,-22.11,22.11,4.02,-22.11,22.11,3.52,-21.61,21.61,False,False,False,False,False
+41,42,2010-12-12T09:54:24.005000,50,R1_medium,Standard Admitted Only,0.5,-18.09,4.02,-22.11,22.11,4.02,-22.11,22.11,3.52,-21.61,21.61,False,False,False,False,False
+42,43,2010-12-12T10:24:24.006000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,31.15,7.72,23.44,23.44,6.03,25.12,25.12,7.04,24.12,24.12,True,True,True,False,False
+42,43,2010-12-12T10:24:24.006000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,12.06,7.72,4.34,4.34,6.03,6.03,6.03,7.04,5.03,5.03,True,True,True,False,True
+42,43,2010-12-12T10:24:24.006000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,10.05,7.72,2.33,2.33,6.03,4.02,4.02,7.04,3.02,3.02,True,True,True,True,True
+42,43,2010-12-12T10:24:24.006000,45,W0,Standard Admitted Only,0.5,16.08,7.47,8.61,8.61,9.05,7.03,7.03,6.03,10.05,10.05,True,True,True,False,False
+42,43,2010-12-12T10:24:24.006000,45,W25,Standard Admitted Only,0.5,25.63,7.47,18.15,18.15,9.05,16.58,16.58,6.03,19.6,19.6,True,True,True,False,False
+42,43,2010-12-12T10:24:24.006000,45,R1_medium,Standard Admitted Only,0.5,-3.01,7.47,-10.49,10.49,9.05,-12.06,12.06,6.03,-9.05,9.05,False,False,False,False,False
+42,43,2010-12-12T10:24:24.006000,49,W0,Strict Rejected (Confirmed),0.5,-1.0,12.56,-13.57,13.57,20.1,-21.1,21.1,13.07,-14.07,14.07,False,False,False,False,False
+42,43,2010-12-12T10:24:24.006000,49,W25,Strict Rejected (Confirmed),0.5,11.06,12.56,-1.51,1.51,20.1,-9.04,9.04,13.07,-2.01,2.01,True,True,True,True,True
+42,43,2010-12-12T10:24:24.006000,49,R1_medium,Strict Rejected (Confirmed),0.5,-3.01,12.56,-15.58,15.58,20.1,-23.11,23.11,13.07,-16.08,16.08,False,False,False,False,False
+42,43,2010-12-12T10:24:24.006000,50,W0,Standard Admitted Only,0.5,34.17,3.52,30.65,30.65,3.01,31.15,31.15,5.53,28.64,28.64,True,True,True,False,False
+42,43,2010-12-12T10:24:24.006000,50,W25,Standard Admitted Only,0.5,12.06,3.52,8.54,8.54,3.01,9.04,9.04,5.53,6.53,6.53,True,True,True,False,False
+42,43,2010-12-12T10:24:24.006000,50,R1_medium,Standard Admitted Only,0.5,11.56,3.52,8.04,8.04,3.01,8.54,8.54,5.53,6.03,6.03,True,True,True,False,False
+42,43,2010-12-12T10:24:24.006000,51,W0,"Strict Admitted (T40, T41, T51)",0.5,8.54,0.0,8.54,8.54,,,,6.03,2.51,2.51,False,,True,False,False
+42,43,2010-12-12T10:24:24.006000,51,W25,"Strict Admitted (T40, T41, T51)",0.5,9.04,0.0,9.04,9.04,,,,6.03,3.01,3.01,False,,True,False,False
+42,43,2010-12-12T10:24:24.006000,51,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,8.04,0.0,8.04,8.04,,,,6.03,2.01,2.01,False,,True,False,False
+43,44,2010-12-12T10:54:24.005000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,16.08,7.88,8.2,8.2,8.04,8.04,8.04,6.53,9.55,9.55,True,True,True,False,False
+43,44,2010-12-12T10:54:24.005000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,12.06,7.88,4.18,4.18,8.04,4.02,4.02,6.53,5.53,5.53,True,True,True,False,True
+43,44,2010-12-12T10:54:24.005000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,14.07,7.88,6.19,6.19,8.04,6.03,6.03,6.53,7.54,7.54,True,True,True,False,False
+43,44,2010-12-12T10:54:24.005000,45,W0,Standard Admitted Only,0.5,18.09,5.24,12.85,12.85,3.01,15.07,15.07,5.02,13.06,13.06,True,True,True,False,False
+43,44,2010-12-12T10:54:24.005000,45,W25,Standard Admitted Only,0.5,14.07,5.24,8.83,8.83,3.01,11.05,11.05,5.02,9.04,9.04,True,True,True,False,False
+43,44,2010-12-12T10:54:24.005000,45,R1_medium,Standard Admitted Only,0.5,15.07,5.24,9.83,9.83,3.01,12.06,12.06,5.02,10.05,10.05,True,True,True,False,False
+43,44,2010-12-12T10:54:24.005000,47,W0,Strict Rejected (Confirmed),0.5,10.05,20.35,-10.3,10.3,10.55,-0.5,0.5,10.55,-0.5,0.5,True,True,True,False,False
+43,44,2010-12-12T10:54:24.005000,47,W25,Strict Rejected (Confirmed),0.5,11.05,20.35,-9.3,9.3,10.55,0.5,0.5,10.55,0.5,0.5,True,True,True,False,False
+43,44,2010-12-12T10:54:24.005000,47,R1_medium,Strict Rejected (Confirmed),0.5,-21.1,20.35,-41.46,41.46,10.55,-31.66,31.66,10.55,-31.66,31.66,False,False,False,False,False
+43,44,2010-12-12T10:54:24.005000,49,W0,Strict Rejected (Confirmed),0.5,9.04,9.3,-0.25,0.25,6.03,3.01,3.01,25.63,-16.58,16.58,True,True,True,True,True
+43,44,2010-12-12T10:54:24.005000,49,W25,Strict Rejected (Confirmed),0.5,-1.51,9.3,-10.8,10.8,6.03,-7.54,7.54,25.63,-27.13,27.13,False,False,False,False,False
+43,44,2010-12-12T10:54:24.005000,49,R1_medium,Strict Rejected (Confirmed),0.5,19.09,9.3,9.8,9.8,6.03,13.06,13.06,25.63,-6.53,6.53,True,True,True,False,False
+43,44,2010-12-12T10:54:24.005000,50,W0,Standard Admitted Only,0.5,35.17,5.78,29.4,29.4,8.04,27.13,27.13,4.52,30.65,30.65,True,True,True,False,False
+43,44,2010-12-12T10:54:24.005000,50,W25,Standard Admitted Only,0.5,-25.12,5.78,-30.9,30.9,8.04,-33.16,33.16,4.52,-29.65,29.65,False,False,False,False,False
+43,44,2010-12-12T10:54:24.005000,50,R1_medium,Standard Admitted Only,0.5,21.61,5.78,15.83,15.83,8.04,13.57,13.57,4.52,17.08,17.08,True,True,True,False,False
+43,44,2010-12-12T10:54:24.005000,51,W0,"Strict Admitted (T40, T41, T51)",0.5,-7.54,6.03,-13.57,13.57,6.03,-13.57,13.57,4.52,-12.06,12.06,False,False,False,False,False
+43,44,2010-12-12T10:54:24.005000,51,W25,"Strict Admitted (T40, T41, T51)",0.5,8.04,6.03,2.01,2.01,6.03,2.01,2.01,4.52,3.52,3.52,True,True,True,True,True
+43,44,2010-12-12T10:54:24.005000,51,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,8.04,6.03,2.01,2.01,6.03,2.01,2.01,4.52,3.52,3.52,True,True,True,True,True
+44,45,2010-12-12T11:24:24.005000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,33.16,6.45,26.71,26.71,5.03,28.14,28.14,7.03,26.13,26.13,True,True,True,False,False
+44,45,2010-12-12T11:24:24.005000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,12.56,6.45,6.11,6.11,5.03,7.54,7.54,7.03,5.53,5.53,True,True,True,False,False
+44,45,2010-12-12T11:24:24.005000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,32.16,6.45,25.71,25.71,5.03,27.13,27.13,7.03,25.12,25.12,True,True,True,False,False
+44,45,2010-12-12T11:24:24.005000,45,W0,Standard Admitted Only,0.5,19.6,6.14,13.46,13.46,7.03,12.56,12.56,7.03,12.56,12.56,True,True,True,False,False
+44,45,2010-12-12T11:24:24.005000,45,W25,Standard Admitted Only,0.5,17.08,6.14,10.95,10.95,7.03,10.05,10.05,7.03,10.05,10.05,True,True,True,False,False
+44,45,2010-12-12T11:24:24.005000,45,R1_medium,Standard Admitted Only,0.5,18.09,6.14,11.95,11.95,7.03,11.06,11.06,7.03,11.06,11.06,True,True,True,False,False
+44,45,2010-12-12T11:24:24.005000,49,W0,Strict Rejected (Confirmed),0.5,22.11,27.26,-5.15,5.15,45.22,-23.12,23.12,24.12,-2.01,2.01,True,True,True,False,False
+44,45,2010-12-12T11:24:24.005000,49,W25,Strict Rejected (Confirmed),0.5,-5.02,27.26,-32.29,32.29,45.22,-50.25,50.25,24.12,-29.14,29.14,False,False,False,False,False
+44,45,2010-12-12T11:24:24.005000,49,R1_medium,Strict Rejected (Confirmed),0.5,8.04,27.26,-19.22,19.22,45.22,-37.19,37.19,24.12,-16.08,16.08,True,True,True,False,False
+44,45,2010-12-12T11:24:24.005000,50,W0,Standard Admitted Only,0.5,25.12,3.39,21.73,21.73,1.0,24.12,24.12,11.73,13.4,13.4,True,True,True,False,False
+44,45,2010-12-12T11:24:24.005000,50,W25,Standard Admitted Only,0.5,19.1,3.39,15.7,15.7,1.0,18.09,18.09,11.73,7.37,7.37,True,True,True,False,False
+44,45,2010-12-12T11:24:24.005000,50,R1_medium,Standard Admitted Only,0.5,21.1,3.39,17.71,17.71,1.0,20.1,20.1,11.73,9.38,9.38,True,True,True,False,False
+44,45,2010-12-12T11:24:24.005000,51,W0,"Strict Admitted (T40, T41, T51)",0.5,15.07,4.52,10.55,10.55,3.01,12.06,12.06,3.01,12.06,12.06,True,True,True,False,False
+44,45,2010-12-12T11:24:24.005000,51,W25,"Strict Admitted (T40, T41, T51)",0.5,13.06,4.52,8.54,8.54,3.01,10.05,10.05,3.01,10.05,10.05,True,True,True,False,False
+44,45,2010-12-12T11:24:24.005000,51,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,13.06,4.52,8.54,8.54,3.01,10.05,10.05,3.01,10.05,10.05,True,True,True,False,False
+44,45,2010-12-12T11:24:24.005000,52,W0,Standard Admitted Only,0.5,-38.19,0.0,-38.19,38.19,,,,27.64,-65.83,65.83,False,,False,False,False
+44,45,2010-12-12T11:24:24.005000,52,W25,Standard Admitted Only,0.5,10.05,0.0,10.05,10.05,,,,27.64,-17.59,17.59,False,,True,False,False
+44,45,2010-12-12T11:24:24.005000,52,R1_medium,Standard Admitted Only,0.5,,0.0,,,,,,27.64,,,,,,,
+45,46,2010-12-12T11:54:24.008000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,-31.15,7.75,-38.9,38.9,9.04,-40.2,40.2,4.52,-35.68,35.68,False,False,False,False,False
+45,46,2010-12-12T11:54:24.008000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,15.08,7.75,7.33,7.33,9.04,6.03,6.03,4.52,10.55,10.55,True,True,True,False,False
+45,46,2010-12-12T11:54:24.008000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,13.07,7.75,5.32,5.32,9.04,4.02,4.02,4.52,8.54,8.54,True,True,True,False,False
+45,46,2010-12-12T11:54:24.008000,45,W0,Standard Admitted Only,0.5,15.07,6.59,8.49,8.49,7.03,8.04,8.04,9.55,5.53,5.53,True,True,True,False,False
+45,46,2010-12-12T11:54:24.008000,45,W25,Standard Admitted Only,0.5,17.08,6.59,10.5,10.5,7.03,10.05,10.05,9.55,7.54,7.54,True,True,True,False,False
+45,46,2010-12-12T11:54:24.008000,45,R1_medium,Standard Admitted Only,0.5,15.08,6.59,8.49,8.49,7.03,8.04,8.04,9.55,5.53,5.53,True,True,True,False,False
+45,46,2010-12-12T11:54:24.008000,49,W0,Strict Rejected (Confirmed),0.5,14.07,15.14,-1.07,1.07,3.02,11.05,11.05,3.52,10.55,10.55,True,True,True,True,True
+45,46,2010-12-12T11:54:24.008000,49,W25,Strict Rejected (Confirmed),0.5,3.01,15.14,-12.12,12.12,3.02,-0.0,0.0,3.52,-0.5,0.5,True,True,True,False,False
+45,46,2010-12-12T11:54:24.008000,49,R1_medium,Strict Rejected (Confirmed),0.5,13.06,15.14,-2.07,2.07,3.02,10.05,10.05,3.52,9.55,9.55,True,True,True,True,True
+45,46,2010-12-12T11:54:24.008000,51,W0,"Strict Admitted (T40, T41, T51)",0.5,10.05,3.77,6.28,6.28,3.01,7.03,7.03,3.02,7.03,7.03,True,True,True,False,False
+45,46,2010-12-12T11:54:24.008000,51,W25,"Strict Admitted (T40, T41, T51)",0.5,9.05,3.77,5.28,5.28,3.01,6.03,6.03,3.02,6.03,6.03,True,True,True,False,False
+45,46,2010-12-12T11:54:24.008000,51,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,10.05,3.77,6.28,6.28,3.01,7.03,7.03,3.02,7.03,7.03,True,True,True,False,False
+46,47,2010-12-12T12:24:24.004000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,-12.06,3.87,-15.93,15.93,0.0,-12.06,12.06,0.0,-12.06,12.06,False,False,False,False,False
+46,47,2010-12-12T12:24:24.004000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,-6.03,3.87,-9.9,9.9,0.0,-6.03,6.03,0.0,-6.03,6.03,False,False,False,False,False
+46,47,2010-12-12T12:24:24.004000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,-11.56,3.87,-15.43,15.43,0.0,-11.56,11.56,0.0,-11.56,11.56,False,False,False,False,False
+46,47,2010-12-12T12:24:24.004000,45,W0,Standard Admitted Only,0.5,15.07,9.32,5.75,5.75,12.06,3.01,3.01,9.04,6.03,6.03,True,True,True,False,False
+46,47,2010-12-12T12:24:24.004000,45,W25,Standard Admitted Only,0.5,23.11,9.32,13.79,13.79,12.06,11.05,11.05,9.04,14.07,14.07,True,True,True,False,False
+46,47,2010-12-12T12:24:24.004000,45,R1_medium,Standard Admitted Only,0.5,15.08,9.32,5.75,5.75,12.06,3.02,3.02,9.04,6.03,6.03,True,True,True,False,False
+46,47,2010-12-12T12:24:24.004000,49,W0,Strict Rejected (Confirmed),0.5,20.6,9.58,11.02,11.02,4.02,16.58,16.58,4.02,16.58,16.58,True,True,True,False,False
+46,47,2010-12-12T12:24:24.004000,49,W25,Strict Rejected (Confirmed),0.5,3.02,9.58,-6.56,6.56,4.02,-1.0,1.0,4.02,-1.0,1.0,True,True,True,False,False
+46,47,2010-12-12T12:24:24.004000,49,R1_medium,Strict Rejected (Confirmed),0.5,3.02,9.58,-6.56,6.56,4.02,-1.0,1.0,4.02,-1.0,1.0,True,True,True,False,False
+46,47,2010-12-12T12:24:24.004000,50,W0,Standard Admitted Only,0.5,31.15,10.24,20.92,20.92,17.08,14.07,14.07,21.44,9.72,9.72,True,True,True,False,False
+46,47,2010-12-12T12:24:24.004000,50,W25,Standard Admitted Only,0.5,23.11,10.24,12.88,12.88,17.08,6.03,6.03,21.44,1.67,1.67,True,True,True,False,False
+46,47,2010-12-12T12:24:24.004000,50,R1_medium,Standard Admitted Only,0.5,29.15,10.24,18.91,18.91,17.08,12.06,12.06,21.44,7.71,7.71,True,True,True,False,False
+46,47,2010-12-12T12:24:24.004000,51,W0,"Strict Admitted (T40, T41, T51)",0.5,10.05,3.39,6.66,6.66,3.01,7.03,7.03,3.35,6.7,6.7,True,True,True,False,False
+46,47,2010-12-12T12:24:24.004000,51,W25,"Strict Admitted (T40, T41, T51)",0.5,8.04,3.39,4.65,4.65,3.01,5.02,5.02,3.35,4.69,4.69,True,True,True,False,True
+46,47,2010-12-12T12:24:24.004000,51,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,9.04,3.39,5.65,5.65,3.01,6.03,6.03,3.35,5.69,5.69,True,True,True,False,False
+46,47,2010-12-12T12:24:24.004000,52,W0,Standard Admitted Only,0.5,-17.08,27.64,-44.72,44.72,27.64,-44.72,44.72,21.1,-38.19,38.19,False,False,False,False,False
+46,47,2010-12-12T12:24:24.004000,52,W25,Standard Admitted Only,0.5,14.57,27.64,-13.06,13.06,27.64,-13.06,13.06,21.1,-6.53,6.53,True,True,True,False,False
+46,47,2010-12-12T12:24:24.004000,52,R1_medium,Standard Admitted Only,0.5,16.08,27.64,-11.56,11.56,27.64,-11.56,11.56,21.1,-5.02,5.02,True,True,True,False,False
+47,48,2010-12-12T12:54:24.005000,41,W0,"Strict Admitted (T40, T41, T51)",0.5,-31.15,1.94,-33.09,33.09,0.0,-31.15,31.15,0.0,-31.15,31.15,False,False,False,False,False
+47,48,2010-12-12T12:54:24.005000,41,W25,"Strict Admitted (T40, T41, T51)",0.5,-10.05,1.94,-11.99,11.99,0.0,-10.05,10.05,0.0,-10.05,10.05,False,False,False,False,False
+47,48,2010-12-12T12:54:24.005000,41,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,10.05,1.94,8.11,8.11,0.0,10.05,10.05,0.0,10.05,10.05,True,False,False,False,False
+47,48,2010-12-12T12:54:24.005000,45,W0,Standard Admitted Only,0.5,21.1,7.68,13.43,13.43,6.03,15.07,15.07,2.51,18.59,18.59,True,True,True,False,False
+47,48,2010-12-12T12:54:24.005000,45,W25,Standard Admitted Only,0.5,12.06,7.68,4.38,4.38,6.03,6.03,6.03,2.51,9.55,9.55,True,True,True,False,True
+47,48,2010-12-12T12:54:24.005000,45,R1_medium,Standard Admitted Only,0.5,19.6,7.68,11.92,11.92,6.03,13.57,13.57,2.51,17.09,17.09,True,True,True,False,False
+47,48,2010-12-12T12:54:24.005000,50,W0,Standard Admitted Only,0.5,23.11,20.19,2.92,2.92,30.15,-7.04,7.04,17.59,5.53,5.53,True,True,True,True,True
+47,48,2010-12-12T12:54:24.005000,50,W25,Standard Admitted Only,0.5,5.02,20.19,-15.17,15.17,30.15,-25.13,25.13,17.59,-12.56,12.56,True,True,True,False,False
+47,48,2010-12-12T12:54:24.005000,50,R1_medium,Standard Admitted Only,0.5,8.04,20.19,-12.15,12.15,30.15,-22.11,22.11,17.59,-9.55,9.55,True,True,True,False,False
+47,48,2010-12-12T12:54:24.005000,52,W0,Standard Admitted Only,0.5,20.1,17.84,2.26,2.26,8.04,12.06,12.06,8.04,12.06,12.06,True,True,True,True,True
+47,48,2010-12-12T12:54:24.005000,52,W25,Standard Admitted Only,0.5,13.06,17.84,-4.77,4.77,8.04,5.02,5.02,8.04,5.02,5.02,True,True,True,False,True
+47,48,2010-12-12T12:54:24.005000,52,R1_medium,Standard Admitted Only,0.5,16.08,17.84,-1.76,1.76,8.04,8.04,8.04,8.04,8.04,8.04,True,True,True,True,True
+48,49,2010-12-12T13:24:24.006000,45,W0,Standard Admitted Only,0.5,21.1,3.34,17.77,17.77,-1.0,22.11,22.11,4.02,17.08,17.08,True,False,True,False,False
+48,49,2010-12-12T13:24:24.006000,45,W25,Standard Admitted Only,0.5,15.07,3.34,11.74,11.74,-1.0,16.08,16.08,4.02,11.05,11.05,True,False,True,False,False
+48,49,2010-12-12T13:24:24.006000,45,R1_medium,Standard Admitted Only,0.5,-1.51,3.34,-4.84,4.84,-1.0,-0.5,0.5,4.02,-5.53,5.53,False,True,False,False,True
+48,49,2010-12-12T13:24:24.006000,50,W0,Standard Admitted Only,0.5,-12.56,12.61,-25.17,25.17,5.03,-17.59,17.59,2.51,-15.07,15.07,False,False,False,False,False
+48,49,2010-12-12T13:24:24.006000,50,W25,Standard Admitted Only,0.5,4.02,12.61,-8.59,8.59,5.03,-1.0,1.0,2.51,1.51,1.51,True,True,True,False,False
+48,49,2010-12-12T13:24:24.006000,50,R1_medium,Standard Admitted Only,0.5,6.53,12.61,-6.08,6.08,5.03,1.51,1.51,2.51,4.02,4.02,True,True,True,False,False
+48,49,2010-12-12T13:24:24.006000,51,W0,"Strict Admitted (T40, T41, T51)",0.5,23.11,3.45,19.66,19.66,3.52,19.6,19.6,4.02,19.09,19.09,True,True,True,False,False
+48,49,2010-12-12T13:24:24.006000,51,W25,"Strict Admitted (T40, T41, T51)",0.5,20.6,3.45,17.15,17.15,3.52,17.09,17.09,4.02,16.58,16.58,True,True,True,False,False
+48,49,2010-12-12T13:24:24.006000,51,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,-24.12,3.45,-27.57,27.57,3.52,-27.64,27.64,4.02,-28.14,28.14,False,False,False,False,False
+48,49,2010-12-12T13:24:24.006000,53,W0,Standard Admitted Only,0.5,-30.15,0.0,-30.15,30.15,,,,15.08,-45.22,45.22,False,,False,False,False
+48,49,2010-12-12T13:24:24.006000,53,W25,Standard Admitted Only,0.5,17.08,0.0,17.08,17.08,,,,15.08,2.01,2.01,False,,True,False,False
+48,49,2010-12-12T13:24:24.006000,53,R1_medium,Standard Admitted Only,0.5,,0.0,,,,,,15.08,,,,,,,
+48,49,2010-12-12T13:24:24.006000,54,W0,Standard Admitted Only,0.5,-40.2,0.0,-40.2,40.2,,,,48.24,-88.44,88.44,False,,False,False,False
+48,49,2010-12-12T13:24:24.006000,54,W25,Standard Admitted Only,0.5,14.07,0.0,14.07,14.07,,,,48.24,-34.17,34.17,False,,True,False,False
+48,49,2010-12-12T13:24:24.006000,54,R1_medium,Standard Admitted Only,0.5,-11.05,0.0,-11.05,11.05,,,,48.24,-59.3,59.3,False,,False,False,False
+48,49,2010-12-12T13:24:24.006000,55,W0,Unconfirmed Tentative (Hits=1),0.5,30.65,0.0,30.65,30.65,,,,,,,False,,,False,False
+48,49,2010-12-12T13:24:24.006000,55,W25,Unconfirmed Tentative (Hits=1),0.5,-13.57,0.0,-13.57,13.57,,,,,,,False,,,False,False
+48,49,2010-12-12T13:24:24.006000,55,R1_medium,Unconfirmed Tentative (Hits=1),0.5,12.06,0.0,12.06,12.06,,,,,,,False,,,False,False
+49,50,2010-12-12T13:54:24.018000,45,W0,Standard Admitted Only,0.5,22.11,6.19,15.92,15.92,9.04,13.06,13.06,7.04,15.07,15.07,True,True,True,False,False
+49,50,2010-12-12T13:54:24.018000,45,W25,Standard Admitted Only,0.5,21.11,6.19,14.91,14.91,9.04,12.06,12.06,7.04,14.07,14.07,True,True,True,False,False
+49,50,2010-12-12T13:54:24.018000,45,R1_medium,Standard Admitted Only,0.5,-3.02,6.19,-9.21,9.21,9.04,-12.06,12.06,7.04,-10.05,10.05,False,False,False,False,False
+49,50,2010-12-12T13:54:24.018000,50,W0,Standard Admitted Only,0.5,15.58,6.3,9.27,9.27,0.0,15.58,15.58,0.0,15.58,15.58,True,False,False,False,False
+49,50,2010-12-12T13:54:24.018000,50,W25,Standard Admitted Only,0.5,-8.54,6.3,-14.85,14.85,0.0,-8.54,8.54,0.0,-8.54,8.54,False,False,False,False,False
+49,50,2010-12-12T13:54:24.018000,50,R1_medium,Standard Admitted Only,0.5,-1.51,6.3,-7.81,7.81,0.0,-1.51,1.51,0.0,-1.51,1.51,False,False,False,False,False
+49,50,2010-12-12T13:54:24.018000,51,W0,"Strict Admitted (T40, T41, T51)",0.5,21.1,4.24,16.87,16.87,5.03,16.08,16.08,4.52,16.58,16.58,True,True,True,False,False
+49,50,2010-12-12T13:54:24.018000,51,W25,"Strict Admitted (T40, T41, T51)",0.5,20.1,4.24,15.86,15.86,5.03,15.08,15.08,4.52,15.58,15.58,True,True,True,False,False
+49,50,2010-12-12T13:54:24.018000,51,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,-24.12,4.24,-28.36,28.36,5.03,-29.14,29.14,4.52,-28.64,28.64,False,False,False,False,False
+49,50,2010-12-12T13:54:24.018000,56,W0,Standard Admitted Only,0.5,9.04,0.0,9.04,9.04,,,,29.15,-20.1,20.1,False,,True,False,False
+49,50,2010-12-12T13:54:24.018000,56,W25,Standard Admitted Only,0.5,-3.52,0.0,-3.52,3.52,,,,29.15,-32.66,32.66,False,,False,False,True
+49,50,2010-12-12T13:54:24.018000,56,R1_medium,Standard Admitted Only,0.5,11.05,0.0,11.05,11.05,,,,29.15,-18.09,18.09,False,,True,False,False
+50,51,2010-12-12T14:24:24.007000,45,W0,Standard Admitted Only,0.5,-25.63,5.61,-31.24,31.24,5.03,-30.65,30.65,5.03,-30.65,30.65,False,False,False,False,False
+50,51,2010-12-12T14:24:24.007000,45,W25,Standard Admitted Only,0.5,15.07,5.61,9.47,9.47,5.03,10.05,10.05,5.03,10.05,10.05,True,True,True,False,False
+50,51,2010-12-12T14:24:24.007000,45,R1_medium,Standard Admitted Only,0.5,28.14,5.61,22.53,22.53,5.03,23.11,23.11,5.03,23.11,23.11,True,True,True,False,False
+50,51,2010-12-12T14:24:24.007000,51,W0,"Strict Admitted (T40, T41, T51)",0.5,14.07,4.13,9.94,9.94,4.02,10.05,10.05,4.52,9.55,9.55,True,True,True,False,False
+50,51,2010-12-12T14:24:24.007000,51,W25,"Strict Admitted (T40, T41, T51)",0.5,16.58,4.13,12.45,12.45,4.02,12.56,12.56,4.52,12.06,12.06,True,True,True,False,False
+50,51,2010-12-12T14:24:24.007000,51,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,13.06,4.13,8.94,8.94,4.02,9.04,9.04,4.52,8.54,8.54,True,True,True,False,False
+50,51,2010-12-12T14:24:24.007000,53,W0,Standard Admitted Only,0.5,-24.12,15.07,-39.19,39.19,15.07,-39.19,39.19,15.07,-39.19,39.19,False,False,False,False,False
+50,51,2010-12-12T14:24:24.007000,53,W25,Standard Admitted Only,0.5,18.09,15.07,3.02,3.02,15.07,3.02,3.02,15.07,3.02,3.02,True,True,True,False,True
+50,51,2010-12-12T14:24:24.007000,53,R1_medium,Standard Admitted Only,0.5,-24.12,15.07,-39.19,39.19,15.07,-39.19,39.19,15.07,-39.19,39.19,False,False,False,False,False
+50,51,2010-12-12T14:24:24.007000,54,W0,Standard Admitted Only,0.5,-1.0,48.24,-49.24,49.24,48.24,-49.24,49.24,48.24,-49.24,49.24,False,False,False,False,False
+50,51,2010-12-12T14:24:24.007000,54,W25,Standard Admitted Only,0.5,-2.01,48.24,-50.25,50.25,48.24,-50.25,50.25,48.24,-50.25,50.25,False,False,False,False,False
+50,51,2010-12-12T14:24:24.007000,54,R1_medium,Standard Admitted Only,0.5,15.08,48.24,-33.16,33.16,48.24,-33.16,33.16,48.24,-33.16,33.16,True,True,True,False,False
+50,51,2010-12-12T14:24:24.007000,56,W0,Standard Admitted Only,0.5,36.68,29.15,7.54,7.54,29.15,7.54,7.54,29.15,7.54,7.54,True,True,True,False,False
+50,51,2010-12-12T14:24:24.007000,56,W25,Standard Admitted Only,0.5,24.12,29.15,-5.02,5.02,29.15,-5.02,5.02,29.15,-5.02,5.02,True,True,True,False,False
+50,51,2010-12-12T14:24:24.007000,56,R1_medium,Standard Admitted Only,0.5,-26.63,29.15,-55.78,55.78,29.15,-55.78,55.78,29.15,-55.78,55.78,False,False,False,False,False
+51,52,2010-12-12T14:54:24.005000,51,W0,"Strict Admitted (T40, T41, T51)",0.5,24.62,4.58,20.05,20.05,5.03,19.6,19.6,5.03,19.6,19.6,True,True,True,False,False
+51,52,2010-12-12T14:54:24.005000,51,W25,"Strict Admitted (T40, T41, T51)",0.5,16.08,4.58,11.5,11.5,5.03,11.06,11.06,5.03,11.06,11.06,True,True,True,False,False
+51,52,2010-12-12T14:54:24.005000,51,R1_medium,"Strict Admitted (T40, T41, T51)",0.5,-34.17,4.58,-38.75,38.75,5.03,-39.19,39.19,5.03,-39.19,39.19,False,False,False,False,False
+51,52,2010-12-12T14:54:24.005000,57,W0,Standard Admitted Only,0.5,-13.06,0.0,-13.06,13.06,,,,,,,False,,,False,False
+51,52,2010-12-12T14:54:24.005000,57,W25,Standard Admitted Only,0.5,-13.06,0.0,-13.06,13.06,,,,,,,False,,,False,False
+51,52,2010-12-12T14:54:24.005000,57,R1_medium,Standard Admitted Only,0.5,-13.06,0.0,-13.06,13.06,,,,,,,False,,,False,False
+51,52,2010-12-12T14:54:24.005000,58,W0,Standard Admitted Only,0.5,-32.16,0.0,-32.16,32.16,,,,,,,False,,,False,False
+51,52,2010-12-12T14:54:24.005000,58,W25,Standard Admitted Only,0.5,18.59,0.0,18.59,18.59,,,,,,,False,,,False,False
+51,52,2010-12-12T14:54:24.005000,58,R1_medium,Standard Admitted Only,0.5,2.01,0.0,2.01,2.01,,,,,,,False,,,True,True
+51,52,2010-12-12T14:54:24.005000,59,W0,Standard Admitted Only,0.5,33.16,0.0,33.16,33.16,,,,,,,False,,,False,False
+51,52,2010-12-12T14:54:24.005000,59,W25,Standard Admitted Only,0.5,17.08,0.0,17.08,17.08,,,,,,,False,,,False,False
+51,52,2010-12-12T14:54:24.005000,59,R1_medium,Standard Admitted Only,0.5,1.51,0.0,1.51,1.51,,,,,,,False,,,True,True
+53,54,2010-12-12T19:24:24.005000,60,W0,Standard Admitted Only,0.5,-29.14,0.0,-29.14,29.14,,,,32.66,-61.81,61.81,False,,False,False,False
+53,54,2010-12-12T19:24:24.005000,60,W25,Standard Admitted Only,0.5,9.04,0.0,9.04,9.04,,,,32.66,-23.62,23.62,False,,True,False,False
+53,54,2010-12-12T19:24:24.005000,60,R1_medium,Standard Admitted Only,0.5,-13.06,0.0,-13.06,13.06,,,,32.66,-45.73,45.73,False,,False,False,False
+53,54,2010-12-12T19:24:24.005000,61,W0,Standard Admitted Only,0.5,-29.65,0.0,-29.65,29.65,,,,24.12,-53.77,53.77,False,,False,False,False
+53,54,2010-12-12T19:24:24.005000,61,W25,Standard Admitted Only,0.5,21.61,0.0,21.61,21.61,,,,24.12,-2.51,2.51,False,,True,False,False
+53,54,2010-12-12T19:24:24.005000,61,R1_medium,Standard Admitted Only,0.5,9.04,0.0,9.04,9.04,,,,24.12,-15.07,15.07,False,,True,False,False
+53,54,2010-12-12T19:24:24.005000,62,W0,Strict Rejected (Confirmed),0.5,38.69,0.0,38.69,38.69,,,,43.21,-4.52,4.52,False,,True,False,False
+53,54,2010-12-12T19:24:24.005000,62,W25,Strict Rejected (Confirmed),0.5,23.62,0.0,23.62,23.62,,,,43.21,-19.6,19.6,False,,True,False,False
+53,54,2010-12-12T19:24:24.005000,62,R1_medium,Strict Rejected (Confirmed),0.5,21.61,0.0,21.61,21.61,,,,43.21,-21.61,21.61,False,,True,False,False
+54,55,2010-12-12T19:54:24.018000,61,W0,Standard Admitted Only,0.5,28.64,24.12,4.52,4.52,24.12,4.52,4.52,25.13,3.52,3.52,True,True,True,False,True
+54,55,2010-12-12T19:54:24.018000,61,W25,Standard Admitted Only,0.5,10.05,24.12,-14.07,14.07,24.12,-14.07,14.07,25.13,-15.08,15.08,True,True,True,False,False
+54,55,2010-12-12T19:54:24.018000,61,R1_medium,Standard Admitted Only,0.5,-32.16,24.12,-56.28,56.28,24.12,-56.28,56.28,25.13,-57.29,57.29,False,False,False,False,False
+54,55,2010-12-12T19:54:24.018000,62,W0,Strict Rejected (Confirmed),0.5,-22.11,43.22,-65.32,65.32,43.22,-65.32,65.32,43.22,-65.32,65.32,False,False,False,False,False
+54,55,2010-12-12T19:54:24.018000,62,W25,Strict Rejected (Confirmed),0.5,-16.08,43.22,-59.3,59.3,43.22,-59.3,59.3,43.22,-59.3,59.3,False,False,False,False,False
+54,55,2010-12-12T19:54:24.018000,62,R1_medium,Strict Rejected (Confirmed),0.5,-23.11,43.22,-66.33,66.33,43.22,-66.33,66.33,43.22,-66.33,66.33,False,False,False,False,False
+55,56,2010-12-12T20:24:24.005000,60,W0,Standard Admitted Only,0.5,23.62,32.66,-9.04,9.04,32.66,-9.04,9.04,32.66,-9.04,9.04,True,True,True,False,False
+55,56,2010-12-12T20:24:24.005000,60,W25,Standard Admitted Only,0.5,9.04,32.66,-23.62,23.62,32.66,-23.62,23.62,32.66,-23.62,23.62,True,True,True,False,False
+55,56,2010-12-12T20:24:24.005000,60,R1_medium,Standard Admitted Only,0.5,20.6,32.66,-12.06,12.06,32.66,-12.06,12.06,32.66,-12.06,12.06,True,True,True,False,False
+55,56,2010-12-12T20:24:24.005000,61,W0,Standard Admitted Only,0.5,-28.14,25.12,-53.26,53.26,26.13,-54.27,54.27,26.13,-54.27,54.27,False,False,False,False,False
+55,56,2010-12-12T20:24:24.005000,61,W25,Standard Admitted Only,0.5,20.1,25.12,-5.02,5.02,26.13,-6.03,6.03,26.13,-6.03,6.03,True,True,True,False,False
+55,56,2010-12-12T20:24:24.005000,61,R1_medium,Standard Admitted Only,0.5,-17.09,25.12,-42.21,42.21,26.13,-43.22,43.22,26.13,-43.22,43.22,False,False,False,False,False
+55,56,2010-12-12T20:24:24.005000,63,W0,Unconfirmed Tentative (Hits=1),0.5,-24.62,0.0,-24.62,24.62,,,,,,,False,,,False,False
+55,56,2010-12-12T20:24:24.005000,63,W25,Unconfirmed Tentative (Hits=1),0.5,12.06,0.0,12.06,12.06,,,,,,,False,,,False,False
+55,56,2010-12-12T20:24:24.005000,63,R1_medium,Unconfirmed Tentative (Hits=1),0.5,11.05,0.0,11.05,11.05,,,,,,,False,,,False,False
+56,57,2010-12-12T20:54:24.005000,64,W0,Standard Admitted Only,0.5,36.18,0.0,36.18,36.18,,,,10.05,26.13,26.13,False,,True,False,False
+56,57,2010-12-12T20:54:24.005000,64,W25,Standard Admitted Only,0.5,-15.07,0.0,-15.07,15.07,,,,10.05,-25.12,25.12,False,,False,False,False
+56,57,2010-12-12T20:54:24.005000,64,R1_medium,Standard Admitted Only,0.5,16.08,0.0,16.08,16.08,,,,10.05,6.03,6.03,False,,True,False,False
+56,57,2010-12-12T20:54:24.005000,65,W0,Standard Admitted Only,0.5,11.56,0.0,11.56,11.56,,,,44.22,-32.66,32.66,False,,True,False,False
+56,57,2010-12-12T20:54:24.005000,65,W25,Standard Admitted Only,0.5,19.09,0.0,19.09,19.09,,,,44.22,-25.13,25.13,False,,True,False,False
+56,57,2010-12-12T20:54:24.005000,65,R1_medium,Standard Admitted Only,0.5,7.03,0.0,7.03,7.03,,,,44.22,-37.19,37.19,False,,True,False,False
+56,57,2010-12-12T20:54:24.005000,66,W0,Strict Rejected (Confirmed),0.5,15.07,0.0,15.07,15.07,,,,-1.0,16.08,16.08,False,,False,False,False
+56,57,2010-12-12T20:54:24.005000,66,W25,Strict Rejected (Confirmed),0.5,6.03,0.0,6.03,6.03,,,,-1.0,7.03,7.03,False,,False,False,False
+56,57,2010-12-12T20:54:24.005000,66,R1_medium,Strict Rejected (Confirmed),0.5,7.03,0.0,7.03,7.03,,,,-1.0,8.04,8.04,False,,False,False,False
+56,57,2010-12-12T20:54:24.005000,67,W0,Standard Admitted Only,0.5,-24.62,0.0,-24.62,24.62,,,,-2.01,-22.61,22.61,False,,True,False,False
+56,57,2010-12-12T20:54:24.005000,67,W25,Standard Admitted Only,0.5,8.54,0.0,8.54,8.54,,,,-2.01,10.55,10.55,False,,False,False,False
+56,57,2010-12-12T20:54:24.005000,67,R1_medium,Standard Admitted Only,0.5,6.03,0.0,6.03,6.03,,,,-2.01,8.04,8.04,False,,False,False,False
+57,58,2010-12-12T21:24:24.005000,64,W0,Standard Admitted Only,0.5,15.07,10.05,5.02,5.02,10.05,5.02,5.02,10.55,4.52,4.52,True,True,True,False,False
+57,58,2010-12-12T21:24:24.005000,64,W25,Standard Admitted Only,0.5,15.07,10.05,5.02,5.02,10.05,5.02,5.02,10.55,4.52,4.52,True,True,True,False,False
+57,58,2010-12-12T21:24:24.005000,64,R1_medium,Standard Admitted Only,0.5,14.57,10.05,4.52,4.52,10.05,4.52,4.52,10.55,4.02,4.02,True,True,True,False,True
+57,58,2010-12-12T21:24:24.005000,65,W0,Standard Admitted Only,0.5,-11.05,44.22,-55.27,55.27,44.22,-55.27,55.27,31.15,-42.21,42.21,False,False,False,False,False
+57,58,2010-12-12T21:24:24.005000,65,W25,Standard Admitted Only,0.5,-14.07,44.22,-58.29,58.29,44.22,-58.29,58.29,31.15,-45.22,45.22,False,False,False,False,False
+57,58,2010-12-12T21:24:24.005000,65,R1_medium,Standard Admitted Only,0.5,-14.57,44.22,-58.79,58.79,44.22,-58.79,58.79,31.15,-45.73,45.73,False,False,False,False,False
+57,58,2010-12-12T21:24:24.005000,66,W0,Strict Rejected (Confirmed),0.5,8.04,-1.0,9.04,9.04,-1.0,9.04,9.04,20.1,-12.06,12.06,False,False,True,False,False
+57,58,2010-12-12T21:24:24.005000,66,W25,Strict Rejected (Confirmed),0.5,-13.57,-1.0,-12.56,12.56,-1.0,-12.56,12.56,20.1,-33.67,33.67,True,True,False,False,False
+57,58,2010-12-12T21:24:24.005000,66,R1_medium,Strict Rejected (Confirmed),0.5,7.03,-1.0,8.04,8.04,-1.0,8.04,8.04,20.1,-13.06,13.06,False,False,True,False,False
+57,58,2010-12-12T21:24:24.005000,67,W0,Standard Admitted Only,0.5,-31.15,-2.01,-29.14,29.14,-2.01,-29.14,29.14,31.49,-62.64,62.64,True,True,False,False,False
+57,58,2010-12-12T21:24:24.005000,67,W25,Standard Admitted Only,0.5,15.07,-2.01,17.08,17.08,-2.01,17.08,17.08,31.49,-16.41,16.41,False,False,True,False,False
+57,58,2010-12-12T21:24:24.005000,67,R1_medium,Standard Admitted Only,0.5,-11.05,-2.01,-9.04,9.04,-2.01,-9.04,9.04,31.49,-42.54,42.54,True,True,False,False,False
+57,58,2010-12-12T21:24:24.005000,68,W0,Standard Admitted Only,0.5,-15.07,0.0,-15.07,15.07,,,,38.19,-53.26,53.26,False,,False,False,False
+57,58,2010-12-12T21:24:24.005000,68,W25,Standard Admitted Only,0.5,-23.11,0.0,-23.11,23.11,,,,38.19,-61.3,61.3,False,,False,False,False
+57,58,2010-12-12T21:24:24.005000,68,R1_medium,Standard Admitted Only,0.5,3.01,0.0,3.01,3.01,,,,38.19,-35.17,35.17,False,,True,False,True
+57,58,2010-12-12T21:24:24.005000,69,W0,Standard Admitted Only,0.5,-15.07,0.0,-15.07,15.07,,,,7.03,-22.11,22.11,False,,False,False,False
+57,58,2010-12-12T21:24:24.005000,69,W25,Standard Admitted Only,0.5,16.08,0.0,16.08,16.08,,,,7.03,9.05,9.05,False,,True,False,False
+57,58,2010-12-12T21:24:24.005000,69,R1_medium,Standard Admitted Only,0.5,9.55,0.0,9.55,9.55,,,,7.03,2.51,2.51,False,,True,False,False
+58,59,2010-12-12T21:54:24.015000,64,W0,Standard Admitted Only,0.5,15.58,10.55,5.02,5.02,11.06,4.52,4.52,26.47,-10.89,10.89,True,True,True,False,False
+58,59,2010-12-12T21:54:24.015000,64,W25,Standard Admitted Only,0.5,19.09,10.55,8.54,8.54,11.06,8.04,8.04,26.47,-7.37,7.37,True,True,True,False,False
+58,59,2010-12-12T21:54:24.015000,64,R1_medium,Standard Admitted Only,0.5,19.6,10.55,9.04,9.04,11.06,8.54,8.54,26.47,-6.87,6.87,True,True,True,False,False
+58,59,2010-12-12T21:54:24.015000,66,W0,Strict Rejected (Confirmed),0.5,-12.56,20.1,-32.66,32.66,41.21,-53.77,53.77,50.25,-62.81,62.81,False,False,False,False,False
+58,59,2010-12-12T21:54:24.015000,66,W25,Strict Rejected (Confirmed),0.5,8.04,20.1,-12.06,12.06,41.21,-33.16,33.16,50.25,-42.21,42.21,True,True,True,False,False
+58,59,2010-12-12T21:54:24.015000,66,R1_medium,Strict Rejected (Confirmed),0.5,-12.56,20.1,-32.66,32.66,41.21,-53.77,53.77,50.25,-62.81,62.81,False,False,False,False,False
+58,59,2010-12-12T21:54:24.015000,69,W0,Standard Admitted Only,0.5,28.14,7.03,21.1,21.1,7.03,21.1,21.1,29.48,-1.34,1.34,True,True,True,False,False
+58,59,2010-12-12T21:54:24.015000,69,W25,Standard Admitted Only,0.5,-26.13,7.03,-33.16,33.16,7.03,-33.16,33.16,29.48,-55.61,55.61,False,False,False,False,False
+58,59,2010-12-12T21:54:24.015000,69,R1_medium,Standard Admitted Only,0.5,9.55,7.03,2.51,2.51,7.03,2.51,2.51,29.48,-19.93,19.93,True,True,True,True,True
+58,59,2010-12-12T21:54:24.015000,70,W0,Strict Rejected (Confirmed),0.5,-11.05,0.0,-11.05,11.05,,,,40.7,-51.76,51.76,False,,False,False,False
+58,59,2010-12-12T21:54:24.015000,70,W25,Strict Rejected (Confirmed),0.5,10.05,0.0,10.05,10.05,,,,40.7,-30.65,30.65,False,,True,False,False
+58,59,2010-12-12T21:54:24.015000,70,R1_medium,Strict Rejected (Confirmed),0.5,11.05,0.0,11.05,11.05,,,,40.7,-29.65,29.65,False,,True,False,False
+58,59,2010-12-12T21:54:24.015000,71,W0,Standard Admitted Only,0.5,-31.15,0.0,-31.15,31.15,,,,46.23,-77.39,77.39,False,,False,False,False
+58,59,2010-12-12T21:54:24.015000,71,W25,Standard Admitted Only,0.5,15.07,0.0,15.07,15.07,,,,46.23,-31.16,31.16,False,,True,False,False
+58,59,2010-12-12T21:54:24.015000,71,R1_medium,Standard Admitted Only,0.5,,0.0,,,,,,46.23,,,,,,,
+58,59,2010-12-12T21:54:24.015000,72,W0,Unconfirmed Tentative (Hits=1),0.5,-16.58,0.0,-16.58,16.58,,,,,,,False,,,False,False
+58,59,2010-12-12T21:54:24.015000,72,W25,Unconfirmed Tentative (Hits=1),0.5,-10.05,0.0,-10.05,10.05,,,,,,,False,,,False,False
+58,59,2010-12-12T21:54:24.015000,72,R1_medium,Unconfirmed Tentative (Hits=1),0.5,-1.0,0.0,-1.0,1.0,,,,,,,False,,,True,True
+59,60,2010-12-12T22:24:24.010000,65,W0,Standard Admitted Only,0.5,12.06,34.42,-22.36,22.36,24.62,-12.56,12.56,16.41,-4.35,4.35,True,True,True,False,False
+59,60,2010-12-12T22:24:24.010000,65,W25,Standard Admitted Only,0.5,6.53,34.42,-27.89,27.89,24.62,-18.09,18.09,16.41,-9.88,9.88,True,True,True,False,False
+59,60,2010-12-12T22:24:24.010000,65,R1_medium,Standard Admitted Only,0.5,-9.05,34.42,-43.47,43.47,24.62,-33.67,33.67,16.41,-25.46,25.46,False,False,False,False,False
+59,60,2010-12-12T22:24:24.010000,66,W0,Strict Rejected (Confirmed),0.5,-17.59,39.7,-57.28,57.28,59.29,-76.88,76.88,59.29,-76.88,76.88,False,False,False,False,False
+59,60,2010-12-12T22:24:24.010000,66,W25,Strict Rejected (Confirmed),0.5,-13.57,39.7,-53.26,53.26,59.29,-72.86,72.86,59.29,-72.86,72.86,False,False,False,False,False
+59,60,2010-12-12T22:24:24.010000,66,R1_medium,Strict Rejected (Confirmed),0.5,14.57,39.7,-25.12,25.12,59.29,-44.72,44.72,59.29,-44.72,44.72,True,True,True,False,False
+59,60,2010-12-12T22:24:24.010000,67,W0,Standard Admitted Only,0.5,12.56,23.11,-10.55,10.55,48.24,-35.68,35.68,31.82,-19.26,19.26,True,True,True,False,False
+59,60,2010-12-12T22:24:24.010000,67,W25,Standard Admitted Only,0.5,-8.04,23.11,-31.15,31.15,48.24,-56.28,56.28,31.82,-39.86,39.86,False,False,False,False,False
+59,60,2010-12-12T22:24:24.010000,67,R1_medium,Standard Admitted Only,0.5,7.04,23.11,-16.08,16.08,48.24,-41.2,41.2,31.82,-24.79,24.79,True,True,True,False,False
+59,60,2010-12-12T22:24:24.010000,68,W0,Standard Admitted Only,0.5,11.05,38.19,-27.13,27.13,38.19,-27.13,27.13,26.46,-15.41,15.41,True,True,True,False,False
+59,60,2010-12-12T22:24:24.010000,68,W25,Standard Admitted Only,0.5,12.06,38.19,-26.13,26.13,38.19,-26.13,26.13,26.46,-14.4,14.4,True,True,True,False,False
+59,60,2010-12-12T22:24:24.010000,68,R1_medium,Standard Admitted Only,0.5,-13.57,38.19,-51.76,51.76,38.19,-51.76,51.76,26.46,-40.03,40.03,False,False,False,False,False
+60,61,2010-12-12T22:54:24.006000,64,W0,Standard Admitted Only,0.5,10.05,22.36,-12.31,12.31,34.17,-24.12,24.12,34.17,-24.12,24.12,True,True,True,False,False
+60,61,2010-12-12T22:54:24.006000,64,W25,Standard Admitted Only,0.5,-8.54,22.36,-30.9,30.9,34.17,-42.71,42.71,34.17,-42.71,42.71,False,False,False,False,False
+60,61,2010-12-12T22:54:24.006000,64,R1_medium,Standard Admitted Only,0.5,-11.56,22.36,-33.92,33.92,34.17,-45.73,45.73,34.17,-45.73,45.73,False,False,False,False,False
+60,61,2010-12-12T22:54:24.006000,65,W0,Standard Admitted Only,0.5,-25.12,17.21,-42.34,42.34,0.0,-25.12,25.12,0.0,-25.12,25.12,False,False,False,False,False
+60,61,2010-12-12T22:54:24.006000,65,W25,Standard Admitted Only,0.5,-3.02,17.21,-20.23,20.23,0.0,-3.02,3.02,0.0,-3.02,3.02,False,False,False,False,False
+60,61,2010-12-12T22:54:24.006000,65,R1_medium,Standard Admitted Only,0.5,13.57,17.21,-3.64,3.64,0.0,13.57,13.57,0.0,13.57,13.57,True,False,False,False,True
+60,61,2010-12-12T22:54:24.006000,67,W0,Standard Admitted Only,0.5,11.56,11.05,0.5,0.5,-1.0,12.56,12.56,0.0,11.56,11.56,True,False,False,True,True
+60,61,2010-12-12T22:54:24.006000,67,W25,Standard Admitted Only,0.5,7.03,11.05,-4.02,4.02,-1.0,8.04,8.04,0.0,7.03,7.03,True,False,False,False,True
+60,61,2010-12-12T22:54:24.006000,67,R1_medium,Standard Admitted Only,0.5,-12.06,11.05,-23.11,23.11,-1.0,-11.05,11.05,0.0,-12.06,12.06,False,True,False,False,False
+60,61,2010-12-12T22:54:24.006000,68,W0,Standard Admitted Only,0.5,25.63,20.6,5.03,5.03,3.01,22.61,22.61,3.01,22.61,22.61,True,True,True,False,False
+60,61,2010-12-12T22:54:24.006000,68,W25,Standard Admitted Only,0.5,-12.06,20.6,-32.66,32.66,3.01,-15.08,15.08,3.01,-15.08,15.08,False,False,False,False,False
+60,61,2010-12-12T22:54:24.006000,68,R1_medium,Standard Admitted Only,0.5,-10.55,20.6,-31.15,31.15,3.01,-13.57,13.57,3.01,-13.57,13.57,False,False,False,False,False
+60,61,2010-12-12T22:54:24.006000,69,W0,Standard Admitted Only,0.5,-7.03,23.87,-30.9,30.9,40.7,-47.74,47.74,40.7,-47.74,47.74,False,False,False,False,False
+60,61,2010-12-12T22:54:24.006000,69,W25,Standard Admitted Only,0.5,13.57,23.87,-10.3,10.3,40.7,-27.13,27.13,40.7,-27.13,27.13,True,True,True,False,False
+60,61,2010-12-12T22:54:24.006000,69,R1_medium,Standard Admitted Only,0.5,13.57,23.87,-10.3,10.3,40.7,-27.13,27.13,40.7,-27.13,27.13,True,True,True,False,False
+60,61,2010-12-12T22:54:24.006000,70,W0,Strict Rejected (Confirmed),0.5,-5.02,40.7,-45.73,45.73,40.7,-45.73,45.73,40.7,-45.73,45.73,False,False,False,False,False
+60,61,2010-12-12T22:54:24.006000,70,W25,Strict Rejected (Confirmed),0.5,-9.55,40.7,-50.25,50.25,40.7,-50.25,50.25,40.7,-50.25,50.25,False,False,False,False,False
+60,61,2010-12-12T22:54:24.006000,70,R1_medium,Strict Rejected (Confirmed),0.5,-3.02,40.7,-43.72,43.72,40.7,-43.72,43.72,40.7,-43.72,43.72,False,False,False,False,False
+60,61,2010-12-12T22:54:24.006000,71,W0,Standard Admitted Only,0.5,-10.05,46.23,-56.28,56.28,46.23,-56.28,56.28,46.23,-56.28,56.28,False,False,False,False,False
+60,61,2010-12-12T22:54:24.006000,71,W25,Standard Admitted Only,0.5,-7.04,46.23,-53.27,53.27,46.23,-53.27,53.27,46.23,-53.27,53.27,False,False,False,False,False
+60,61,2010-12-12T22:54:24.006000,71,R1_medium,Standard Admitted Only,0.5,13.57,46.23,-32.66,32.66,46.23,-32.66,32.66,46.23,-32.66,32.66,True,True,True,False,False
+61,62,2010-12-12T23:24:24.006000,67,W0,Standard Admitted Only,0.5,16.08,6.03,10.05,10.05,1.0,15.07,15.07,-0.5,16.58,16.58,True,True,False,False,False
+61,62,2010-12-12T23:24:24.006000,67,W25,Standard Admitted Only,0.5,-9.05,6.03,-15.08,15.08,1.0,-10.05,10.05,-0.5,-8.54,8.54,False,False,True,False,False
+61,62,2010-12-12T23:24:24.006000,67,R1_medium,Standard Admitted Only,0.5,-11.06,6.03,-17.09,17.09,1.0,-12.06,12.06,-0.5,-10.55,10.55,False,False,True,False,False
+61,62,2010-12-12T23:24:24.006000,73,W0,Standard Admitted Only,0.5,30.15,0.0,30.15,30.15,,,,1.01,29.14,29.14,False,,True,False,False
+61,62,2010-12-12T23:24:24.006000,73,W25,Standard Admitted Only,0.5,-8.04,0.0,-8.04,8.04,,,,1.01,-9.04,9.04,False,,False,False,False
+61,62,2010-12-12T23:24:24.006000,73,R1_medium,Standard Admitted Only,0.5,-8.04,0.0,-8.04,8.04,,,,1.01,-9.04,9.04,False,,False,False,False
+61,62,2010-12-12T23:24:24.006000,74,W0,Standard Admitted Only,0.5,-20.1,0.0,-20.1,20.1,,,,0.0,-20.1,20.1,False,,False,False,False
+61,62,2010-12-12T23:24:24.006000,74,W25,Standard Admitted Only,0.5,17.08,0.0,17.08,17.08,,,,0.0,17.08,17.08,False,,False,False,False
+61,62,2010-12-12T23:24:24.006000,74,R1_medium,Standard Admitted Only,0.5,13.06,0.0,13.06,13.06,,,,0.0,13.06,13.06,False,,False,False,False
+61,62,2010-12-12T23:24:24.006000,75,W0,Unconfirmed Tentative (Hits=1),0.5,24.62,0.0,24.62,24.62,,,,,,,False,,,False,False
+61,62,2010-12-12T23:24:24.006000,75,W25,Unconfirmed Tentative (Hits=1),0.5,20.1,0.0,20.1,20.1,,,,,,,False,,,False,False
+61,62,2010-12-12T23:24:24.006000,75,R1_medium,Unconfirmed Tentative (Hits=1),0.5,-8.04,0.0,-8.04,8.04,,,,,,,False,,,False,False
+62,63,2010-12-12T23:54:24.005000,67,W0,Standard Admitted Only,0.5,23.11,2.01,21.1,21.1,-2.01,25.12,25.12,-2.01,25.12,25.12,True,False,False,False,False
+62,63,2010-12-12T23:54:24.005000,67,W25,Standard Admitted Only,0.5,0.5,2.01,-1.51,1.51,-2.01,2.51,2.51,-2.01,2.51,2.51,True,False,False,True,True
+62,63,2010-12-12T23:54:24.005000,67,R1_medium,Standard Admitted Only,0.5,-20.1,2.01,-22.11,22.11,-2.01,-18.09,18.09,-2.01,-18.09,18.09,False,True,True,False,False
+62,63,2010-12-12T23:54:24.005000,73,W0,Standard Admitted Only,0.5,-14.07,1.01,-15.07,15.07,1.01,-15.07,15.07,1.01,-15.07,15.07,False,False,False,False,False
+62,63,2010-12-12T23:54:24.005000,73,W25,Standard Admitted Only,0.5,-15.07,1.01,-16.08,16.08,1.01,-16.08,16.08,1.01,-16.08,16.08,False,False,False,False,False
+62,63,2010-12-12T23:54:24.005000,73,R1_medium,Standard Admitted Only,0.5,-14.07,1.01,-15.07,15.07,1.01,-15.07,15.07,1.01,-15.07,15.07,False,False,False,False,False
+62,63,2010-12-12T23:54:24.005000,74,W0,Standard Admitted Only,0.5,-25.63,0.0,-25.63,25.63,0.0,-25.63,25.63,0.0,-25.63,25.63,False,False,False,False,False
+62,63,2010-12-12T23:54:24.005000,74,W25,Standard Admitted Only,0.5,16.08,0.0,16.08,16.08,0.0,16.08,16.08,0.0,16.08,16.08,False,False,False,False,False
+62,63,2010-12-12T23:54:24.005000,74,R1_medium,Standard Admitted Only,0.5,13.06,0.0,13.06,13.06,0.0,13.06,13.06,0.0,13.06,13.06,False,False,False,False,False

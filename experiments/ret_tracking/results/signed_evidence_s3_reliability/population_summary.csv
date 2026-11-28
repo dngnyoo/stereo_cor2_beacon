@@ -1,0 +1,11 @@
+support_mode,cohort,n_tracks,mean_n_obs,median_lag_mean,median_lag_median,q_lag_mean,q_lag_median,fraction_obs_positive_mean,max_correlation_mean,correlation_gain_mean,contiguous_coverage_mean,neighbor_lag_diff_mean
+W0,Strict Admitted CME (N=3),3,10.67,13.06,14.07,0.8335,0.8287,0.8796,0.7725,1.0777,0.6559,3.68
+W0,Standard Admitted (N=22),22,4.45,-0.21,3.89,0.5487,0.5438,0.5231,0.5892,1.0447,0.3626,10.59
+W0,Confirmed Tracks (N=48),48,4.12,2.85,8.66,0.5652,0.5593,0.5859,0.5672,1.0204,0.3464,11.48
+W0,Unconfirmed Tentative (N=27),27,1.0,-3.46,-12.06,0.463,0.4577,0.4231,0.4973,0.9573,0.2822,11.81
+W0,All Initiated Tracks (N=75),75,3.0,0.63,5.78,0.5293,0.5356,0.5287,0.5426,0.9982,0.3233,11.59
+W25,Strict Admitted CME (N=3),3,10.67,12.73,13.06,0.8257,0.8691,0.9167,0.9246,1.2834,0.4084,3.92
+W25,Standard Admitted (N=22),22,4.45,7.64,8.3,0.6219,0.6395,0.6848,0.7121,1.2859,0.3424,5.64
+W25,Confirmed Tracks (N=48),48,4.12,3.37,4.64,0.5622,0.5481,0.5942,0.7122,1.2762,0.285,7.07
+W25,Unconfirmed Tentative (N=27),27,1.0,3.69,8.29,0.5815,0.6,0.6538,0.6239,1.1849,0.3123,4.63
+W25,All Initiated Tracks (N=75),75,3.0,3.48,6.03,0.569,0.561,0.6151,0.6812,1.2441,0.2948,6.24

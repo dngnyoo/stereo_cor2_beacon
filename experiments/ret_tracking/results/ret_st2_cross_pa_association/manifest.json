@@ -1,0 +1,15 @@
+{
+  "experiment": "RET-ST2",
+  "description": "Cross-PA Ridge Association and Spatiotemporal Surface Construction",
+  "timestamp": "2026-11-27T13:16:59.875191",
+  "datasets": [
+    "20101212",
+    "20240503",
+    "20240510"
+  ],
+  "strategies_evaluated": [
+    "C1",
+    "C2",
+    "C3"
+  ]
+}

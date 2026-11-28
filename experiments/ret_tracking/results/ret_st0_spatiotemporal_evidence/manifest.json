@@ -1,0 +1,74 @@
+{
+  "experiment": "RET-ST0",
+  "description": "Spatiotemporal Radial Evidence Exploration",
+  "timestamp": "2026-11-27T11:19:00.302473",
+  "datasets": [
+    {
+      "dataset_id": "20101212",
+      "display_name": "2010-12-12 (Reference Benchmark)",
+      "n_frames": 63,
+      "sx": 126.6180326266,
+      "sy": 127.5027292716799,
+      "rsun_px": 8.163,
+      "occulter_inner_radius_px": 16.326,
+      "shape": [
+        63,
+        101,
+        360
+      ],
+      "r_min_px": 22.0,
+      "r_max_px": 122.5,
+      "r_min_rsun": 2.6950876712799072,
+      "r_max_rsun": 15.00673770904541,
+      "n_pa_bins": 360
+    },
+    {
+      "dataset_id": "20240503",
+      "display_name": "2024-05-03 (Solar Max Precursor)",
+      "n_frames": 138,
+      "sx": 126.6177401744,
+      "sy": 127.51456147154988,
+      "rsun_px": 8.519214794390491,
+      "occulter_inner_radius_px": 17.038429588780982,
+      "shape": [
+        138,
+        101,
+        360
+      ],
+      "r_min_px": 22.0,
+      "r_max_px": 122.5,
+      "r_min_rsun": 2.582397699356079,
+      "r_max_rsun": 14.379260063171387,
+      "n_pa_bins": 360
+    },
+    {
+      "dataset_id": "20240510",
+      "display_name": "2024-05-10 (Solar Max Superstorm)",
+      "n_frames": 138,
+      "sx": 126.61816555998,
+      "sy": 127.51565240554987,
+      "rsun_px": 8.525012615299058,
+      "occulter_inner_radius_px": 17.050025230598116,
+      "shape": [
+        138,
+        101,
+        360
+      ],
+      "r_min_px": 22.0,
+      "r_max_px": 122.5,
+      "r_min_rsun": 2.580641269683838,
+      "r_max_rsun": 14.369479179382324,
+      "n_pa_bins": 360
+    }
+  ],
+  "evidence_volumes": [
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_st0_spatiotemporal_evidence/evidence_volumes/20101212_polar_evidence_volume.npz",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_st0_spatiotemporal_evidence/evidence_volumes/20240503_polar_evidence_volume.npz",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_st0_spatiotemporal_evidence/evidence_volumes/20240510_polar_evidence_volume.npz"
+  ],
+  "animations": [
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_st0_spatiotemporal_evidence/animations/pa_sweep_20101212.gif",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_st0_spatiotemporal_evidence/animations/pa_sweep_20240503.gif",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_st0_spatiotemporal_evidence/animations/pa_sweep_20240510.gif"
+  ]
+}

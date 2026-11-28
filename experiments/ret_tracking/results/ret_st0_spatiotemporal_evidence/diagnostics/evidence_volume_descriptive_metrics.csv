@@ -1,0 +1,4 @@
+dataset_id,display_name,n_frames,start_time,end_time,duration_hours,mean_cadence_min,max_gap_min,r_min_px,r_max_px,r_min_rsun,r_max_rsun,plate_scale_rsun_px,evidence_min,evidence_median,evidence_mean,evidence_p90,evidence_p99,evidence_max
+20101212,2010-12-12 (Reference Benchmark),63,2010-12-11 00:54:24.007000,2010-12-12 23:54:24.005000,47.0,45.48,270.0,22.0,122.5,2.7,15.01,8.163,0.0,0.1549,0.2852,0.5865,2.3584,25.721
+20240503,2024-05-03 (Solar Max Precursor),138,2024-05-01 00:53:54.006000,2024-05-03 23:53:54.020000,71.0,31.09,180.0,22.0,122.5,2.58,14.38,8.5192,0.0,0.0322,0.1055,0.1809,1.3453,21.1025
+20240510,2024-05-10 (Solar Max Superstorm),138,2024-05-08 00:53:54.006000,2024-05-10 23:53:54.017000,71.0,31.09,180.0,22.0,122.5,2.58,14.37,8.525,0.0,0.0378,0.1638,0.3624,2.1651,24.3991

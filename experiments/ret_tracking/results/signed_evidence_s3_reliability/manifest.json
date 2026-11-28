@@ -1,0 +1,40 @@
+{
+  "experiment": "RET-S3: Radial Cross-Correlation Lag Reliability and Sensitivity Analysis",
+  "created_at": "2026-11-26T19:44:24.200861",
+  "git_head": "9d4a3265bcadd6524801bbc39394417f315a9a15",
+  "execution_duration_sec": 206.5,
+  "dataset": "dual_archive_20101212",
+  "n_frames": 63,
+  "n_initiated_tracks": 75,
+  "support_modes": [
+    "W0",
+    "W10",
+    "W20",
+    "W25",
+    "W30",
+    "W40",
+    "R1_narrow",
+    "R1_medium",
+    "R1_wide",
+    "R2"
+  ],
+  "outputs": {
+    "per_pa_lag_metrics": "per_pa_lag_metrics.csv",
+    "per_observation_metrics": "per_observation_metrics.csv",
+    "per_track_metrics": "per_track_metrics.csv",
+    "radial_window_sensitivity": "radial_window_sensitivity.csv",
+    "three_family_comparison": "three_family_comparison.csv",
+    "population_summary": "population_summary.csv",
+    "figures": [
+      "diagnostics/radial_profiles/01_radial_profile_lag_examples.png",
+      "diagnostics/pa_time_lag_heatmaps/02_pa_time_signed_lag_heatmaps.png",
+      "diagnostics/window_sensitivity/03_radial_support_sensitivity.png",
+      "diagnostics/population/04_population_reliability_distributions.png"
+    ],
+    "animations": [
+      "animations/ret_t40_signed_lag_evolution.gif",
+      "animations/ret_t41_signed_lag_evolution.gif",
+      "animations/ret_t51_signed_lag_evolution.gif"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+scenario_id,description,true_shift_px,recovered_shift_px,c_out,c_in,c_zero,c_max,d_contrast,d_zero,d_competitive,dominance_class,notes
+SYN_01,Rigid outward translation (+10 px shift),10.0,10.0,1.0,-0.0802,-0.0482,1.0,1.0802,1.0482,1.0482,outward_dominant,"Strong outward dominance, D_comp > 0.65"
+SYN_02,Rigid inward translation (-10 px shift),-10.0,-10.0,-0.0802,1.0,-0.0482,1.0,-1.0802,-0.032,-1.0802,inward_dominant,"Strong inward dominance, D_comp < -0.65"
+SYN_03,Zero displacement (identical profiles),0.0,0.0,0.9693,0.9693,1.0,1.0,0.0,-0.0307,-0.0307,zero_dominant,"C_zero = 1.0, D_comp <= 0, zero dominant"
+SYN_04,Brightness scale variation (stationary 2.5x amp),0.0,0.0,0.9819,0.9819,1.0,1.0,0.0,-0.0181,-0.0181,zero_dominant,Normalized correlation invariant to brightness scaling
+SYN_05,"Expanding radial structure (width 3->7 px, shift 12 px)",12.0,12.0,0.8388,0.0437,0.1036,0.8388,0.7952,0.7353,0.7353,outward_dominant,"Recovered shift aligns with centroid offset, D_comp > 0"
+SYN_06,Competing radial peaks (+15 and -15 px dual peaks),15.0,-15.0,0.6553,0.6553,-0.1739,0.6553,0.0,0.8293,0.0,ambiguous,"D_contrast ~ 0, classified ambiguous as expected"
+SYN_07,Truncated radial support near outer FOV (shift 7 px),7.0,7.0,1.0,-0.2116,-0.4371,1.0,1.2116,1.4371,1.2116,outward_dominant,Dynamic overlap handles truncation without boundary crash
+SYN_08,Unrelated white noise profiles,,5.0,0.1508,0.1465,0.0176,0.1508,0.0044,0.1332,0.0044,ambiguous,"Low overall correlations (<0.35), weak contrasts"

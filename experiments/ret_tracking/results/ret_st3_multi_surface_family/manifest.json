@@ -1,0 +1,21 @@
+{
+  "experiment": "RET-ST3",
+  "description": "Temporal Surface Linking and Multi-Component CME Family Association",
+  "timestamp": "2026-11-27T17:02:28.484981",
+  "datasets": [
+    "20101212",
+    "20240503",
+    "20240510"
+  ],
+  "temporal_modes": [
+    "T0",
+    "T1",
+    "T2"
+  ],
+  "family_strategies": [
+    "F0",
+    "F1",
+    "F2",
+    "F3"
+  ]
+}

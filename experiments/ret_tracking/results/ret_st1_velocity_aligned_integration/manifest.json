@@ -1,0 +1,17 @@
+{
+  "experiment": "RET-ST1",
+  "description": "Velocity-Aligned Spatiotemporal Ridge Detection",
+  "timestamp": "2026-11-27T11:53:39.214941",
+  "velocity_grid_kms": {
+    "min": -500.0,
+    "max": 2000.0,
+    "step": 10.0,
+    "n_bins": 251
+  },
+  "datasets": [
+    "20101212",
+    "20240503",
+    "20240510"
+  ],
+  "total_6h_hypotheses": 23949
+}

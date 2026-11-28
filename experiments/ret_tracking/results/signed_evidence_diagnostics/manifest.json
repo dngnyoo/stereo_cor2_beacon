@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-11-26T14:41:12.640050",
+  "starting_commit": "9d4a3265bcadd6524801bbc39394417f315a9a15",
+  "reference_tracker": "RET-V2",
+  "dataset": "runs/dual_archive_20101212/preprocessed",
+  "n_frames": 63,
+  "n_total_observations": 225,
+  "n_total_tracks": 75,
+  "artifacts_generated": {
+    "metrics": [
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/signed_evidence_diagnostics/metrics/frame_signed_evidence.csv",
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/signed_evidence_diagnostics/metrics/observation_signed_evidence.csv",
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/signed_evidence_diagnostics/metrics/track_signed_summary.csv",
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/signed_evidence_diagnostics/metrics/group_comparison.csv"
+    ],
+    "animations": [
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/signed_evidence_diagnostics/animations/signed_evidence_63pairs.gif"
+    ],
+    "diagnostics": [
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/signed_evidence_diagnostics/track_diagnostics/group_distributions.png",
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/signed_evidence_diagnostics/track_diagnostics/cme_46deg_signed_trajectories.png",
+      "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/signed_evidence_diagnostics/track_diagnostics/track49_signed_trajectories.png"
+    ]
+  }
+}

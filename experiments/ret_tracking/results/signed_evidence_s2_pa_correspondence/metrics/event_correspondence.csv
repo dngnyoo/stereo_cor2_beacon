@@ -1,0 +1,7 @@
+event_description,config_ret_b0_id,config_ret_v1_id,config_ret_v2_id,frame_range,mean_cpa_deg,max_front_px,event_class
+Primary NE-limb CME (06:54–10:24 UTC),RET-B0:Track-42 (CPA ~46°),RET-V1:Track-41 (CPA ~47°),RET-V2:Track-41 (CPA ~47°),32–47 (Pairs 33–48),46.89,122.5,Primary Major CME
+East-limb fast CME eruption (06:54–09:54 UTC),RET-B0:Track-40 (CPA ~107°),RET-V1:Track-40 (CPA ~107°),RET-V2:Track-40 (CPA ~107°),32–38 (Pairs 33–39),106.94,95.36,Energetic East CME
+Southeast structure (Historical Track 49 in B0),RET-B0:Track-49 (CPA 125–157°),RET-V1:Track-47 (CPA 148–157°),RET-V2:Track-47 (CPA 148–157°),39–43 (Pairs 40–44),152.14,113.45,Southeast Feature (Historical B0 Track 49)
+West-limb CME eruption (09:24–12:24 UTC),RET-B0:Track-51 (CPA 261–280°),RET-V1:Track-49 (CPA 261–280°),RET-V2:Track-49 (CPA 261–280°),40–46 (Pairs 41–47),273.98,122.5,West Limb CME (Signed RET-V2 Track 49)
+Southwest limb streamer deflection (09:24–13:54 UTC),RET-B0:Track-50 (CPA 238–261°),RET-V1:Track-50 (CPA 238–261°),RET-V2:Track-50 (CPA 238–261°),40–49 (Pairs 41–50),247.77,80.29,Persistent Streamer (Negative Separation)
+Pair 38 Transient Candidate near South limb,RET-B0:Unassociated noise,RET-V1:Track-46 (CPA ~189°),RET-V2:Track-46 (CPA ~189°),37–37 (Pair 38),188.65,38.08,Transient 1-obs Noise

@@ -1,0 +1,6 @@
+observation_group,track_count,mean_neg_pos_ratio,median_neg_pos_ratio,mean_delta_r_centroid_px,median_delta_r_centroid_px,mean_delta_r_peak_px,fraction_pos_ahead_centroid,mean_abs_delta_pa_deg,mean_neg_persistence,mean_angular_overlap_jaccard,mean_radial_profile_overlap
+1 obs,27,0.963,0.871,-11.2,-11.94,-26.04,0.333,9.64,0.815,0.971,0.777
+2 obs,14,1.149,0.995,-3.53,-3.69,-5.6,0.429,11.32,0.893,0.926,0.756
+3-4 obs,22,1.146,1.038,-1.37,-1.23,5.52,0.492,10.22,0.917,0.967,0.807
+5-9 obs,10,0.977,0.816,-0.71,1.66,3.9,0.521,10.69,0.909,0.949,0.805
+10+ obs,2,1.053,1.053,7.22,7.22,18.16,0.677,5.35,0.928,0.965,0.633
