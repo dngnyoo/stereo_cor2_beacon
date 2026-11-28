@@ -81,6 +81,7 @@ def _preprocess_import(root: Path, source: Path) -> tuple[Path, dict[str, str]]:
 def execute_to_gates(
     config: StandardConfig, *, until: str, run_dir: str | Path,
     visualize: str | None = None,
+    p16_visualize: str | None = None,
 ) -> Path:
     """Execute up to stage 05 (new runs only); fail closed on unsupported options."""
     order = stages_until(until)
@@ -242,7 +243,10 @@ def execute_to_gates(
         if metrics is None:
             from cme_pipeline.p16_spatial_diagnostics import run as compute_p16_spatial_metrics
             metrics_dir = target / "p16_spatial_diagnostics"
-            compute_p16_spatial_metrics(raw_dir, metrics_dir, date=date)
+            compute_p16_spatial_metrics(
+                raw_dir, metrics_dir, date=date,
+                visualize=config.vis_mode("detection", p16_visualize if p16_visualize is not None else visualize),
+            )
             metrics = metrics_dir / "p16_spatial_metrics.csv"
             computed_metrics = True
         detector_dir = apply_spatial_qc(

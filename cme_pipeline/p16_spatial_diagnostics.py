@@ -95,7 +95,9 @@ def spatial_metrics(scores, valid, t24, *, tile_size=4, clip_quantile=95.):
     }, accepted, active, raw, clipped
 
 
-def run(detection_dir, output_dir, *, date=None, focus_pair=99, tile_size=4):
+def run(detection_dir, output_dir, *, date=None, focus_pair=99, tile_size=4, visualize="all"):
+    from cme_pipeline.core.standard_stages import normalize_visualization_mode
+    visualize = normalize_visualization_mode(visualize)
     det, out = Path(detection_dir).resolve(), Path(output_dir).resolve()
     if out.exists():
         raise FileExistsError(f"Refusing to overwrite: {out}")
@@ -132,14 +134,37 @@ def run(detection_dir, output_dir, *, date=None, focus_pair=99, tile_size=4):
                      "detection_status":summary.iloc[i]["status"],
                      "active_fraction_pre_p04":summary.iloc[i]["active_fraction_pre"],
                      "T24_p16":t24, **metrics})
-        grids[pair] = (valid16, active, raw, clipped)
+        if visualize != "off":
+            grids[pair] = (valid16, active, raw, clipped)
     df = pd.DataFrame(rows)
     if df.empty:
         raise ValueError(f"No frames for {day}")
     out.mkdir(parents=True)
     df.to_csv(out/"p16_spatial_metrics.csv",index=False)
-    fig, ax = plt.subplots(2,2,figsize=(14,10),constrained_layout=True)
     rejected = df.detection_status.eq("GLOBAL_ACTIVATION")
+    if visualize != "off":
+        _render(out, df, grids, day, focus_pair, rejected, visualize)
+    (out/"experiment_metadata.json").write_text(json.dumps({
+        "source_detection":str(det),"date":day,"tile_size":tile_size,
+        "score_definition":"P95 of abs(Z) or max(Z,0), selected from detector metadata",
+        "score_mode":meta.get("score_mode","abs"),
+        "active_definition":"P16 score > causal T24 P16",
+        "raw_weight":"P16 score on active cells, zero otherwise",
+        "excess_weight":"max(0, P16 score - T24 P16)",
+        "clipped_excess_weight":"excess clipped at each frame active excess P95",
+        "moran_weights":"4 nearest neighbors; valid pairs only",
+        "tile_validity":"minimum 4 valid patches",
+        "normalized_weighted_tile_variance":"variance(tile means)/mean(tile means)^2; NaN when mean <= 1e-10",
+        "experiment_only":True,
+    },indent=2),encoding="utf-8")
+    print(f"Saved {len(df)} frames to {out}")
+    print(df.loc[df.pair_index.eq(focus_pair)].to_string(index=False))
+    print("GLOBAL_ACTIVATION frames:",int(rejected.sum()))
+    return out
+
+
+def _render(out, df, grids, day, focus_pair, rejected, visualize):
+    fig, ax = plt.subplots(2,2,figsize=(14,10),constrained_layout=True)
     for mask,name,marker in ((~rejected,"Other","."),
                              (rejected,"GLOBAL_ACTIVATION","x")):
         d = df.loc[mask]
@@ -169,7 +194,14 @@ def run(detection_dir, output_dir, *, date=None, focus_pair=99, tile_size=4):
     # Save every frame's actual P16 maps, so rejected frames can be inspected too.
     gallery = out/"grids"
     gallery.mkdir()
-    for pair,(valid16,active,raw,clipped) in grids.items():
+    selected = list(grids)
+    if visualize == "diagnostic":
+        selected = [selected[i] for i in np.unique(np.linspace(0, len(selected)-1, min(6, len(selected)), dtype=int))]
+        if focus_pair in grids and focus_pair not in selected:
+            selected[-1] = focus_pair
+            selected.sort()
+    for pair in selected:
+        valid16,active,raw,clipped = grids[pair]
         fig, axes = plt.subplots(1,3,figsize=(12,4),constrained_layout=True)
         panels=((np.ma.masked_where(~valid16, active.astype(float)),"P16 binary activation"),
                 (np.ma.masked_where(~valid16, raw),"P16 active raw score P95(abs(Z))"),
@@ -182,23 +214,6 @@ def run(detection_dir, output_dir, *, date=None, focus_pair=99, tile_size=4):
         fig.suptitle(f"Pair {pair} | {status}")
         fig.savefig(gallery/f"pair_{pair:03d}.png",dpi=120)
         plt.close(fig)
-    (out/"experiment_metadata.json").write_text(json.dumps({
-        "source_detection":str(det),"date":day,"tile_size":tile_size,
-        "score_definition":"P95 of abs(Z) or max(Z,0), selected from detector metadata",
-        "score_mode":meta.get("score_mode","abs"),
-        "active_definition":"P16 score > causal T24 P16",
-        "raw_weight":"P16 score on active cells, zero otherwise",
-        "excess_weight":"max(0, P16 score - T24 P16)",
-        "clipped_excess_weight":"excess clipped at each frame active excess P95",
-        "moran_weights":"4 nearest neighbors; valid pairs only",
-        "tile_validity":"minimum 4 valid patches",
-        "normalized_weighted_tile_variance":"variance(tile means)/mean(tile means)^2; NaN when mean <= 1e-10",
-        "experiment_only":True,
-    },indent=2),encoding="utf-8")
-    print(f"Saved {len(df)} frames to {out}")
-    print(df.loc[df.pair_index.eq(focus_pair)].to_string(index=False))
-    print("GLOBAL_ACTIVATION frames:",int(rejected.sum()))
-    return out
 
 
 def main():
@@ -208,8 +223,9 @@ def main():
     p.add_argument("--date")
     p.add_argument("--focus-pair",type=int,default=99)
     p.add_argument("--tile-size",type=int,default=4)
+    p.add_argument("--visualize", choices=("off", "diagnostic", "all"), default="all")
     a=p.parse_args()
-    run(a.detection_dir,a.output_dir,date=a.date,focus_pair=a.focus_pair,tile_size=a.tile_size)
+    run(a.detection_dir,a.output_dir,date=a.date,focus_pair=a.focus_pair,tile_size=a.tile_size,visualize=a.visualize)
 
 
 if __name__=="__main__":
