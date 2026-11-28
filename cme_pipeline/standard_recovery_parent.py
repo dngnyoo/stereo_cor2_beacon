@@ -95,27 +95,49 @@ def resolve_gates_parent(config, input_run):
     return parent, gate_stage, assoc, summary, admitted, tracks, tracking_root, detector_root
 
 
+def identity_masks(association, admitted):
+    """Exact admitted ownership; no dilation, interpolation or reassignment."""
+    owners = np.asarray(association.tracking_output.track_ownership_masks)
+    if owners.ndim != 3 or owners.shape[1:] != (64, 64) or not np.issubdtype(owners.dtype, np.integer):
+        raise ValueError("Invalid saved ownership")
+    families = {}
+    union = np.zeros(owners.shape, dtype=bool)
+    for fid in admitted:
+        mask = np.isin(owners, association.family_members[fid])
+        if np.any(union & mask):
+            raise ValueError("Overlapping admitted ownership")
+        families["rec_" + fid] = mask
+        union |= mask
+    return union, families
+
+
 def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
     if until != "recovery":
         raise ValueError("Gates input supports --until recovery only")
     if config.vis_mode("recovery", visualize) != "off":
         raise NotImplementedError("Recovery visualization is not integrated")
     settings = _params(config, "recovery")
-    if config.method("recovery") != "signed_dynamic_pa":
-        raise ValueError("Only signed_dynamic_pa Recovery is supported")
-    permitted = {"method", "inner_radius_px", "radial_window_px", "pa_margin_deg",
-                 "gaussian_sigma", "visualization"}
-    unknown = set(settings) - permitted
-    if unknown:
-        raise ValueError(f"Unsupported Recovery parameters: {sorted(unknown)}")
-    if "inner_radius_px" not in settings:
-        raise ValueError("recovery.inner_radius_px is mandatory; verify the physical occulter radius")
-    for field in ("inner_radius_px", "radial_window_px", "pa_margin_deg"):
-        val = float(settings.get(field, {"radial_window_px": 13.35, "pa_margin_deg": 5.0}.get(field)))
-        if not math.isfinite(val) or val <= 0:
-            raise ValueError(f"Invalid recovery.{field}: {val}")
-    if float(settings.get("gaussian_sigma", 1.0)) != 1.0:
-        raise ValueError("Only Gaussian sigma 1.0 loader is currently supported")
+    method = config.method("recovery")
+    if method == "identity":
+        if set(settings) - {"method", "visualization"}:
+            raise ValueError("Identity Recovery accepts no expansion parameters")
+    elif method == "signed_dynamic_pa":
+        permitted = {"method", "inner_radius_px", "radial_window_px", "pa_margin_deg",
+                     "gaussian_sigma", "visualization"}
+        unknown = set(settings) - permitted
+        if unknown:
+            raise ValueError(f"Unsupported Recovery parameters: {sorted(unknown)}")
+        if "inner_radius_px" not in settings:
+            raise ValueError("recovery.inner_radius_px is mandatory; verify the physical occulter radius")
+        for field in ("inner_radius_px", "radial_window_px", "pa_margin_deg"):
+            val = float(settings.get(field, {"radial_window_px": 13.35, "pa_margin_deg": 5.0}.get(field)))
+            if not math.isfinite(val) or val <= 0:
+                raise ValueError(f"Invalid recovery.{field}: {val}")
+        if float(settings.get("gaussian_sigma", 1.0)) != 1.0:
+            raise ValueError("Only Gaussian sigma 1.0 loader is currently supported")
+
+    else:
+        raise ValueError(f"Unsupported Recovery method: {method}")
 
     parent, stage, assoc, saved_summary, admitted, tracks, tracking_root, detector_root = (
         resolve_gates_parent(config, input_run)
@@ -125,7 +147,7 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
         raise FileExistsError(dest)
     cfg = PipelineConfig()
     cfg.date_str = int(config.data["experiment"]["date"])
-    cfg.recovery.method = "signed_dynamic_pa"
+    cfg.recovery.method = method
     cfg.recovery.radial_window_px = float(settings.get("radial_window_px", 13.35))
     cfg.recovery.pa_margin_deg = float(settings.get("pa_margin_deg", 5.0))
     cfg.recovery.gaussian_sigma = 1.0
@@ -136,7 +158,8 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
         (_params(config, "gates").get("persistence") or {}).get("min_detected_patches", 10)
     )
     # This geometry field is explicitly unset by load_live_tracking_input.
-    assoc.tracking_output.geometry.occulter_inner_radius_px = float(settings["inner_radius_px"])
+    if method == "signed_dynamic_pa":
+        assoc.tracking_output.geometry.occulter_inner_radius_px = float(settings["inner_radius_px"])
     birth_pass = sorted(
         saved_summary.loc[saved_summary.anchor_count.astype(int) > 0, "family_id"].astype(str)
     )
@@ -162,19 +185,26 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
         "gate_decisions_recomputed": False,
     })
     ctx = _context(dest, "recovery")
-    result = ApplyRecoveryAfterGatesStage().run(size, cfg, ctx)
     mask = ctx.arrays_dir / "recovered_patch_masks_pipeline_b_full_day.npy"
     family_file = ctx.arrays_dir / "family_recovered_patch_masks.npz"
+    if method == "identity":
+        union, families = identity_masks(assoc, admitted)
+        np.save(mask, union)
+        np.savez_compressed(family_file, **families)
+        total = int(union.sum())
+    else:
+        result = ApplyRecoveryAfterGatesStage().run(size, cfg, ctx)
+        total = int(result.total_recovered_patches)
     summary_path = ctx.run_dir / "recovery_summary.json"
     summary_path.write_text(json.dumps({
         "source_gates_run": str(parent),
         "source_tracking_run": str(tracking_root),
         "source_detection_run": str(detector_root),
         "gate_decisions_recomputed": False,
-        "method": "signed_dynamic_pa",
+        "method": method,
         "parameters": settings,
         "admitted_families": admitted,
-        "recovered_patches_all_frames": int(result.total_recovered_patches),
+        "recovered_patches_all_frames": total,
     }, indent=2) + "\n")
     outputs = _stage_outputs(dest, {
         "recovered_patch_masks": mask,
@@ -184,5 +214,5 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
     complete_stage(dest, "recovery", {
         "parent_run": str(parent),
         "admitted_family_ids": stage["outputs"]["admitted_family_ids"]["path"],
-    }, outputs, "signed_dynamic_pa:apply_after_gates", settings)
+    }, outputs, method + ":apply_after_gates", settings)
     return dest

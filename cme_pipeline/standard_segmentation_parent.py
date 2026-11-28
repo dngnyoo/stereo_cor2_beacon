@@ -14,7 +14,7 @@ import pandas as pd
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.run_layout import initialize_run, complete_stage, verify_stage
 from cme_pipeline.core.stage import BirthGateOutput, SizeGateOutput
-from cme_pipeline.standard_recovery_parent import resolve_gates_parent
+from cme_pipeline.standard_recovery_parent import resolve_gates_parent, identity_masks
 from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs
 from cme_pipeline.stages.segmentation.v01_island_first_segmentation import IslandFirstSegmentationStage
 
@@ -44,8 +44,9 @@ def resolve_recovery_parent(config, input_run):
     if manifest["stages"].get("recovery") != "COMPLETED":
         raise ValueError("Input Run has no completed Recovery stage")
     stage = verify_stage(root, "recovery")
-    if stage["implementation"] != "signed_dynamic_pa:apply_after_gates":
-        raise ValueError("Only saved Signed Dynamic PA Recovery is supported")
+    method = config.method("recovery")
+    if method not in ("signed_dynamic_pa", "identity") or stage["implementation"] != method + ":apply_after_gates":
+        raise ValueError("Saved Recovery method differs from requested method")
     old = json.loads((root / "config_snapshot.json").read_text())
     if str(old["experiment"]["date"]) != str(config.data["experiment"]["date"]):
         raise ValueError("Recovery input date differs from requested experiment")
@@ -68,7 +69,7 @@ def resolve_recovery_parent(config, input_run):
             or Path(report["source_tracking_run"]).resolve() != track_root
             or Path(report["source_detection_run"]).resolve() != det_root
             or report.get("gate_decisions_recomputed") is not False
-            or report.get("method") != "signed_dynamic_pa"
+            or report.get("method") != method
             or report.get("parameters") != _params(config, "recovery")
             or sorted(report["admitted_families"]) != sorted(admitted)):
         raise ValueError("Recovery provenance, parameters or admission differ from verified Gates")
@@ -76,6 +77,10 @@ def resolve_recovery_parent(config, input_run):
     with np.load(output("family_recovered_patch_masks"), allow_pickle=False) as saved:
         family = {name: saved[name] for name in saved.files}
     count = validate_saved_masks(union, family, admitted)
+    if method == "identity":
+        expected_union, expected_family = identity_masks(association, admitted)
+        if not np.array_equal(union, expected_union) or any(not np.array_equal(family[k], v) for k, v in expected_family.items()):
+            raise ValueError("Identity Recovery differs from admitted ownership")
     if count != int(report["recovered_patches_all_frames"]):
         raise ValueError("Recovery patch total differs from saved report")
     n = len(association.tracking_output.manifest_df)
