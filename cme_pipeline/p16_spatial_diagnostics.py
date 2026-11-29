@@ -115,9 +115,12 @@ def run(detection_dir, output_dir, *, date=None, focus_pair=99, tile_size=4, vis
             and np.array_equal(summary.pair_index.astype(int),manifest.pair_index.astype(int))):
         raise ValueError("Manifest mismatch")
     day = date or str(meta["requested_date"])
+    all_context = "evaluation_start_date" in meta
+    if all_context and str(day) != str(meta["requested_date"]):
+        raise ValueError("Period diagnostics require the complete acquisition context")
     rows, grids = [], {}
     for i, item in manifest.iterrows():
-        if pd.to_datetime(item.end_time, utc=True).strftime("%Y%m%d") != day:
+        if not all_context and pd.to_datetime(item.end_time, utc=True).strftime("%Y%m%d") != day:
             continue
         pixels = np.asarray(rd[i], dtype=float)
         valid = np.asarray(masks[i], bool) & np.isfinite(pixels)
@@ -146,6 +149,7 @@ def run(detection_dir, output_dir, *, date=None, focus_pair=99, tile_size=4, vis
         _render(out, df, grids, day, focus_pair, rejected, visualize)
     (out/"experiment_metadata.json").write_text(json.dumps({
         "source_detection":str(det),"date":day,"tile_size":tile_size,
+        **({"scope": "all_acquisition_frames"} if all_context else {}),
         "score_definition":"P95 of abs(Z) or max(Z,0), selected from detector metadata",
         "score_mode":meta.get("score_mode","abs"),
         "active_definition":"P16 score > causal T24 P16",
