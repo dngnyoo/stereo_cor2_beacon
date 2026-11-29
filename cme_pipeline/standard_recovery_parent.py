@@ -60,12 +60,18 @@ def resolve_gates_parent(config, input_run):
         raise ValueError("Gate parameters changed; create a new Gates Run first")
 
     provenance = run_manifest.get("input_provenance") or {}
-    if provenance.get("input_stage") != "association" or not provenance.get("input_run"):
+    if ("start_date" in config.data["experiment"]
+            and all(run_manifest["stages"].get(name) == "COMPLETED"
+                    for name in ("tracking", "association", "gates"))
+            and provenance.get("input_stage") == "detection"):
+        association_root = parent
+    elif provenance.get("input_stage") != "association" or not provenance.get("input_run"):
         raise ValueError(
             "Initial Recovery adapter requires a Gates-only Run with explicit "
             "Association parent; other Gates lineage types are not yet supported"
         )
-    association_root = Path(provenance["input_run"]).expanduser().resolve()
+    else:
+        association_root = Path(provenance["input_run"]).expanduser().resolve()
     assoc_parent, assoc_stage, tracking_root, tracking_stage, detector_root, assoc = (
         resolve_association_parent(config, association_root)
     )
