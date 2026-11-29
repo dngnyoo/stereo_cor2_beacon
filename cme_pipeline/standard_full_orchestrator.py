@@ -216,7 +216,7 @@ def run_full_standard(config, *, until: str, run_dir, visualize=None):
         raise
 
 
-def run_full_continuous(config, *, until, run_dir, visualize=None):
+def run_full_continuous(config, *, until, run_dir, visualize=None, failed_p16_checkpoint=None):
     """Orchestrate the already validated continuous explicit-parent path."""
     from time import monotonic
     from cme_pipeline.standard_input_run import execute_from_detection
@@ -244,6 +244,9 @@ def run_full_continuous(config, *, until, run_dir, visualize=None):
                    target_stage=until, status="RUNNING", steps=[],
                    run_layout="continuous_explicit_parent_stage_runs",
                    visualization_policy="validation only; upstream science runs with visualization off")
+    if failed_p16_checkpoint is not None:
+        summary["recovered_from_failed_p16_checkpoint"] = str(Path(failed_p16_checkpoint).resolve())
+        summary["preprocessing_d4_p16_metrics_recomputed"] = False
     started = monotonic()
     def save():
         summary["elapsed_seconds"] = monotonic() - started
@@ -256,15 +259,22 @@ def run_full_continuous(config, *, until, run_dir, visualize=None):
         summary.setdefault("execution_groups", []).append(dict(stages=list(names),
             run=str(root), elapsed_seconds=monotonic()-began))
         save()
+        print("COMPLETED:", ", ".join(names), flush=True)
     save()
     try:
         first = children / "01_02_preprocessing_detection"
         began = monotonic()
-        execute_to_gates(config, until="detection", run_dir=first, visualize="off",
-                         p16_visualize="off")
+        print("[01-02] Preprocessing and detection" + (" checkpoint recovery" if failed_p16_checkpoint else ""), flush=True)
+        if failed_p16_checkpoint is None:
+            execute_to_gates(config, until="detection", run_dir=first, visualize="off",
+                             p16_visualize="off")
+        else:
+            from scripts.recover_cpe_p16_checkpoint import recover_detection
+            recover_detection(config, failed_p16_checkpoint, first)
         record(("preprocessing", "detection"), first, None, began)
         gates = children / "03_05_tracking_association_gates"
         began = monotonic()
+        print("[03-05] Tracking, association and gates", flush=True)
         execute_from_detection(config, input_run=first, until="gates",
                                run_dir=gates, visualize="off")
         record(("tracking", "association", "gates"), gates, first, began)
@@ -274,6 +284,7 @@ def run_full_continuous(config, *, until, run_dir, visualize=None):
         for ordinal, stage, runner in zip(range(6, 10), stages, runners):
             child = children / f"{ordinal:02d}_{stage}"
             began = monotonic()
+            print(f"[{ordinal:02d}] {stage}", flush=True)
             runner(config, input_run=parent, until=stage, run_dir=child,
                    visualize=config.vis_mode(stage, visualize) if stage=="validation" else "off")
             record((stage,), child, parent, began)
