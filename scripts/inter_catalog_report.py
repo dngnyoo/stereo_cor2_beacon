@@ -147,7 +147,13 @@ def main(argv=None):
                             q=np.deg2rad(angle);r=np.array([am["rmin"],am["rmax"]])*am["rsun_px"]
                             ax.plot(sx-r*np.sin(q),sy+r*np.cos(q),color="cyan",ls="--")
                     title="Gottingen | onset PA only" if n in events else "Gottingen unavailable"
-                    if near:title+="\\n"+"; ".join(f"{e[\"start\"]:%H:%M:%S} (dt={abs((e[\"start\"]-t).total_seconds())/60:.1f} min)" for e in near)
+                    if near:
+                        details = []
+                        for e in near:
+                            onset = e["start"]
+                            delta_min = abs((onset-t).total_seconds()) / 60
+                            details.append(f"{onset:%H:%M:%S} (dt={delta_min:.1f} min)")
+                        title += "\n" + "; ".join(details)
                     ax.set_title(title)
                 elif n in unknown:ax.set_title(n+" unknown")
                 else:
