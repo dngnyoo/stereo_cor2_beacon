@@ -284,8 +284,8 @@ def main() -> None:
             raise ValueError("--run-name must be a new simple folder name")
         cfg = StandardConfig.load(args.config)
         if "start_date" in cfg.data["experiment"]:
-            if args.input_run or args.until != "preprocessing":
-                raise NotImplementedError("CPE currently supports new preprocessing runs only")
+            if args.input_run or args.until not in ("preprocessing", "detection"):
+                raise NotImplementedError("CPE currently supports new preprocessing and detection runs only")
         root = Path("runs") / args.run_name
         if args.input_run:
             import json
