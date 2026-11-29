@@ -205,6 +205,11 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
                     if "20070109" <= day <= "20111231":
                         by_day[day]["Gottingen"] = [e for e in got if e["start"].strftime("%Y%m%d") == day]
         summaries, pairs = period_events(by_day, days, tp["tolerance_min"], tp["max_pa_deg"], .3)
+    supplemental_tables = {}
+    if tp is not None:
+        from scripts.catalog_subset_validation import supplemental
+        ss, sp, sa = supplemental(by_day, sources, days, tp["tolerance_min"], tp["max_pa_deg"])
+        supplemental_tables = dict(subset_event_summary=ss, subset_event_pairs=sp, mvcc_native_input_audit=sa)
     initialize_run(dest, config.data, _revision(), dict(mode="explicit_input_run",
         input_run=str(parent), input_stage="catalog", segmentation_ancestor=str(seg_root),
         catalog_outputs=meta["outputs"], external_references=sources, upstream_recomputed=False))
@@ -215,7 +220,7 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
                            monthly_frame_summary=monthly, reference_availability=availability,
                            event_time_pa_summary=pd.DataFrame(summaries, columns=None if summaries else ["catalog_a", "catalog_b", "pa_policy", "status"]),
                            catalog_matches=pd.DataFrame(pairs, columns=None if pairs else ["catalog_a", "catalog_b", "pa_policy", "event_a", "event_b", "matched"]),
-                           gottingen_input_audit=pd.DataFrame(got_audit)).items():
+                           gottingen_input_audit=pd.DataFrame(got_audit), **supplemental_tables).items():
         path = ctx.tables_dir / (key+".csv")
         table.to_csv(path, index=False)
         outputs[key] = path
