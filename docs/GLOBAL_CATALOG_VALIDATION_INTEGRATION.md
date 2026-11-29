@@ -51,3 +51,13 @@ Visualize sample/all produces global angular RD panels, separate angular/sector/
 and strict event time/PA agreement. Göttingen PA is displayed once at nearest eligible anchor.
 No spatial score for Göttingen. No cross-day matching in daily mode. Phase A targeted tests: 45 passed.
 Phase B tests and real stage runs pending.
+
+## Period evaluation
+Run python -m scripts.standard_period_validation --start YYYYMMDD --end YYYYMMDD --validation-run <daily Stage09 roots> --output <new directory>.
+Alternatively --search-root discovers Stage09 metadata recursively; duplicate dates fail rather than silently choosing a run.
+Requires completed daily external validation with event_time_pa and global_frames enabled for own eligible coverage.
+Verifies Stage09 outputs, Stage08 output identities and external source hashes. Rejects incompatible frame/profile policies.
+Period event assignment is recomputed across common available onset days; daily own IDs are namespaced, not stitched.
+Daily frame metrics are aggregated as saved (no cross-midnight frame realignment). Separate frame/day weighting and matched-only event statistics.
+Outputs availability, daily/monthly/period event summaries, period pairs, long frame scores and daily/monthly/period frame summaries.
+Phase B targeted tests: 47 passed. Period implementation tests and actual runs pending.
