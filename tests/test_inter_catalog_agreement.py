@@ -13,3 +13,15 @@ def test_wrap_and_symmetric():
     assert compare(a,b,10,.1)[1]["matched"]==0
 def test_empty():
     assert compare([],[],30,.1)[1]["agreement_dice"] is None
+
+from scripts.inter_catalog_agreement import compare_pa,load_gottingen
+
+def test_gottingen_pa_only(tmp_path):
+    p=tmp_path/"total.csv"
+    p.write_text("no,date,time_a,PA_a\n1,2011-01-01,12:00:00,350\n")
+    a=load_gottingen(p)
+    assert a[0]["intervals"] is None
+    b=[dict(id="other",start=pd.Timestamp("2011-01-01 12:10",tz="UTC"),pa=5)]
+    rows,s=compare_pa(a,b,30,20)
+    assert s["matched"]==1 and rows[0]["pa_delta_deg"]==15
+    assert compare_pa(a,b,30,10)[1]["matched"]==0

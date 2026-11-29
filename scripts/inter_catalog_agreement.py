@@ -13,7 +13,7 @@ from scripts.validate_cactus import sector,merge_intervals,angular_iou
 from cme_pipeline.external_reference_acquisition import prepare
 from cme_pipeline.standard_external_validation_parent import references
 
-NAMES=("SEEDS","CACTus","MVCC")
+NAMES=("SEEDS","CACTus","MVCC","Gottingen")
 def normalize(name, paths):
     if name=="SEEDS":
         x=pd.read_csv(paths["seeds_frames_csv"])
@@ -39,8 +39,52 @@ def normalize(name, paths):
         if name=="CACTus" and len(g)!=1:raise ValueError("Duplicate CACTus event")
         if (pd.to_numeric(g.width)<=0).any():raise ValueError("Invalid angular width")
         intervals=merge_intervals([v for r in g.itertuples() for v in sector(r.cpa,r.width)])
-        out.append(dict(id=str(ident),start=g.stamp.min(),end=g.stamp.max(),intervals=intervals,frames=len(g)))
+        out.append(dict(id=str(ident),start=g.stamp.min(),end=g.stamp.max(),intervals=intervals,frames=len(g),pa=float(g.sort_values("stamp").iloc[0].cpa)%360))
     return out
+
+def load_gottingen(path):
+    """Explicit verified Total CME List export; never infer width from GCS."""
+    x=pd.read_csv(path,dtype=str)
+    required={"no","date","time_a","PA_a"}
+    if not required.issubset(x):raise ValueError("Expected Total CME List columns: "+str(sorted(required)))
+    if x["no"].isna().any() or x["no"].duplicated().any():raise ValueError("Missing or duplicate Göttingen IDs")
+    out=[]
+    for r in x.itertuples(index=False):
+        row=r._asdict()
+        # Missing A observation cannot be replaced by B or LASCO.
+        if pd.isna(row["time_a"]) or pd.isna(row["PA_a"]) or str(row["time_a"]).strip() in ("","-","--","n/a"):
+            continue
+        pa=float(row["PA_a"])
+        if not np.isfinite(pa) or not 0<=pa<=360:raise ValueError("Invalid PA_a")
+        stamp=pd.to_datetime(str(row["date"])+" "+str(row["time_a"]),utc=True,errors="raise")
+        if not pd.Timestamp("2007-01-01",tz="UTC")<=stamp<pd.Timestamp("2012-01-01",tz="UTC"):raise ValueError("Outside Göttingen coverage")
+        out.append(dict(id="UGOE_"+str(row["no"]),start=stamp,end=stamp,intervals=None,frames=1,pa=pa%360))
+    return out
+
+def compare_pa(a,b,tolerance_min,max_pa_deg):
+    """Shared time/PA matching. Maximize cardinality then minimize normalized discrepancy."""
+    if not np.isfinite([tolerance_min,max_pa_deg]).all() or tolerance_min<=0 or not 0<max_pa_deg<=180:
+        raise ValueError("Invalid time/PA thresholds")
+    w=np.zeros((len(a),len(b)))
+    rows=[]
+    for i,x in enumerate(a):
+        for j,y in enumerate(b):
+            dt=abs((x["start"]-y["start"]).total_seconds())/60
+            if dt>tolerance_min:continue
+            dp=abs((x["pa"]-y["pa"]+180)%360-180)
+            eligible=dp<=max_pa_deg
+            if eligible:w[i,j]=min(len(a),len(b))+1-(dt/tolerance_min+dp/max_pa_deg)/2
+            rows.append(dict(event_a=x["id"],event_b=y["id"],onset_delta_min=dt,pa_delta_deg=dp,eligible=eligible,matched=False))
+    chosen=set()
+    if w.size:
+        rr,cc=linear_sum_assignment(-w)
+        chosen={(a[i]["id"],b[j]["id"]) for i,j in zip(rr,cc) if w[i,j]>0}
+    for r in rows:r["matched"]=(r["event_a"],r["event_b"]) in chosen
+    n=len(chosen); selected=[r for r in rows if r["matched"]]
+    return rows,dict(events_a=len(a),events_b=len(b),matched=n,unmatched_a=len(a)-n,unmatched_b=len(b)-n,
+        agreement_dice=2*n/(len(a)+len(b)) if len(a)+len(b) else None,
+        mean_pa_delta_deg=float(np.mean([r["pa_delta_deg"] for r in selected])) if n else None,
+        mean_onset_delta_min=float(np.mean([r["onset_delta_min"] for r in selected])) if n else None)
 
 def compare(a,b,tolerance_min,min_iou):
     if tolerance_min<0 or not 0<=min_iou<=1:raise ValueError("Invalid thresholds")
@@ -79,7 +123,14 @@ def main():
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--tolerance-min",type=float,nargs="+",default=[30,60,120,180])
     p.add_argument("--min-iou",type=float,nargs="+",default=[.1,.3,.5])
+    p.add_argument("--gottingen-csv",type=Path,help="Verified Total CME List export with no,date,time_a,PA_a")
+    p.add_argument("--gottingen-start",help="First date verified covered by supplied export (YYYY-MM-DD)")
+    p.add_argument("--gottingen-end",help="Last date verified covered by supplied export (YYYY-MM-DD)")
+    p.add_argument("--max-pa-deg",type=float,nargs="+",default=[15,30,45])
     a=p.parse_args()
+    if a.gottingen_csv and not (a.gottingen_start and a.gottingen_end):p.error("Specify verified export date scope")
+    got=load_gottingen(a.gottingen_csv) if a.gottingen_csv else []
+    scope=set(dates(a.gottingen_start,a.gottingen_end)) if a.gottingen_csv else set()
     days=dates(a.start,a.end)
     a.output.mkdir(parents=True,exist_ok=False)
     settings={"acquisition":{"mode":"auto","reuse_existing":True,"cache_root":str(a.cache_root.resolve())}}
@@ -88,6 +139,13 @@ def main():
     for day in days:
         for name in NAMES:
             try:
+                if name=="Gottingen":
+                    if day not in scope or not "20070101"<=day<="20111231":raise FileNotFoundError("No verified Göttingen export coverage")
+                    events=[e for e in got if e["start"].strftime("%Y%m%d")==day]
+                    normalized[name].update({e["id"]:e for e in events})
+                    availability[name,day]=True
+                    inventory.append(dict(date=day,catalog=name,status="AVAILABLE",events=len(events),sources=json.dumps({"path":str(a.gottingen_csv.resolve()),"sha256":hashlib.sha256(a.gottingen_csv.read_bytes()).hexdigest()})))
+                    continue
                 effective,acq=prepare(name,day,settings)
                 paths,reason=references(effective,name,day)
                 if paths is None or acq["status"] in ("SOURCE_UNAVAILABLE","ACQUISITION_FAILED"):
@@ -106,22 +164,32 @@ def main():
                 inventory.append(dict(date=day,catalog=name,status="UNAVAILABLE_OR_FAILED",reason=str(exc)))
         pd.DataFrame(inventory).to_csv(a.output/"availability.csv",index=False)
         print("ACQUIRED",day,flush=True)
-    summaries=[];all_pairs=[]
+    summaries=[];all_pairs=[];pa_summary=[];pa_pairs=[]
     for left,right in combinations(NAMES,2):
         common={d for d in days if availability[left,d] and availability[right,d]}
         aa=[e for e in normalized[left].values() if e["start"].strftime("%Y%m%d") in common]
         bb=[e for e in normalized[right].values() if e["start"].strftime("%Y%m%d") in common]
+        for tol,cut in product(a.tolerance_min,a.max_pa_deg):
+            row=dict(catalog_a=left,catalog_b=right,tolerance_min=tol,max_pa_deg=cut,common_days=len(common))
+            if not common:pa_summary.append(dict(row,status="NO_COMMON_COVERAGE"));continue
+            pairs,summary=compare_pa(aa,bb,tol,cut)
+            pa_summary.append(dict(row,status="COMPLETED",**summary))
+            pa_pairs.extend(dict(row,**r) for r in pairs)
         for tol,cut in product(a.tolerance_min,a.min_iou):
             row=dict(catalog_a=left,catalog_b=right,tolerance_min=tol,min_iou=cut,common_days=len(common))
+            if "Gottingen" in (left,right):
+                summaries.append(dict(row,status="ANGULAR_WIDTH_UNAVAILABLE"));continue
             if not common:
                 summaries.append(dict(row,status="NO_COMMON_COVERAGE"));continue
             pairs,summary=compare(aa,bb,tol,cut)
             summaries.append(dict(row,status="COMPLETED",**summary))
             all_pairs.extend(dict(row,**r) for r in pairs)
+    pd.DataFrame(pa_summary).to_csv(a.output/"time_pa_summary.csv",index=False)
+    pd.DataFrame(pa_pairs,columns=["catalog_a","catalog_b","tolerance_min","max_pa_deg","common_days","event_a","event_b","onset_delta_min","pa_delta_deg","eligible","matched"]).to_csv(a.output/"time_pa_pairs.csv",index=False)
     pd.DataFrame(summaries).to_csv(a.output/"agreement_summary.csv",index=False)
     pd.DataFrame(all_pairs,columns=["catalog_a","catalog_b","tolerance_min","min_iou","common_days","event_a","event_b","start_a","start_b","onset_delta_min","angular_iou","eligible","matched"]).to_csv(a.output/"event_pair_scores.csv",index=False)
     for name,events in normalized.items():
-        pd.DataFrame([dict(e,intervals=json.dumps(e["intervals"])) for e in events.values()],columns=["id","start","end","intervals","frames"]).to_csv(a.output/(name.lower()+"_normalized_events.csv"),index=False)
+        pd.DataFrame([dict(e,intervals=json.dumps(e["intervals"])) for e in events.values()],columns=["id","start","end","intervals","frames","pa"]).to_csv(a.output/(name.lower()+"_normalized_events.csv"),index=False)
     (a.output/"method.json").write_text(json.dumps(dict(start=a.start,end=a.end,
         metric="event_full_angular_sector_union_iou",temporal_policy="absolute difference in first reported times; CACTus liftoff versus first measured frame",
         assignment="maximize total eligible IoU, one-to-one",coverage="pairwise common available onset dates; matches may cross midnight within common dates",
