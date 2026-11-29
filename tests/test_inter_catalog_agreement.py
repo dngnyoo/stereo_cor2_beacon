@@ -38,3 +38,18 @@ def test_gottingen_ambiguities(tmp_path):
     b=[dict(id="b",start=pd.Timestamp("2011-01-01 12:00",tz="UTC"),pa=135)]
     rows,s=compare_pa(multi,b,30,15)
     assert s["matched"]==1 and s["mean_pa_delta_deg"]==0
+
+def test_seeds_empty_day():
+    from scripts.parse_seeds_monthly import parse_monthly
+    raw="2010/12/01 12:00:00 3 90 40 500 -------\n"
+    assert parse_monthly(raw,date="20101202").empty
+    assert len(parse_monthly(raw,date="20101201"))==1
+
+def test_mvcc_zero_width(tmp_path):
+    from scripts.parse_mvcc import parse_morphology
+    p=tmp_path/"detail.txt"
+    p.write_text("A id: event\nTimes for STA: 2\nCenter of Mass Time Series in STA\n20101221_092400 1 2 3 4 5 6 270 15.1 0\n20101221_093900 1 2 3 4 5 6 70.5 15.09 51\n")
+    rejected=[]
+    valid=parse_morphology(p,{"event_id":"eventc"},rejected=rejected)
+    assert len(valid)==1 and valid[0]["angular_width_deg"]==51
+    assert len(rejected)==1 and rejected[0]["reason"]=="ZERO_ANGULAR_WIDTH"

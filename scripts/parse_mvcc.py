@@ -61,7 +61,7 @@ def detail_id(row):
     return safe_name(row["event_id"][:-1])
 
 
-def parse_morphology(path, row):
+def parse_morphology(path, row, *, rejected=None):
     lines = path.read_text().splitlines()
     ident = detail_id(row)
     if not any(re.fullmatch(r"\s*A id:\s*" + re.escape(ident) + r"\s*", line) for line in lines):
@@ -88,7 +88,7 @@ def parse_morphology(path, row):
             raise ValueError(f"Unexpected morphology row: {path}:{i+1}")
         stamp = datetime.strptime(fields[0], "%Y%m%d_%H%M%S").isoformat() + "Z"
         cpa, height, width = map(float, fields[-3:])
-        if not (0 <= cpa <= 360 and 0 < width <= 360 and height > 0):
+        if not (0 <= cpa <= 360 and 0 <= width <= 360 and height > 0):
             raise ValueError(f"Invalid morphology geometry: {path}:{i+1}")
         out.append(dict(catalog_event_id=row["event_id"], timestamp_utc=stamp,
                         cpa_deg=cpa, angular_width_deg=width, front_rsun=height,
@@ -99,7 +99,12 @@ def parse_morphology(path, row):
                 if (m := re.fullmatch(r"\s*Times for STA:\s*(\d+)\s*", line))]
     if expected and expected != [len(out)]:
         raise ValueError(f"STA frame count mismatch: {path}")
-    return out
+    valid=[]
+    for frame in out:
+        if frame["angular_width_deg"] == 0:
+            if rejected is not None:rejected.append(dict(frame,reason="ZERO_ANGULAR_WIDTH"))
+        else:valid.append(frame)
+    return valid
 
 
 def parse_edges(path, row):
@@ -133,13 +138,13 @@ def parse_edges(path, row):
     return out
 
 
-def normalize(raw, date):
+def normalize(raw, date, *, rejected=None):
     rows = daily_events(json.loads((raw/"monthly.json").read_text()), date)
     frames, edges = [], []
     for row in rows:
         if row["measurement_status"] != "CORSET":
             continue
-        frames.extend(parse_morphology(raw/safe_name(row["txtFile"]), row))
+        frames.extend(parse_morphology(raw/safe_name(row["txtFile"]), row,rejected=rejected))
         edges.extend(parse_edges(raw/(detail_id(row)+".corset.ht"), row))
     return (pd.DataFrame(rows, columns=EVENT_COLS),
             pd.DataFrame(frames, columns=FRAME_COLS),
@@ -155,20 +160,22 @@ def main(argv=None):
     parse_date(args.date)
     raw = args.raw_dir or Path("data/catalogs/mvcc/raw")/args.date[:6]
     out = args.output_dir or Path("data/catalogs/mvcc/normalized")/args.date
-    events, frames, edges = normalize(raw, args.date)
+    rejected=[]
+    events, frames, edges = normalize(raw, args.date,rejected=rejected)
     sources = {"monthly.json"}
     for row in events.to_dict("records"):
         if row["measurement_status"] == "CORSET":
             sources.update([safe_name(row["txtFile"]), detail_id(row)+".corset.ht"])
     summary = dict(date=args.date, catalog_events=len(events),
                    evaluable_events=int(frames.catalog_event_id.nunique()),
-                   morphology_frames=len(frames), leading_edge_points=len(edges),
+                   morphology_frames=len(frames), rejected_morphology_frames=len(rejected), leading_edge_points=len(edges),
                    inputs={name: hashlib.sha256((raw/name).read_bytes()).hexdigest() for name in sorted(sources)},
                    note="Manual and unmeasured events preserved but not evaluated. HT units not explicit.")
     out.mkdir(parents=True, exist_ok=False)
     events.to_csv(out/"mvcc_events.csv", index=False)
     frames.to_csv(out/"mvcc_frames.csv", index=False)
     edges.to_csv(out/"mvcc_leading_edges.csv", index=False)
+    pd.DataFrame(rejected,columns=FRAME_COLS+["reason"]).to_csv(out/"mvcc_rejected_frames.csv",index=False)
     (out/"provenance.json").write_text(json.dumps(summary, indent=2)+"\n")
     print(json.dumps(summary, indent=2))
 

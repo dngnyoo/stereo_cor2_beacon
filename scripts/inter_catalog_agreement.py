@@ -85,7 +85,7 @@ def compare_pa(a,b,tolerance_min,max_pa_deg):
             dp=min(abs((u-v+180)%360-180) for u in x.get("pa_values",(x["pa"],)) for v in y.get("pa_values",(y["pa"],)))
             eligible=dp<=max_pa_deg
             if eligible:w[i,j]=min(len(a),len(b))+1-(dt/tolerance_min+dp/max_pa_deg)/2
-            rows.append(dict(event_a=x["id"],event_b=y["id"],onset_delta_min=dt,pa_delta_deg=dp,eligible=eligible,matched=False))
+            rows.append(dict(event_a=x["id"],event_b=y["id"],onset_delta_min=dt,signed_delta_min=(y["start"]-x["start"]).total_seconds()/60,pa_delta_deg=dp,eligible=eligible,matched=False))
     chosen=set()
     if w.size:
         rr,cc=linear_sum_assignment(-w)
@@ -109,7 +109,7 @@ def compare(a,b,tolerance_min,min_iou):
             score=angular_iou(x["intervals"],y["intervals"])
             eligible=score>0 and score>=min_iou
             if eligible:w[i,j]=score
-            rows.append(dict(event_a=x["id"],event_b=y["id"],start_a=str(x["start"]),start_b=str(y["start"]),onset_delta_min=delta,angular_iou=score,eligible=eligible,matched=False))
+            rows.append(dict(event_a=x["id"],event_b=y["id"],start_a=str(x["start"]),start_b=str(y["start"]),onset_delta_min=delta,signed_delta_min=(y["start"]-x["start"]).total_seconds()/60,angular_iou=score,eligible=eligible,matched=False))
     chosen=set()
     if w.size:
         rr,cc=linear_sum_assignment(-w)
@@ -133,12 +133,13 @@ def main():
     p.add_argument("--end",required=True)
     p.add_argument("--cache-root",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
-    p.add_argument("--tolerance-min",type=float,nargs="+",default=[30,60,120,180])
+    p.add_argument("--tolerance-min",type=float,nargs="+",default=[30,60,120,180,240,360])
     p.add_argument("--min-iou",type=float,nargs="+",default=[.1,.3,.5])
     p.add_argument("--gottingen-csv",type=Path,help="Verified Best-of CME export with no,date,time_a,PA_a")
     p.add_argument("--gottingen-start",help="First date verified covered by supplied export (YYYY-MM-DD)")
     p.add_argument("--gottingen-end",help="Last date verified covered by supplied export (YYYY-MM-DD)")
     p.add_argument("--max-pa-deg",type=float,nargs="+",default=[15,30,45])
+    p.add_argument("--common-all",action="store_true",help="Restrict all pairs to dates available in all four catalogs")
     a=p.parse_args()
     if a.gottingen_csv and not (a.gottingen_start and a.gottingen_end):p.error("Specify verified export date scope")
     got_audit=[]
@@ -180,7 +181,7 @@ def main():
         print("ACQUIRED",day,flush=True)
     summaries=[];all_pairs=[];pa_summary=[];pa_pairs=[]
     for left,right in combinations(NAMES,2):
-        common={d for d in days if availability[left,d] and availability[right,d]}
+        common={d for d in days if all(availability[n,d] for n in (NAMES if a.common_all else (left,right)))}
         aa=[e for e in normalized[left].values() if e["start"].strftime("%Y%m%d") in common]
         bb=[e for e in normalized[right].values() if e["start"].strftime("%Y%m%d") in common]
         policies=("strict_single_pa","multi_pa_sensitivity") if "Gottingen" in (left,right) else ("standard",)
@@ -203,14 +204,14 @@ def main():
             summaries.append(dict(row,status="COMPLETED",**summary))
             all_pairs.extend(dict(row,**r) for r in pairs)
     pd.DataFrame(pa_summary).to_csv(a.output/"time_pa_summary.csv",index=False)
-    pd.DataFrame(pa_pairs,columns=["catalog_a","catalog_b","pa_policy","tolerance_min","max_pa_deg","common_days","event_a","event_b","onset_delta_min","pa_delta_deg","eligible","matched"]).to_csv(a.output/"time_pa_pairs.csv",index=False)
+    pd.DataFrame(pa_pairs,columns=["catalog_a","catalog_b","pa_policy","tolerance_min","max_pa_deg","common_days","event_a","event_b","onset_delta_min","signed_delta_min","pa_delta_deg","eligible","matched"]).to_csv(a.output/"time_pa_pairs.csv",index=False)
     pd.DataFrame(summaries).to_csv(a.output/"agreement_summary.csv",index=False)
-    pd.DataFrame(all_pairs,columns=["catalog_a","catalog_b","tolerance_min","min_iou","common_days","event_a","event_b","start_a","start_b","onset_delta_min","angular_iou","eligible","matched"]).to_csv(a.output/"event_pair_scores.csv",index=False)
+    pd.DataFrame(all_pairs,columns=["catalog_a","catalog_b","tolerance_min","min_iou","common_days","event_a","event_b","start_a","start_b","onset_delta_min","signed_delta_min","angular_iou","eligible","matched"]).to_csv(a.output/"event_pair_scores.csv",index=False)
     for name,events in normalized.items():
         pd.DataFrame([dict(e,intervals=json.dumps(e["intervals"])) for e in events.values()],columns=["id","start","end","intervals","frames","pa","pa_values"]).to_csv(a.output/(name.lower()+"_normalized_events.csv"),index=False)
     (a.output/"method.json").write_text(json.dumps(dict(start=a.start,end=a.end,
         metric="event_full_angular_sector_union_iou",temporal_policy="absolute difference in first reported times; CACTus liftoff versus first measured frame",
-        assignment="maximize total eligible IoU, one-to-one",coverage="pairwise common available onset dates; matches may cross midnight within common dates",
+        assignment="maximize total eligible IoU, one-to-one",coverage=("all-four common available onset dates" if a.common_all else "pairwise common available onset dates"),signed_time_definition="catalog B first reported time minus catalog A, minutes",
         gottingen_policy="Best-of selected sample, primary single PA, sensitivity minimum circular difference across ambiguous PA values; missing A and undocumented A next-day suffix excluded; matched_fraction for Göttingen is selected-sample coverage, not recall of all CMEs",
         limitations="No physical ground truth, no pixel accuracy; unmatched is disagreement, not false detection; boundary events may be truncated; MVCC morphology only; no frame-level metric"),indent=2)+"\n")
 

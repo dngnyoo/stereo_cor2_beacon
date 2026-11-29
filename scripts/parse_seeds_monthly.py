@@ -66,8 +66,13 @@ def parse_monthly(raw: str, date: str | None = None) -> pd.DataFrame:
             "auxiliary_raw": extra,
             "auxiliary_numeric": float(extra) if not extra.startswith("--") else np.nan,
         })
-    if not rows:
-        raise ValueError("No SEEDS event records matched the requested date")
+    if not rows and date is None:
+        raise ValueError("No SEEDS event records in monthly source")
+    if not rows and date is not None:
+        # An empty day is valid only within a successfully parsed nonempty month.
+        month = parse_monthly(raw)
+        if not month.timestamp_utc.str.startswith(date[:4]+"-"+date[4:6]).all():
+            raise ValueError("SEEDS monthly source month mismatch")
     return pd.DataFrame(rows, columns=COLUMNS)
 
 
