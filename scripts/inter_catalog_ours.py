@@ -35,8 +35,8 @@ def read_legacy(run,day):
     paths=[run/"tables/cme_frame_measurements.csv",run/"tables/cme_event_catalog.csv",
            run/"acquisition/preprocessed/01_rd_manifest.csv"]
     x,e,m=[pd.read_csv(p) for p in paths]
-    x["stamp"]=pd.to_datetime(x.timestamp,utc=True)
-    m["stamp"]=pd.to_datetime(m.end_time,utc=True)
+    x["stamp"]=pd.to_datetime(x.timestamp,utc=True,format="ISO8601")
+    m["stamp"]=pd.to_datetime(m.end_time,utc=True,format="ISO8601")
     if m.pair_index.duplicated().any() or e.event_id.duplicated().any() or x.duplicated(["event_id","pair_index"]).any():
         raise ValueError("Duplicate legacy identity")
     if day not in set(m.stamp.dt.strftime("%Y%m%d")):raise ValueError("Target date absent from observations")
@@ -83,7 +83,7 @@ def main(argv=None):
             path=run/meta["outputs"]["height_time"]["path"]
             x=pd.read_csv(path)
             paths=[path,run/"config_snapshot.json"]
-            x["stamp"]=pd.to_datetime(x.timestamp,utc=True)
+            x["stamp"]=pd.to_datetime(x.timestamp,utc=True,format="ISO8601")
         if day in days:raise ValueError("Duplicate daily run")
         days.add(day)
         # Only events first observed on the declared target date; warmup is not evaluation.
@@ -124,7 +124,7 @@ def main(argv=None):
                 if method.get("mvcc_raw_recovery"):
                     x,_=recover_mvcc(a.cache_root/"mvcc"/"raw"/day[:6],day)
                 else:x=pd.read_csv(a.cache_root/"mvcc"/"normalized"/day/"mvcc_frames.csv")
-                ref.append(x.assign(id=x.catalog_event_id.astype(str),stamp=pd.to_datetime(x.timestamp_utc,utc=True),cpa=x.cpa_deg,width=x.angular_width_deg,height=x.front_rsun))
+                ref.append(x.assign(id=x.catalog_event_id.astype(str),stamp=pd.to_datetime(x.timestamp_utc,utc=True,format="ISO8601"),cpa=x.cpa_deg,width=x.angular_width_deg,height=x.front_rsun))
         ref=convert_height_origin(pd.concat(ref,ignore_index=True),a.seeds_height_origin if name=="SEEDS" else a.mvcc_height_origin)
         for r in pp:
             if not r["matched"]:continue
