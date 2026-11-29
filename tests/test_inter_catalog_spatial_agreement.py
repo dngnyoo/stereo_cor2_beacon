@@ -20,3 +20,10 @@ def test_no_reuse():
 
 def test_empty_fov():
     assert np.isnan(spatial_score((0,20,1),(0,20,1),2,15)["region_iou"])
+
+@pytest.mark.parametrize("unit",["ms","us","ns"])
+def test_timestamp_units_and_tolerance(unit):
+    a=pd.DataFrame({"stamp":pd.to_datetime(["2010-12-12T00:00:00Z"]).astype(f"datetime64[{unit}, UTC]")})
+    b=pd.DataFrame({"stamp":pd.to_datetime(["2010-12-12T00:01:01Z"]).astype("datetime64[ns, UTC]")})
+    assert align(a,b,60)==[]
+    assert align(a,b,61)==[(0,0,61.)]

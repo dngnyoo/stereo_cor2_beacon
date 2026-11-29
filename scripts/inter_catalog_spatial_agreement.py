@@ -35,7 +35,11 @@ def spatial_score(a,b,rmin,rmax):
 def align(a,b,tolerance):
     """Maximum cardinality then minimum total absolute time offset; no reuse."""
     if a.empty or b.empty:return []
-    delta=np.abs((a.stamp.array.asi8[:,None]-b.stamp.array.asi8[None,:])/1e9)
+    # Explicit common unit: pandas can store timestamps in us, ms or ns.
+    ta=a.stamp.to_numpy(dtype="datetime64[ns]")
+    tb=b.stamp.to_numpy(dtype="datetime64[ns]")
+    if np.isnat(ta).any() or np.isnat(tb).any():raise ValueError("Missing frame timestamp")
+    delta=np.abs((ta[:,None]-tb[None,:])/np.timedelta64(1,"s"))
     ok=delta<=tolerance
     weight=np.where(ok,min(len(a),len(b))+1-delta/max(tolerance,1),0)
     rr,cc=linear_sum_assignment(-weight)
