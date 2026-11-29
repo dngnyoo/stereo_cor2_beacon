@@ -80,11 +80,56 @@ def evaluate(left,right,obs,tol,rmin,rmax,days,*,assume_catalog_absence=False,ri
         else:out.append(dict(stamp_a=str(t),events_a=len(l.get(t,[])),status="REFERENCE_OBSERVATION_UNKNOWN"))
     return out
 
+def anchor_reports(anchors,table,tol,*,observations=None,assume_absence=True):
+    """Map catalog timestamps once to the common RD timeline, never reuse a report."""
+    from bisect import bisect_left
+    reports=groups(table)
+    stamps=sorted(observations if observations is not None else reports)
+    left=pd.DataFrame({"stamp":anchors});right=pd.DataFrame({"stamp":stamps})
+    matches={i:(j,dt) for i,j,dt in align(left,right,tol)}
+    out=[]
+    for i,t in enumerate(anchors):
+        if i in matches:
+            j,dt=matches[i];u=stamps[j]
+            out.append(dict(stamp=u,delta_sec=dt,rows=reports.get(u,[]),policy="ALIGNED"))
+        else:
+            k=bisect_left(stamps,t)
+            nearby=any(abs((t-stamps[j]).total_seconds())<=tol for j in (k-1,k) if 0<=j<len(stamps))
+            policy="ASSUMED_REPORT_ABSENT" if observations is None and assume_absence and not nearby else "UNKNOWN"
+            out.append(dict(stamp=None,delta_sec=None,rows=[],policy=policy))
+    return out
+
+def common_anchor_scores(tables,anchors,tol,rmin,rmax,*,timelines=None,assume_absence=True):
+    """All three comparisons share one fixed eligible RD sampling grid."""
+    timelines=timelines or {}
+    anchors=sorted(anchors)
+    own=groups(tables["Ours"])
+    aligned={"Ours":[dict(stamp=t,delta_sec=0.,rows=own.get(t,[]),policy="ELIGIBLE_RD") for t in anchors]}
+    for name in ("SEEDS","MVCC"):
+        aligned[name]=anchor_reports(anchors,tables[name],tol,observations=timelines.get(name),assume_absence=assume_absence)
+    rows=[]
+    for i,t in enumerate(anchors):
+        for a,b in (("SEEDS","MVCC"),("Ours","SEEDS"),("Ours","MVCC")):
+            x,y=aligned[a][i],aligned[b][i]
+            row=dict(anchor_stamp=str(t),catalog_a=a,catalog_b=b,
+                stamp_a=str(x["stamp"]) if x["stamp"] is not None else None,
+                stamp_b=str(y["stamp"]) if y["stamp"] is not None else None,
+                delta_a_sec=x["delta_sec"],delta_b_sec=y["delta_sec"],
+                policy_a=x["policy"],policy_b=y["policy"],events_a=len(x["rows"]),events_b=len(y["rows"]))
+            if "UNKNOWN" in (x["policy"],y["policy"]):row["status"]="UNKNOWN_OBSERVATION"
+            elif not len(x["rows"]) and not len(y["rows"]):row["status"]="BOTH_EMPTY"
+            else:
+                try:row.update(status="SCORED",**global_score(x["rows"],y["rows"],rmin,rmax))
+                except ValueError as exc:row.update(status="INVALID_ANGLE",reason=str(exc))
+            rows.append(row)
+    return rows
+
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--agreement-run",type=Path,required=True)
     p.add_argument("--cache-root",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--common-rd",action="store_true",help="Also score all three pairs on the same eligible RD timeline")
     p.add_argument("--legacy-run",type=Path)
     p.add_argument("--date",help="Restrict evaluation to YYYYMMDD")
     p.add_argument("--eligible-pairs-csv",type=Path,help="Explicit verified eligible RD pair_index list, required with legacy run")
@@ -99,6 +144,7 @@ def main(argv=None):
     a=p.parse_args(argv)
     if not np.isfinite([a.rmin,a.rmax,a.frame_tolerance_sec]).all() or not 0<=a.rmin<a.rmax or a.frame_tolerance_sec<0:p.error("Invalid settings")
     if a.legacy_run and not(a.date and a.eligible_pairs_csv):p.error("Legacy requires target date and verified eligible pair list")
+    if a.common_rd and not a.legacy_run:p.error("--common-rd requires --legacy-run")
     inv=pd.read_csv(a.agreement_run/"availability.csv",dtype={"date":str})
     method=json.loads((a.agreement_run/"method.json").read_text())
     if method.get("mvcc_angular_only"):p.error("Use strict reference run")
@@ -168,5 +214,24 @@ def main(argv=None):
     pd.DataFrame(results).to_csv(a.output/"global_frame_scores.csv",index=False)
     (a.output/"summary.json").write_text(json.dumps(dict(results=summaries,sources=sources,parameters={k:str(v) for k,v in vars(a).items()},limitations="Report-union is a catalog reporting agreement proxy: absent report on available date is assumed empty, not verified observation. Explicit observation timelines override this assumption; unaligned known observations excluded. Both empty excluded. Sector envelope proxy; no mask ground truth."),indent=2,allow_nan=False)+"\n")
     print(json.dumps(summaries,indent=2))
+    if a.common_rd:
+        common=available["SEEDS"]&available["MVCC"]
+        anchors=sorted(t for t in obs if t.strftime("%Y%m%d") in common and t.strftime("%Y%m%d")==a.date)
+        if not anchors:raise ValueError("No common eligible RD anchors")
+        rows=common_anchor_scores(tables,anchors,a.frame_tolerance_sec,a.rmin,a.rmax,timelines=timelines,assume_absence=a.absence_policy=="report-union")
+        df=pd.DataFrame(rows)
+        df.to_csv(a.output/"common_rd_frame_scores.csv",index=False)
+        report=[]
+        for (l,r),g in df.groupby(["catalog_a","catalog_b"]):
+            rec=dict(catalog_a=l,catalog_b=r,anchors=len(g),status_counts=g.status.value_counts().to_dict())
+            for k in ("angular_iou","region_iou"):
+                v=g[k].dropna() if k in g else pd.Series(dtype=float)
+                rec["mean_"+k]=float(v.mean()) if len(v) else None
+                rec["n_"+k]=len(v)
+                both=g.loc[g.events_a.gt(0)&g.events_b.gt(0),k].dropna() if k in g else pd.Series(dtype=float)
+                rec["both_detected_mean_"+k]=float(both.mean()) if len(both) else None
+            report.append(rec)
+        (a.output/"common_rd_summary.json").write_text(json.dumps(dict(results=report,anchor_count=len(anchors),limitations="Common sampling grid, not necessarily identical nonempty denominators. Report absence assumption remains; sector proxies."),indent=2,allow_nan=False)+"\n")
+        print("COMMON RD:",json.dumps(report,indent=2))
 
 if __name__=="__main__":main()

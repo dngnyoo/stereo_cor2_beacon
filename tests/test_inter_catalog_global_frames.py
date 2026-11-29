@@ -51,3 +51,16 @@ def test_no_false_zero_for_competing_timestamps():
     b=a.iloc[:1]
     rows=evaluate(a,b,None,60,2.7,15,{"20101212"},assume_catalog_absence=True)
     assert sum(x["status"]=="SCORED" for x in rows)==1
+
+def test_common_anchor_grid():
+    from scripts.inter_catalog_global_frames import common_anchor_scores
+    t=pd.Timestamp("2010-12-12T05:00Z")
+    u=t+pd.Timedelta(minutes=30)
+    v=u+pd.Timedelta(minutes=30)
+    def table(stamps):
+        return pd.DataFrame(dict(stamp=stamps,cpa=[30]*len(stamps),width=[20]*len(stamps),height=[8]*len(stamps)))
+    rows=common_anchor_scores({"Ours":table([t]),"SEEDS":table([t,u]),"MVCC":table([u])},[t,u,v],60,2.7,15)
+    assert len(rows)==9
+    assert sum(r["status"]=="BOTH_EMPTY" for r in rows)==4
+    assert sum(r.get("region_iou")==1 for r in rows)==2
+    assert sum(r.get("region_iou")==0 for r in rows)==3
