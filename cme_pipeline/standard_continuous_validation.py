@@ -124,8 +124,7 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
     settings, catalogs, _ = parameters(config)
     if settings.get("global_frames") is None:
         raise ValueError("CPE validation requires global_frames")
-    if settings.get("global_profiles") is not None:
-        raise NotImplementedError("CPE profile execution integration pending")
+    profile_enabled = settings.get("global_profiles") is not None
     if any(key in settings for name in catalogs for key in KEYS[name]):
         raise ValueError("CPE requires date-specific normalized references via acquisition auto/cache_root")
     if settings.get("acquisition", {}).get("mode") != "auto":
@@ -133,8 +132,10 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
     dest = Path(run_dir).resolve()
     if dest.exists():
         raise FileExistsError(dest)
-    parent, meta, seg_root, frames_file, events, frames, observations = resolve_catalog_parent(
-        config, input_run, include_observations=True)
+    resolved = resolve_catalog_parent(config, input_run, include_observations=True,
+                                      include_segmentation=profile_enabled)
+    parent, meta, seg_root, frames_file, events, frames, observations = resolved[:7]
+    seg = resolved[7] if profile_enabled else None
     exp = config.data["experiment"]
     start, end = exp["start_date"], exp["end_date"]
     parent_cfg = json.loads((parent / "config_snapshot.json").read_text())
@@ -160,6 +161,28 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
     if not global_rows.empty:
         global_rows["date"] = pd.to_datetime(global_rows.anchor_stamp, utc=True, format="mixed").dt.strftime("%Y%m%d")
         daily_tables = {day: {"global_frame_scores": g.copy()} for day, g in global_rows.groupby("date")}
+    profile_result = None
+    if profile_enabled:
+        from cme_pipeline.standard_profile_validation import evaluate_profiles
+        geo = pd.read_csv(parent / meta["outputs"]["observation_geometry"]["path"])
+        if geo.pair_index.duplicated().any() or set(geo.pair_index) != set(observations.pair_index):
+            raise ValueError("Catalog geometry pair identity mismatch")
+        geo = geo.set_index("pair_index").loc[observations.pair_index]
+        if not np.array_equal(pd.to_datetime(geo.end_time, utc=True, format="mixed").to_numpy(),
+                              pd.to_datetime(observations.end_time, utc=True, format="mixed").to_numpy()):
+            raise ValueError("Catalog geometry timestamps mismatch")
+        mvcc_files = [Path(sources[d]["MVCC"]["mvcc_frames_csv"]["path"])
+                      for d in ref_days if "MVCC" in sources.get(d, {})]
+        profile_result = evaluate_profiles(seg, global_rows,
+            {"mvcc_frames_csv": mvcc_files} if mvcc_files else None,
+            settings, geo.rsun_px.to_numpy())
+        profile_rows, profile_report = profile_result
+        if profile_report["sources"]:
+            sources["MVCC_profile_edges"] = profile_report["sources"]
+        if not profile_rows.empty:
+            profile_rows["date"] = pd.to_datetime(profile_rows.anchor_stamp, utc=True, format="mixed").dt.strftime("%Y%m%d")
+            for day, g in profile_rows.groupby("date"):
+                daily_tables.setdefault(day, {})["global_profile_scores"] = g.copy()
     long, period, daily, monthly = aggregate_frames(daily_tables)
     summaries, pairs = [], []
     tp = time_pa_settings(settings)
@@ -192,11 +215,16 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
         path = ctx.tables_dir / (key+".csv")
         table.to_csv(path, index=False)
         outputs[key] = path
+    if profile_result is not None:
+        path = ctx.tables_dir / "global_profile_scores.csv"
+        profile_result[0].to_csv(path, index=False)
+        outputs["global_profile_scores"] = path
     path = ctx.run_dir / "summary.json"
     path.write_text(json.dumps(dict(evaluation_start_date=start, evaluation_end_date=end,
         input_catalog_run=str(parent), upstream_recomputed=False, global_frames=report,
         reference_onset_dates=ref_days, event_matching="period onset scope, full own history, common coverage; angular event IoU cutoff 0.3" if tp else "disabled",
-        limitations="No legacy matched-frame event reports or profile reports in this initial CPE adapter; no post-context upstream; cross-month physical duplicate identity not resolved."),
+        **({"global_profiles": profile_result[1]} if profile_result is not None else {}),
+        limitations="No legacy matched-frame event reports; no post-context upstream; cross-month physical duplicate identity not resolved."),
         indent=2, allow_nan=False)+"\n")
     outputs["evaluation_metrics"] = path
     complete_stage(dest, "validation", {"parent_run": str(parent),
