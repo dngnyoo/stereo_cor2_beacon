@@ -95,8 +95,8 @@ def execute_to_gates(
 
     data = config.data
     period_start = data["experiment"].get("start_date")
-    if period_start is not None and until != "preprocessing":
-        raise NotImplementedError("CPE currently supports preprocessing only; period QC and downstream stages are pending")
+    if period_start is not None and until not in ("preprocessing", "detection"):
+        raise NotImplementedError("CPE currently supports preprocessing and detection only; downstream stages are pending")
     info = data.get("input") or {}
     if not isinstance(info, dict):
         raise ValueError("input must be a mapping")
@@ -237,6 +237,7 @@ def execute_to_gates(
     target.mkdir(parents=True, exist_ok=False)
     run_detection(pre, method="d4", denoiser="gaussian",
                   requested_date=date, output_dir=raw_dir,
+                  **({"evaluation_start_date": period_start} if period_start is not None else {}),
                   floor_mode="outer_p95",
                   score_mode="abs",
                   t24_mad_multiplier=float(det.get("t24_mad_multiplier", 3.0)),
