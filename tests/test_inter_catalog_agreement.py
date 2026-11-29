@@ -53,3 +53,17 @@ def test_mvcc_zero_width(tmp_path):
     valid=parse_morphology(p,{"event_id":"eventc"},rejected=rejected)
     assert len(valid)==1 and valid[0]["angular_width_deg"]==51
     assert len(rejected)==1 and rejected[0]["reason"]=="ZERO_ANGULAR_WIDTH"
+
+def test_time_candidates_order():
+    from scripts.inter_catalog_agreement import time_candidates
+    a=[dict(start=pd.Timestamp("2011-01-01 12:00",tz="UTC"))]
+    b=[dict(start=pd.Timestamp("2011-01-01 "+x,tz="UTC")) for x in ("12:30","09:00","11:30")]
+    assert [(i,j) for i,j,x,y in time_candidates(a,b,30)]==[(0,0),(0,2)]
+
+def test_zero_height_policies(tmp_path):
+    from scripts.parse_mvcc import parse_morphology
+    p=tmp_path/"detail.txt"
+    p.write_text("A id: event\nTimes for STA: 2\nCenter of Mass Time Series in STA\n20101221_092400 1 2 3 4 5 6 90 0 40\n20101221_093900 1 2 3 4 5 6 70 15 51\n")
+    row={"event_id":"eventc"}
+    assert len(parse_morphology(p,row,tolerate_zero_height=True))==1
+    assert len(parse_morphology(p,row,angular_only=True))==2

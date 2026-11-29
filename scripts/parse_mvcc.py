@@ -61,7 +61,7 @@ def detail_id(row):
     return safe_name(row["event_id"][:-1])
 
 
-def parse_morphology(path, row, *, rejected=None):
+def parse_morphology(path, row, *, rejected=None, angular_only=False, tolerate_zero_height=False):
     lines = path.read_text().splitlines()
     ident = detail_id(row)
     if not any(re.fullmatch(r"\s*A id:\s*" + re.escape(ident) + r"\s*", line) for line in lines):
@@ -88,7 +88,7 @@ def parse_morphology(path, row, *, rejected=None):
             raise ValueError(f"Unexpected morphology row: {path}:{i+1}")
         stamp = datetime.strptime(fields[0], "%Y%m%d_%H%M%S").isoformat() + "Z"
         cpa, height, width = map(float, fields[-3:])
-        if not (0 <= cpa <= 360 and 0 <= width <= 360 and height > 0):
+        if not (0 <= cpa <= 360 and 0 <= width <= 360 and (height > 0 or ((angular_only or tolerate_zero_height) and height == 0))):
             raise ValueError(f"Invalid morphology geometry: {path}:{i+1}")
         out.append(dict(catalog_event_id=row["event_id"], timestamp_utc=stamp,
                         cpa_deg=cpa, angular_width_deg=width, front_rsun=height,
@@ -103,6 +103,9 @@ def parse_morphology(path, row, *, rejected=None):
     for frame in out:
         if frame["angular_width_deg"] == 0:
             if rejected is not None:rejected.append(dict(frame,reason="ZERO_ANGULAR_WIDTH"))
+        elif frame["front_rsun"] == 0:
+            if rejected is not None:rejected.append(dict(frame,reason="ZERO_HEIGHT_ANGULAR_ONLY" if angular_only else "ZERO_HEIGHT"))
+            if angular_only:valid.append(frame)
         else:valid.append(frame)
     return valid
 
