@@ -43,12 +43,17 @@ def run(detection_dir, metrics_csv, output_dir, *, cutoff=1.5, date=None):
                                pd.to_datetime(summary.end_time,utc=True).to_numpy())):
         raise ValueError("D4 and RD manifest timestamps or pair IDs mismatch")
     is_day = pd.to_datetime(manifest.end_time,utc=True).dt.strftime("%Y%m%d").eq(day).to_numpy()
-    eval_pairs = set(manifest.loc[is_day,"pair_index"].astype(int))
+    all_context = "evaluation_start_date" in meta
+    if all_context:
+        stamps = pd.to_datetime(manifest.end_time, utc=True).dt.strftime("%Y%m%d")
+        is_day = stamps.between(meta["evaluation_start_date"], day).to_numpy()
+    scope = np.ones(len(manifest), dtype=bool) if all_context else is_day
+    eval_pairs = set(manifest.loc[scope,"pair_index"].astype(int))
     if set(metrics.pair_index.astype(int)) != eval_pairs:
-        raise ValueError("Metrics must cover exactly all evaluation-date pairs")
+        raise ValueError("Metrics must cover exactly all required pairs")
     lookup = metrics.set_index("pair_index")
     flags = np.zeros(len(summary),dtype=bool)
-    for i in np.flatnonzero(is_day):
+    for i in np.flatnonzero(scope):
         pair = int(manifest.iloc[i].pair_index)
         row = lookup.loc[pair]
         if (pd.to_datetime(row.end_time,utc=True) !=
@@ -83,7 +88,7 @@ def run(detection_dir, metrics_csv, output_dir, *, cutoff=1.5, date=None):
         "source_metrics_csv":str(Path(metrics_csv).resolve()),
         "rule":"VALID and finite normalized P16 weighted tile variance < cutoff",
         "cutoff":float(cutoff),
-        "evaluation_date_only":day,
+        **({"scope": "all_acquisition_frames"} if all_context else {"evaluation_date_only": day}),
         "new_rejections":int(flags.sum()),
         "new_rejected_pairs":manifest.loc[flags,"pair_index"].astype(int).tolist(),
         "no_changes_to_original":True,
@@ -95,12 +100,12 @@ def run(detection_dir, metrics_csv, output_dir, *, cutoff=1.5, date=None):
     result_summary.to_csv(out/"frame_detection_summary.csv",index=False)
     (out/"detection_metadata.json").write_text(json.dumps(meta,indent=2),encoding="utf-8")
     pd.DataFrame({
-        "pair_index":manifest.loc[is_day,"pair_index"].to_numpy(),
-        "end_time":manifest.loc[is_day,"end_time"].to_numpy(),
-        "original_status":summary.loc[is_day,"status"].to_numpy(),
-        "qc_status":result_summary.loc[is_day,"status"].to_numpy(),
+        "pair_index":manifest.loc[scope,"pair_index"].to_numpy(),
+        "end_time":manifest.loc[scope,"end_time"].to_numpy(),
+        "original_status":summary.loc[scope,"status"].to_numpy(),
+        "qc_status":result_summary.loc[scope,"status"].to_numpy(),
         "normalized_variance":[float(lookup.loc[int(pair)].p16_normalized_weighted_tile_variance)
-                               for pair in manifest.loc[is_day,"pair_index"]],
+                               for pair in manifest.loc[scope,"pair_index"]],
     }).to_csv(out/"normalized_qc_decisions.csv",index=False)
     from cme_pipeline.live_tracking_input import load_live_tracking_input
     # Verify the tracking loader accepts status and sentinel arrays.
