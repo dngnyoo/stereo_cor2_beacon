@@ -127,21 +127,32 @@ def execute_from_segmentation(config, *, input_run, until, run_dir, visualize=No
     allowed = {"method", "rsun_px", "solar_radius_km", "visualization"}
     if set(settings) - allowed:
         raise ValueError(f"Unsupported Catalog keys: {sorted(set(settings) - allowed)}")
-    if "rsun_px" not in settings:
+    period = "start_date" in config.data["experiment"]
+    if period and "rsun_px" in settings:
+        raise ValueError("Period catalog requires observation-specific geometry, not scalar rsun_px")
+    if not period and "rsun_px" not in settings:
         raise ValueError("catalog.rsun_px is required: verify solar radius in pixels from FITS/WCS")
-    rsun = float(settings["rsun_px"])
+    rsun = None if period else float(settings["rsun_px"])
     solar_km = float(settings.get("solar_radius_km", 695700.0))
-    if not math.isfinite(rsun) or rsun <= 0 or not math.isfinite(solar_km) or solar_km <= 0:
+    if (not period and (not math.isfinite(rsun) or rsun <= 0)) or not math.isfinite(solar_km) or solar_km <= 0:
         raise ValueError("Invalid positive solar radius or solar_radius_km")
     parent, parent_meta, recovery_root, gates_root, segmentation = resolve_segmentation_parent(
         config, input_run)
     destination = Path(run_dir).expanduser().resolve()
     if destination.exists():
         raise FileExistsError(destination)
-    segmentation.size_gate_output.birth_gate_output.association_output.tracking_output.geometry.rsun_px = rsun
-    # Compute before creating output so invalid input/time data fails without
-    # leaving an incomplete child Run.
-    events, frames = build_cme_catalog(segmentation, solar_radius_km=solar_km)
+    track = segmentation.size_gate_output.birth_gate_output.association_output.tracking_output
+    if period:
+        from cme_pipeline.continuous_catalog import observation_geometry, evaluation_views
+        geometry = observation_geometry(track.manifest_df, track.geometry)
+        events, frames = build_cme_catalog(segmentation, solar_radius_km=solar_km,
+                                          rsun_by_frame=geometry.rsun_px.to_numpy())
+        events, evaluation_events, evaluation_frames = evaluation_views(
+            events, frames, track.manifest_df, track.track_states_df,
+            config.data["experiment"]["start_date"], config.data["experiment"]["end_date"])
+    else:
+        track.geometry.rsun_px = rsun
+        events, frames = build_cme_catalog(segmentation, solar_radius_km=solar_km)
     kinematics_columns = [
         "event_id", "family_id", "plane_of_sky_speed_km_s",
         "speed_fit_r2", "speed_fit_frames", "speed_quality",
@@ -162,6 +173,14 @@ def execute_from_segmentation(config, *, input_run, until, run_dir, visualize=No
     events.to_csv(event_path, index=False)
     frames.to_csv(frame_path, index=False)
     kinematics.to_csv(speed_path, index=False)
+    period_outputs = {}
+    if period:
+        period_outputs = {"observation_geometry": ctx.tables_dir / "observation_geometry.csv",
+                          "evaluation_events": ctx.tables_dir / "evaluation_event_catalog.csv",
+                          "evaluation_frames": ctx.tables_dir / "evaluation_frame_measurements.csv"}
+        for key, table in (("observation_geometry", geometry), ("evaluation_events", evaluation_events),
+                           ("evaluation_frames", evaluation_frames)):
+            table.to_csv(period_outputs[key], index=False)
     report_path = ctx.run_dir / "catalog_summary.json"
     report_path.write_text(json.dumps({
         "input_segmentation_run": str(parent),
@@ -169,11 +188,17 @@ def execute_from_segmentation(config, *, input_run, until, run_dir, visualize=No
         "events": int(len(events)), "frame_measurements": int(len(frames)),
         "solar_radius_px": rsun, "solar_radius_km": solar_km,
         "upstream_recomputed": False,
+        **({"evaluation_start_date": config.data["experiment"]["start_date"],
+            "evaluation_end_date": config.data["experiment"]["end_date"],
+            "evaluation_events": len(evaluation_events), "evaluation_frames": len(evaluation_frames),
+            "geometry_policy": "end FITS RSUN arcsec / common target WCS arcsec per pixel",
+            "evaluation_event_policy": "any nonempty evaluation mask; full-history event estimates retained",
+            "boundary_policy": "potential censoring at first/last usable observation; no post-context"} if period else {}),
         "kinematics_interpretation": "exploratory_linear_fit_plane_of_sky",
     }, indent=2) + "\n")
     outputs = _stage_outputs(destination, {
         "events": event_path, "height_time": frame_path,
-        "kinematics": speed_path, "catalog_metrics": report_path,
+        "kinematics": speed_path, "catalog_metrics": report_path, **period_outputs,
     })
     complete_stage(destination, "catalog", {
         "parent_run": str(parent),
