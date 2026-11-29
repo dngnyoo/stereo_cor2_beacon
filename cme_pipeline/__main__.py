@@ -284,21 +284,26 @@ def main() -> None:
             raise ValueError("--run-name must be a new simple folder name")
         cfg = StandardConfig.load(args.config)
         if "start_date" in cfg.data["experiment"]:
-            if args.until not in ("preprocessing", "detection", "tracking", "association", "gates"):
-                raise NotImplementedError("CPE currently supports stages through gates")
-            if args.input_run and args.until not in ("tracking", "association", "gates"):
-                raise NotImplementedError("CPE parent reuse requires a completed Detection Run")
+            if args.until not in ("preprocessing", "detection", "tracking", "association", "gates", "recovery", "segmentation"):
+                raise NotImplementedError("CPE currently supports stages through segmentation")
+            if not args.input_run and args.until in ("recovery", "segmentation"):
+                raise NotImplementedError("CPE recovery and segmentation currently require explicit parent Runs")
+            if args.input_run and args.until not in ("tracking", "association", "gates", "recovery", "segmentation"):
+                raise NotImplementedError("Unsupported CPE parent reuse")
         root = Path("runs") / args.run_name
         if args.input_run:
             import json
             parent_manifest = json.loads((Path(args.input_run) / "run_manifest.json").read_text())
             parent_stages = parent_manifest["stages"]
-            if "start_date" in cfg.data["experiment"] and (
-                parent_stages.get("detection") != "COMPLETED" or
-                any(parent_stages.get(stage) == "COMPLETED" for stage in
-                    ("tracking", "association", "gates", "recovery", "segmentation", "catalog"))
-            ):
-                raise NotImplementedError("CPE currently reuses detection-only parents")
+            if "start_date" in cfg.data["experiment"]:
+                required_parent = {"tracking": "detection", "association": "detection",
+                                   "gates": "detection", "recovery": "gates",
+                                   "segmentation": "recovery"}[args.until]
+                ordered = ("preprocessing", "detection", "tracking", "association",
+                           "gates", "recovery", "segmentation", "catalog", "validation")
+                completed = [stage for stage in ordered if parent_stages.get(stage) == "COMPLETED"]
+                if not completed or completed[-1] != required_parent:
+                    raise ValueError(f"CPE requires a completed {required_parent} parent")
             if parent_stages.get("catalog") == "COMPLETED":
                 from cme_pipeline.standard_seeds_validation_parent import execute_from_catalog
                 finished = execute_from_catalog(
