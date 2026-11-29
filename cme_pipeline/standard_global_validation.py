@@ -21,7 +21,7 @@ def eligible_anchors(observations,date):
     need={"pair_index","end_time","usable_detection"}
     if not need.issubset(observations):raise ValueError("Global validation requires eligible detection manifest")
     m=observations.copy()
-    m["stamp"]=pd.to_datetime(m.end_time,utc=True)
+    m["stamp"]=pd.to_datetime(m.end_time,utc=True,format="ISO8601")
     if m.pair_index.duplicated().any() or m.stamp.duplicated().any() or m.stamp.isna().any():raise ValueError("Invalid observation identity")
     flags=m.usable_detection.astype(str).str.lower()
     if not flags.isin(["true","false"]).all():raise ValueError("Invalid usable_detection")
@@ -32,7 +32,7 @@ def evaluate_global(raw,observations,paths_by_name,date,settings):
     a=settings_for(settings)
     m=eligible_anchors(observations,date)
     anchors=list(m.stamp)
-    own=raw.assign(stamp=pd.to_datetime(raw.timestamp,utc=True),cpa=raw.cpa_deg,width=raw.angular_width_deg,height=raw.front_rsun)
+    own=raw.assign(stamp=pd.to_datetime(raw.timestamp,utc=True,format="ISO8601"),cpa=raw.cpa_deg,width=raw.angular_width_deg,height=raw.front_rsun)
     own=groups(own)
     aligned={"Ours":[dict(rows=own.get(t,[]),policy="ELIGIBLE_RD",stamp=t,delta_sec=0.) for t in anchors]}
     for name,paths in paths_by_name.items():
@@ -44,7 +44,7 @@ def evaluate_global(raw,observations,paths_by_name,date,settings):
         if name=="SEEDS":x=seeds_frames(paths["seeds_frames_csv"])
         else:
             x=pd.read_csv(paths["mvcc_frames_csv"])
-            x=x.assign(stamp=pd.to_datetime(x.timestamp_utc,utc=True),cpa=x.cpa_deg,width=x.angular_width_deg,height=x.front_rsun)
+            x=x.assign(stamp=pd.to_datetime(x.timestamp_utc,utc=True,format="ISO8601"),cpa=x.cpa_deg,width=x.angular_width_deg,height=x.front_rsun)
         x=convert_height_origin(x,a[name.lower()+"_height_origin"])
         aligned[name]=anchor_reports(anchors,x,a["frame_tolerance_sec"],assume_absence=a["absence_policy"]=="report-union")
     return score_aligned(m, aligned, a)
