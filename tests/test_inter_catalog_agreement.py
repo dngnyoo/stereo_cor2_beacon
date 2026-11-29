@@ -25,3 +25,16 @@ def test_gottingen_pa_only(tmp_path):
     rows,s=compare_pa(a,b,30,20)
     assert s["matched"]==1 and rows[0]["pa_delta_deg"]==15
     assert compare_pa(a,b,30,10)[1]["matched"]==0
+
+def test_gottingen_ambiguities(tmp_path):
+    p=tmp_path/"best.csv"
+    p.write_text("no,date,time_a,PA_a\n1,2011-01-01,12:00:00,45/135\n2,2011-01-01,*,*\n3,2011-01-01,02:00:00n,90\n4,2011-01-01,12:00:00,90\n")
+    audit=[]
+    strict=load_gottingen(p,audit=audit)
+    assert len(strict)==1
+    assert [r["status"] for r in audit]==["MULTI_PA","MISSING_A","AMBIGUOUS_A_TIME","SINGLE_PA"]
+    multi=load_gottingen(p,include_multi=True)
+    assert len(multi)==2
+    b=[dict(id="b",start=pd.Timestamp("2011-01-01 12:00",tz="UTC"),pa=135)]
+    rows,s=compare_pa(multi,b,30,15)
+    assert s["matched"]==1 and s["mean_pa_delta_deg"]==0
