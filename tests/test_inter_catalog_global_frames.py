@@ -61,6 +61,15 @@ def test_common_anchor_grid():
         return pd.DataFrame(dict(stamp=stamps,cpa=[30]*len(stamps),width=[20]*len(stamps),height=[8]*len(stamps)))
     rows=common_anchor_scores({"Ours":table([t]),"SEEDS":table([t,u]),"MVCC":table([u])},[t,u,v],60,2.7,15)
     assert len(rows)==9
-    assert sum(r["status"]=="BOTH_EMPTY" for r in rows)==4
+    assert sum(r["status"]=="BOTH_EMPTY" for r in rows)==3
     assert sum(r.get("region_iou")==1 for r in rows)==2
-    assert sum(r.get("region_iou")==0 for r in rows)==3
+    assert sum(r.get("region_iou")==0 for r in rows)==4
+    expected = {
+        ("Ours","SEEDS"): [1,0,None],
+        ("Ours","MVCC"): [0,0,None],
+        ("SEEDS","MVCC"): [0,1,None],
+    }
+    for pair, values in expected.items():
+        actual = [r.get("region_iou") for r in rows
+                  if (r["catalog_a"],r["catalog_b"])==pair]
+        assert actual == values
