@@ -95,8 +95,8 @@ def execute_to_gates(
 
     data = config.data
     period_start = data["experiment"].get("start_date")
-    if period_start is not None and until not in ("preprocessing", "detection"):
-        raise NotImplementedError("CPE currently supports preprocessing and detection only; downstream stages are pending")
+    if period_start is not None and until not in ("preprocessing", "detection", "tracking", "association", "gates"):
+        raise NotImplementedError("CPE currently supports stages through gates")
     info = data.get("input") or {}
     if not isinstance(info, dict):
         raise ValueError("input must be a mapping")
@@ -344,6 +344,8 @@ def execute_to_gates(
         "requested_date": date, "method": tracking_method, "detection_dir": str(detector_dir),
         "total_tracks": int(tracked.total_tracks), "parameters": tracked.tracking_parameters,
         "pre_size": pre_size,
+        **({"evaluation_start_date": period_start, "evaluation_end_date": date}
+           if period_start is not None else {}),
     }
     (track_ctx.run_dir / "tracking_metadata.json").write_text(json.dumps(tracking_meta, indent=2))
     tracking_artifacts = {
