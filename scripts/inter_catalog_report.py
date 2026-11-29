@@ -33,8 +33,10 @@ def main(argv=None):
     p.add_argument("--date",required=True)
     p.add_argument("--event-tolerance-min",type=float,default=120)
     p.add_argument("--max-pa-deg",type=float,default=30)
+    p.add_argument("--gottingen-display-tolerance-sec",type=float,default=1800)
     p.add_argument("--visualize",action="store_true")
     a=p.parse_args(argv)
+    if not np.isfinite(a.gottingen_display_tolerance_sec) or a.gottingen_display_tolerance_sec<0:p.error("Invalid display tolerance")
     hashes={}
     def read(path):
         hashes[str(path.resolve())]=hashlib.sha256(path.read_bytes()).hexdigest()
@@ -70,7 +72,9 @@ def main(argv=None):
             x,y=events[l],events[r]
             if mode=="strict_single_pa":y=[e for e in y if len(e["pa_values"])==1]
             rows,sm=compare_pa(x,y,a.event_tolerance_min,a.max_pa_deg)
-            summaries.append(dict(rec,status="SCORED" if y and x else "NO_EVENTS",**sm))
+            if mode=="strict_single_pa" and not y:
+                sm.update(agreement_dice=None,matched_fraction_a=None,matched_fraction_b=None)
+            summaries.append(dict(rec,status="NO_EVALUABLE_REFERENCE" if mode=="strict_single_pa" and not y else "SCORED" if y and x else "NO_EVENTS",**sm))
             pairs.extend(dict(rec,**row) for row in rows)
     a.output.mkdir(parents=True,exist_ok=False)
     f.to_csv(a.output/"all_frame_metrics_long.csv",index=False)
@@ -113,6 +117,11 @@ def main(argv=None):
         cm=json.loads(read(a.common_run/"cactus_liftoff_summary.json").read_text())
         ca=cactus_anchor_rows(ce,anchors,cm["time_padding_sec"])
         paths=[]
+        got_display={}
+        for e in events.get("Gottingen",[]):
+            nearest=min(anchors,key=lambda t:abs((e["start"]-t).total_seconds()))
+            if abs((e["start"]-nearest).total_seconds())<=a.gottingen_display_tolerance_sec:
+                got_display.setdefault(nearest,[]).append(e)
         def angular_mask(rows):
             z=np.zeros(pa.shape,bool)
             for c,w in rows:z|=np.abs((pa-c+180)%360-180)<=w/2
@@ -132,12 +141,14 @@ def main(argv=None):
                 ax.imshow(np.ma.masked_where(~domain,rd[i]),origin="lower",cmap="gray",vmin=-600,vmax=600)
                 if n=="Gottingen":
                     # Draw point PA only near reported onset; never invent angular width or duration.
-                    near=[e for e in events.get(n,[]) if abs((e["start"]-t).total_seconds())<=cm["time_padding_sec"]]
+                    near=got_display.get(t,[])
                     for e in near:
                         for angle in e["pa_values"]:
                             q=np.deg2rad(angle);r=np.array([am["rmin"],am["rmax"]])*am["rsun_px"]
                             ax.plot(sx-r*np.sin(q),sy+r*np.cos(q),color="cyan",ls="--")
-                    ax.set_title("Gottingen | onset PA only" if n in events else "Gottingen unavailable")
+                    title="Gottingen | onset PA only" if n in events else "Gottingen unavailable"
+                    if near:title+="\\n"+"; ".join(f"{e[\"start\"]:%H:%M:%S} (dt={abs((e[\"start\"]-t).total_seconds())/60:.1f} min)" for e in near)
+                    ax.set_title(title)
                 elif n in unknown:ax.set_title(n+" unknown")
                 else:
                     z=angular_mask(rows[n])&domain
