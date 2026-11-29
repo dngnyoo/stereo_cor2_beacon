@@ -21,3 +21,18 @@ def test_legacy_checked(tmp_path):
     assert len(read_legacy(tmp_path,"20101212")[0])==1
     pd.DataFrame(dict(pair_index=[34],end_time=[stamp])).to_csv(p,index=False)
     with pytest.raises(ValueError,match="timestamps disagree"):read_legacy(tmp_path,"20101212")
+
+def test_external_events_nullable_intervals(tmp_path):
+    from scripts.inter_catalog_ours import external_events
+    from scripts.inter_catalog_agreement import compare_pa
+    stamp="2010-12-12T08:08:15+00:00"
+    p=tmp_path/"gottingen_normalized_events.csv"
+    pd.DataFrame(dict(id=["single","multi","sector"],start=[stamp]*3,end=[stamp]*3,
+        intervals=["null","null","[[20,40]]"],frames=[1]*3,pa=[30,45,30],
+        pa_values=["(30.0,)","(45.0, 135.0)",None])).to_csv(p,index=False)
+    x=external_events(p,{"20101212"})
+    assert x[0]["intervals"] is None
+    assert x[1]["pa_values"]==(45.,135.)
+    assert x[2]["intervals"]==[[20,40]]
+    assert compare_pa([x[0]],[x[0]],120,30)[1]["matched"]==1
+    assert external_events(p,{"20101213"})==[]

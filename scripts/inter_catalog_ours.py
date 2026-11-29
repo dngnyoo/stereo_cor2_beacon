@@ -25,7 +25,7 @@ def external_events(path,days):
         start=pd.Timestamp(r.start)
         if start.strftime("%Y%m%d") not in days:continue
         values=ast.literal_eval(r.pa_values) if pd.notna(r.pa_values) else (float(r.pa),)
-        out.append(dict(id=str(r.id),start=start,end=pd.Timestamp(r.end),pa=float(r.pa),pa_values=values,intervals=json.loads(r.intervals),frames=int(r.frames)))
+        out.append(dict(id=str(r.id),start=start,end=pd.Timestamp(r.end),pa=float(r.pa),pa_values=values,intervals=json.loads(r.intervals) if pd.notna(r.intervals) else None,frames=int(r.frames)))
     return out
 
 def read_legacy(run,day):
@@ -110,6 +110,7 @@ def main(argv=None):
         pa_pairs.extend(dict(catalog=name,**r) for r in pp)
         summaries.append(dict(catalog=name,metric="time_pa",common_days=len(common),**sm))
         if name=="Gottingen":continue
+        if any(e["intervals"] is None for e in bb):raise ValueError(f"Missing angular intervals for {name}")
         pp,sm=compare(aa,bb,a.event_tolerance_min,a.min_angular_iou)
         pairs.extend(dict(catalog=name,**r) for r in pp)
         summaries.append(dict(catalog=name,metric="angular",common_days=len(common),**sm))
