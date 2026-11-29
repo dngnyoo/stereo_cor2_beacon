@@ -94,6 +94,9 @@ def execute_to_gates(
         )
 
     data = config.data
+    period_start = data["experiment"].get("start_date")
+    if period_start is not None and until != "preprocessing":
+        raise NotImplementedError("CPE currently supports preprocessing only; period QC and downstream stages are pending")
     info = data.get("input") or {}
     if not isinstance(info, dict):
         raise ValueError("input must be a mapping")
@@ -104,6 +107,8 @@ def execute_to_gates(
                      "warmup_days", "mask_path", "phase_sec", "raw_root"}
     if set(info) - allowed_input:
         raise ValueError(f"Unsupported standard input keys: {sorted(set(info) - allowed_input)}")
+    if period_start is not None and not info.get("raw_dir"):
+        raise ValueError("CPE preprocessing currently requires explicit local input.raw_dir")
     if info.get("preprocessed_dir") and info.get("raw_dir"):
         raise ValueError("Choose either raw_dir or preprocessed_dir, not both")
     if info.get("preprocessed_dir") and set(info).intersection(
@@ -208,6 +213,7 @@ def execute_to_gates(
             product="d7", input_dir=str(raw_dir) if raw_dir is not None else None,
             output_dir=preparation_root, warmup_days=warmup, phase_sec=phase,
             raw_root=raw_root,
+            **({"start_date": period_start} if period_start is not None else {}),
         )
         pre = run_no_msb_north_up(manifest, mask_path=mask)
         pre_outputs = _stage_outputs(run, {
