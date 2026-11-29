@@ -107,6 +107,11 @@ def resolve_catalog_parent(config, input_run, *, include_observations=False, inc
 
 
 def execute_from_catalog(config, *, input_run, until, run_dir, visualize=None):
+    if "start_date" in config.data["experiment"]:
+        if config.method("validation") != "external_catalogs":
+            raise ValueError("CPE requires external_catalogs validation")
+        from cme_pipeline.standard_continuous_validation import execute_continuous
+        return execute_continuous(config, input_run=input_run, until=until, run_dir=run_dir, visualize=visualize)
     if config.method("validation") == "external_catalogs":
         from cme_pipeline.standard_external_validation_parent import execute_external
         return execute_external(config, input_run=input_run, until=until,
