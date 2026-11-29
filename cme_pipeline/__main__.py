@@ -286,8 +286,6 @@ def main() -> None:
         if "start_date" in cfg.data["experiment"]:
             if args.until not in ("preprocessing", "detection", "tracking", "association", "gates", "recovery", "segmentation", "catalog", "validation"):
                 raise NotImplementedError("CPE currently supports stages through validation")
-            if not args.input_run and args.until in ("recovery", "segmentation", "catalog", "validation"):
-                raise NotImplementedError("CPE downstream stages currently require explicit parent Runs")
             if args.input_run and args.until not in ("tracking", "association", "gates", "recovery", "segmentation", "catalog", "validation"):
                 raise NotImplementedError("Unsupported CPE parent reuse")
         root = Path("runs") / args.run_name
