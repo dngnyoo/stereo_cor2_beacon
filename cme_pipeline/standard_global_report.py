@@ -7,7 +7,7 @@ from cme_pipeline.external_validation_visualization import gif,choose,load_geome
 from scripts.inter_catalog_global_frames import cactus_anchor_rows
 from scripts.inter_catalog_spatial_agreement import seeds_frames
 
-def render_global(config,seg_root,observations,raw,paths,global_result,profile_result,time_result,destination,mode):
+def render_global(config,seg_root,observations,raw,paths,global_result,profile_result,time_result,destination,mode, *, period_geometry=None, period_tables=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -18,7 +18,7 @@ def render_global(config,seg_root,observations,raw,paths,global_result,profile_r
     if time_result is not None:
         table=time_result[0]
         fig,ax=plt.subplots(figsize=(10,5))
-        data=table[table.pa_policy.ne("multi_pa_sensitivity")]
+        data=table[table.pa_policy.isin(["single_pa","strict_single_pa"])]
         labels=[f"{r.catalog_a} / {r.catalog_b}" for r in data.itertuples()]
         values=pd.to_numeric(data.get("agreement_dice",pd.Series(np.nan,index=data.index)),errors="coerce")
         ax.barh(labels,values.fillna(0))
@@ -50,18 +50,30 @@ def render_global(config,seg_root,observations,raw,paths,global_result,profile_r
     manifest,rd,valid,center,_,_=load_geometry(seg_root,observations)
     yy,xx=np.indices(rd.shape[1:])
     pa=np.degrees(np.arctan2(center[0]-xx,yy-center[1]))%360
-    rsun=float(config.data["catalog"]["rsun_px"])
-    rad=np.hypot(xx-center[0],yy-center[1])/rsun
+    if period_geometry is None:
+        radii = dict.fromkeys(manifest.pair_index, float(config.data["catalog"]["rsun_px"]))
+    else:
+        if period_geometry.pair_index.duplicated().any() or set(period_geometry.pair_index) != set(manifest.pair_index):
+            raise ValueError("Visualization geometry pair identity mismatch")
+        radii = period_geometry.set_index("pair_index").rsun_px.to_dict()
+    if not np.isfinite(list(radii.values())).all() or any(r <= 0 for r in radii.values()):
+        raise ValueError("Invalid visualization solar radius")
+    rad_px=np.hypot(xx-center[0],yy-center[1])
     settings=report["settings"]
     own=raw.assign(stamp=pd.to_datetime(raw.timestamp,utc=True))
     anchors=sorted(pd.to_datetime(table.anchor_stamp,utc=True).unique())
     got=gottingen_display(time_result[4].get("Gottingen",[]),anchors,time_result[3]["settings"]["gottingen_display_tolerance_sec"]) if time_result else {}
     refs={}
-    if "SEEDS" in paths:refs["SEEDS"]=seeds_frames(paths["SEEDS"]["seeds_frames_csv"])
+    if period_tables is not None:
+        refs = {n: t for n, t in period_tables.items() if n in ("SEEDS", "MVCC")}
+    elif "SEEDS" in paths:refs["SEEDS"]=seeds_frames(paths["SEEDS"]["seeds_frames_csv"])
     if "MVCC" in paths:
         x=pd.read_csv(paths["MVCC"]["mvcc_frames_csv"])
         refs["MVCC"]=x.assign(stamp=pd.to_datetime(x.timestamp_utc,utc=True),cpa=x.cpa_deg,width=x.angular_width_deg)
-    ca=cactus_anchor_rows(pd.read_csv(paths["CACTus"]["cactus_events_csv"]),anchors,settings["frame_tolerance_sec"]) if "CACTus" in paths else {}
+    if period_tables is not None:
+        ca=cactus_anchor_rows(period_tables["CACTus"],anchors,settings["frame_tolerance_sec"]) if "CACTus" in period_tables else {}
+    else:
+        ca=cactus_anchor_rows(pd.read_csv(paths["CACTus"]["cactus_events_csv"]),anchors,settings["frame_tolerance_sec"]) if "CACTus" in paths else {}
     positions=dict(zip(manifest.pair_index,range(len(manifest))))
     def mask(rows):
         z=np.zeros(pa.shape,bool)
@@ -71,6 +83,7 @@ def render_global(config,seg_root,observations,raw,paths,global_result,profile_r
     for t in choose(anchors,mode):
         g=table[pd.to_datetime(table.anchor_stamp,utc=True).eq(t)]
         pair=int(g.pair_index.iloc[0]);i=positions[pair]
+        rsun=float(radii[pair]);rad=rad_px/rsun
         domain=valid[i].astype(bool)&np.isfinite(rd[i])&(rad>=settings["rmin"])&(rad<=settings["rmax"])
         a=mask(own[own.stamp.eq(t)][["cpa_deg","angular_width_deg"]].to_numpy())&domain
         fig,axes=plt.subplots(1,5,figsize=(18,4))
