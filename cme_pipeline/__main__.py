@@ -284,11 +284,11 @@ def main() -> None:
             raise ValueError("--run-name must be a new simple folder name")
         cfg = StandardConfig.load(args.config)
         if "start_date" in cfg.data["experiment"]:
-            if args.until not in ("preprocessing", "detection", "tracking", "association", "gates", "recovery", "segmentation"):
-                raise NotImplementedError("CPE currently supports stages through segmentation")
-            if not args.input_run and args.until in ("recovery", "segmentation"):
-                raise NotImplementedError("CPE recovery and segmentation currently require explicit parent Runs")
-            if args.input_run and args.until not in ("tracking", "association", "gates", "recovery", "segmentation"):
+            if args.until not in ("preprocessing", "detection", "tracking", "association", "gates", "recovery", "segmentation", "catalog"):
+                raise NotImplementedError("CPE currently supports stages through catalog")
+            if not args.input_run and args.until in ("recovery", "segmentation", "catalog"):
+                raise NotImplementedError("CPE downstream stages currently require explicit parent Runs")
+            if args.input_run and args.until not in ("tracking", "association", "gates", "recovery", "segmentation", "catalog"):
                 raise NotImplementedError("Unsupported CPE parent reuse")
         root = Path("runs") / args.run_name
         if args.input_run:
@@ -298,7 +298,7 @@ def main() -> None:
             if "start_date" in cfg.data["experiment"]:
                 required_parent = {"tracking": "detection", "association": "detection",
                                    "gates": "detection", "recovery": "gates",
-                                   "segmentation": "recovery"}[args.until]
+                                   "segmentation": "recovery", "catalog": "segmentation"}[args.until]
                 ordered = ("preprocessing", "detection", "tracking", "association",
                            "gates", "recovery", "segmentation", "catalog", "validation")
                 completed = [stage for stage in ordered if parent_stages.get(stage) == "COMPLETED"]
