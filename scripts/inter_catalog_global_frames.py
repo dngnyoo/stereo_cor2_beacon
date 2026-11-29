@@ -124,11 +124,22 @@ def common_anchor_scores(tables,anchors,tol,rmin,rmax,*,timelines=None,assume_ab
             rows.append(row)
     return rows
 
+def cactus_anchor_rows(events,anchors,tol=0):
+    """Closed reported liftoff interval, NOT a visibility interval."""
+    x=events[events.event_type.eq("CME")].copy()
+    x["start"]=pd.to_datetime(x.onset_utc,utc=True)
+    d=pd.to_numeric(x.liftoff_duration_hours)
+    if x.start.isna().any() or not np.isfinite(d).all() or (d<0).any():raise ValueError("Invalid CACTus liftoff interval")
+    x["end"]=x.start+pd.to_timedelta(d,unit="h")
+    pad=pd.Timedelta(seconds=tol)
+    return {t:x.loc[(x.start<=t+pad)&(x.end>=t-pad),["cpa_deg","angular_width_deg"]].assign(height=np.nan).to_numpy(float) for t in anchors}
+
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--agreement-run",type=Path,required=True)
     p.add_argument("--cache-root",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--include-cactus",action="store_true",help="Separate liftoff-window angular proxy on common RD anchors")
     p.add_argument("--common-rd",action="store_true",help="Also score all three pairs on the same eligible RD timeline")
     p.add_argument("--legacy-run",type=Path)
     p.add_argument("--date",help="Restrict evaluation to YYYYMMDD")
@@ -144,6 +155,7 @@ def main(argv=None):
     a=p.parse_args(argv)
     if not np.isfinite([a.rmin,a.rmax,a.frame_tolerance_sec]).all() or not 0<=a.rmin<a.rmax or a.frame_tolerance_sec<0:p.error("Invalid settings")
     if a.legacy_run and not(a.date and a.eligible_pairs_csv):p.error("Legacy requires target date and verified eligible pair list")
+    if a.include_cactus and not a.common_rd:p.error("--include-cactus requires --common-rd")
     if a.common_rd and not a.legacy_run:p.error("--common-rd requires --legacy-run")
     inv=pd.read_csv(a.agreement_run/"availability.csv",dtype={"date":str})
     method=json.loads((a.agreement_run/"method.json").read_text())
@@ -237,5 +249,37 @@ def main(argv=None):
             report.append(rec)
         (a.output/"common_rd_summary.json").write_text(json.dumps(dict(results=report,anchor_count=len(anchors),limitations="Common sampling grid, not necessarily identical nonempty denominators. Report absence assumption remains; sector proxies."),indent=2,allow_nan=False)+"\n")
         print("COMMON RD:",json.dumps(report,indent=2))
+        if a.include_cactus:
+            days=set(inv.loc[inv.catalog.eq("CACTus")&inv.status.eq("AVAILABLE"),"date"])
+            if a.date not in days:raise ValueError("CACTus target date unavailable")
+            cs=[]
+            # Include all available onset dates to preserve liftoff intervals crossing midnight.
+            for day in sorted(days):
+                path=a.cache_root/"cactus"/"normalized"/day/"cactus_events.csv"
+                record(path);cs.append(pd.read_csv(path))
+            ce=pd.concat(cs,ignore_index=True)
+            if ce.catalog_event_id.duplicated().any():raise ValueError("Duplicate CACTus event ID")
+            ca=cactus_anchor_rows(ce,anchors,a.frame_tolerance_sec)
+            data=[]
+            for name in ("Ours","SEEDS","MVCC"):
+                if name=="Ours":
+                    own=groups(tables[name])
+                    aligned=[dict(rows=own.get(t,[]),policy="ELIGIBLE_RD") for t in anchors]
+                else:aligned=anchor_reports(anchors,tables[name],a.frame_tolerance_sec,observations=timelines.get(name),assume_absence=a.absence_policy=="report-union")
+                for t,x in zip(anchors,aligned):
+                    y=ca[t];row=dict(anchor_stamp=str(t),catalog_a=name,catalog_b="CACTus",events_a=len(x["rows"]),events_b=len(y),policy_a=x["policy"],policy_b="LIFTOFF_WINDOW_PROXY")
+                    if x["policy"]=="UNKNOWN":row["status"]="UNKNOWN_OBSERVATION"
+                    elif not len(x["rows"]) and not len(y):row["status"]="BOTH_EMPTY"
+                    else:
+                        try:row.update(status="SCORED",angular_iou=global_score(x["rows"],y,a.rmin,a.rmax)["angular_iou"])
+                        except ValueError as exc:row.update(status="INVALID_ANGLE",reason=str(exc))
+                    data.append(row)
+            cd=pd.DataFrame(data);cd.to_csv(a.output/"cactus_liftoff_angular_scores.csv",index=False)
+            cr=[]
+            for name,g in cd.groupby("catalog_a"):
+                v=g.angular_iou.dropna() if "angular_iou" in g else pd.Series(dtype=float)
+                cr.append(dict(catalog_a=name,catalog_b="CACTus",anchors=len(g),mean_angular_iou=float(v.mean()) if len(v) else None,n=len(v),status_counts=g.status.value_counts().to_dict()))
+            (a.output/"cactus_liftoff_summary.json").write_text(json.dumps(dict(results=cr,sources=sources,time_padding_sec=a.frame_tolerance_sec,limitations="Closed liftoff interval padded by timestamp tolerance; not actual visibility or frame detection accuracy. Missing report assumption."),indent=2,allow_nan=False)+"\n")
+            print("CACTUS LIFTOFF:",json.dumps(cr,indent=2))
 
 if __name__=="__main__":main()

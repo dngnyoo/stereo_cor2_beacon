@@ -28,6 +28,17 @@ def profile_mask(pts,pa,rad,rmin,gap,offset):
     if not np.isfinite(r).any():raise ValueError("Insufficient profile support")
     return np.isfinite(r)&(rad>=rmin)&(rad<=r)
 
+def binned_front(pa,rad,mask,n=360):
+    """Maximum radius per occupied PA bin; no filling missing bins."""
+    out=np.full(n,-np.inf)
+    idx=np.floor((pa[mask]%360)*n/360).astype(int)
+    np.maximum.at(out,idx,rad[mask])
+    return np.where(np.isfinite(out),out,np.nan)
+
+def front_region(front,pa,rad,rmin):
+    h=front[np.floor((pa%360)*len(front)/360).astype(int)]
+    return np.isfinite(h)&(rad>=rmin)&(rad<=h)
+
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--legacy-run",type=Path,required=True)
@@ -37,6 +48,7 @@ def main(argv=None):
     p.add_argument("--rsun-px",type=float,required=True)
     p.add_argument("--edge-height-origin",choices=["center","surface"],required=True)
     p.add_argument("--max-gap-deg",type=float,default=10)
+    p.add_argument("--matched-representation",action="store_true",help="Sector/sector and profile/profile only; actual mask is visual context")
     p.add_argument("--visualize",action="store_true")
     a=p.parse_args(argv)
     if not np.isfinite([a.rsun_px,a.max_gap_deg]).all() or a.rsun_px<=0 or not 0<a.max_gap_deg<=180:p.error("Invalid geometry")
@@ -117,6 +129,10 @@ def main(argv=None):
         if not domain.any():raise ValueError("Empty valid domain")
         actual=masks[k]
         regions={"Ours":actual};issues={}
+        if a.matched_representation:
+            x=own[own.pair_index.eq(item.pair_index)]
+            regions["Ours_SECTOR"]=sector_mask(x[["cpa_deg","angular_width_deg","front_rsun"]].to_numpy(float),pa,rad,rmin)
+            regions["Ours_PROFILE"]=front_region(binned_front(pa,rad,actual&valid[i]),pa,rad,rmin)
         for name in ("SEEDS","MVCC"):
             row=frozen[(frozen.anchor.eq(t))&frozen.catalog_a.eq("Ours")&frozen.catalog_b.eq(name)]
             if len(row)!=1:raise ValueError("Duplicate/missing frozen pair")
@@ -134,10 +150,16 @@ def main(argv=None):
                     for r in x.itertuples():
                         pts=edges(str(r.id),r.stamp)
                         if pts.empty:raise ValueError("NO_EXACT_EDGE_FRAME")
-                        z|=profile_mask(pts,pa,rad,rmin,a.max_gap_deg,int(a.edge_height_origin=="surface"))
+                        if a.matched_representation:
+                            grid=np.arange(360)+.5
+                            h=profile(pts.position_angle.to_numpy(float),pts.leading_edge_height.to_numpy(float)+int(a.edge_height_origin=="surface"),grid,a.max_gap_deg)
+                            if not np.isfinite(h).any():raise ValueError("Insufficient profile support")
+                            z|=front_region(h,pa,rad,rmin)
+                        else:z|=profile_mask(pts,pa,rad,rmin,a.max_gap_deg,int(a.edge_height_origin=="surface"))
                     regions["MVCC_PROFILE"]=z
                 except (KeyError,OSError,ValueError) as exc:issues["MVCC_PROFILE"]=str(exc)
-        for l,r in (("Ours","SEEDS"),("Ours","MVCC"),("SEEDS","MVCC"),("Ours","MVCC_PROFILE"),("SEEDS","MVCC_PROFILE")):
+        pairs=(("Ours_SECTOR","SEEDS"),("Ours_SECTOR","MVCC"),("SEEDS","MVCC"),("Ours_PROFILE","MVCC_PROFILE")) if a.matched_representation else (("Ours","SEEDS"),("Ours","MVCC"),("SEEDS","MVCC"),("Ours","MVCC_PROFILE"),("SEEDS","MVCC_PROFILE"))
+        for l,r in pairs:
             rec=dict(pair_index=int(item.pair_index),stamp=str(t),catalog_a=l,catalog_b=r,valid_pixels=int(domain.sum()))
             if l not in regions or r not in regions:results.append(dict(rec,status="UNAVAILABLE",reason=issues.get(l,issues.get(r,"UNKNOWN"))));continue
             z=pixel_iou(regions[l],regions[r],domain)
@@ -148,10 +170,11 @@ def main(argv=None):
             import matplotlib.pyplot as plt
             fig,axes=plt.subplots(1,4,figsize=(16,4.5))
             image=np.ma.masked_where(~domain,rd[i])
-            for ax,name in zip(axes,("Ours","SEEDS","MVCC","MVCC_PROFILE")):
+            names=("Ours","SEEDS","MVCC","MVCC_PROFILE")
+            for ax,name in zip(axes,names):
                 ax.imshow(image,origin="lower",cmap="gray",vmin=-600,vmax=600)
                 if name in regions:
-                    b=regions[name]&domain;g=actual&domain
+                    b=regions[name]&domain;g=(regions["Ours_PROFILE"] if name=="MVCC_PROFILE" else regions["Ours_SECTOR"] if name!="Ours" else actual)&domain if a.matched_representation else actual&domain
                     overlay=np.zeros((*b.shape,4))
                     overlay[g&~b]=[0,1,.4,.55];overlay[b&~g]=[1,.2,.6,.55];overlay[b&g]=[1,1,0,.65]
                     if name=="Ours":overlay[g]=[0,1,.4,.55]
@@ -160,7 +183,7 @@ def main(argv=None):
                     ax.set_title(name if name=="Ours" else f"{name} | IoU {score:.3f}")
                 else:ax.set_title(name+" unavailable")
                 ax.axis("off")
-            fig.suptitle(f"Pair {item.pair_index} | {t} | green Ours, magenta reference, yellow overlap")
+            fig.suptitle(f"Pair {item.pair_index} | {t} | green Ours (matched representation if enabled), magenta reference, yellow overlap")
             fig.tight_layout();path=a.output/f"pair_{item.pair_index:03d}.png";fig.savefig(path,dpi=110);plt.close(fig);images.append(path)
     df=pd.DataFrame(results);df.to_csv(a.output/"mask_frame_scores.csv",index=False)
     report=[]
@@ -168,7 +191,7 @@ def main(argv=None):
         v=g.iou.dropna() if "iou" in g else pd.Series(dtype=float)
         report.append(dict(catalog_a=l,catalog_b=r,mean_iou=float(v.mean()) if len(v) else None,n=len(v),status_counts=g.status.value_counts().to_dict()))
     if images:gif(images,a.output/"global_mask_overlay.gif")
-    (a.output/"summary.json").write_text(json.dumps(dict(results=report,rsun_px=a.rsun_px,rmin=rmin,rmax=rmax,sources=hashes,limitations="Catalog proxy regions, not true segmentation ground truth. HT units assumed Rsun/deg. Missing angular profile support not verified absence. Frozen report-absence policy inherited."),indent=2,allow_nan=False)+"\n")
+    (a.output/"summary.json").write_text(json.dumps(dict(results=report,matched_representation=a.matched_representation,profile_bin_deg=1 if a.matched_representation else None,rsun_px=a.rsun_px,rmin=rmin,rmax=rmax,sources=hashes,limitations="Catalog proxy regions, not true segmentation ground truth. HT units assumed Rsun/deg. Missing angular profile support not verified absence. Frozen report-absence policy inherited."),indent=2,allow_nan=False)+"\n")
     print(json.dumps(report,indent=2))
 
 if __name__=="__main__":main()
