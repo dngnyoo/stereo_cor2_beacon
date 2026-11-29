@@ -47,8 +47,8 @@ def evaluate(left,right,obs,tol,rmin,rmax,days):
     # For Ours/external, left timeline is independently recorded eligible observations.
     lt=pd.DataFrame({"stamp":sorted(obs if obs is not None else l)})
     rt=pd.DataFrame({"stamp":sorted(r)})
-    rt=rt[rt.stamp.map(lambda t:t.strftime("%Y%m%d") in days)].reset_index(drop=True)
-    lt=lt[lt.stamp.map(lambda t:t.strftime("%Y%m%d") in days)].reset_index(drop=True)
+    rt=rt.loc[rt.stamp.map(lambda t:t.strftime("%Y%m%d") in days).astype(bool)].reset_index(drop=True)
+    lt=lt.loc[lt.stamp.map(lambda t:t.strftime("%Y%m%d") in days).astype(bool)].reset_index(drop=True)
     matched=align(lt,rt,tol)
     out=[]
     for i,j,dt in matched:
