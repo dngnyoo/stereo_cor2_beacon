@@ -238,7 +238,8 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
         outputs.update(render_global(config, seg_root, observations, raw, {},
             (global_rows, report), profile_result, time_result,
             dest / "09_validation/visualizations/global", mode,
-            period_geometry=geo, period_tables=tables))
+            period_geometry=geo.reset_index() if "pair_index" not in geo.columns else geo,
+            period_tables=tables))
     complete_stage(dest, "validation", {"parent_run": str(parent),
         "height_time": meta["outputs"]["height_time"]["path"]}, _stage_outputs(dest, outputs),
         "external_catalogs:continuous_global", settings)
