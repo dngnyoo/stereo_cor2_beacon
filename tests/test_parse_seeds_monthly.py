@@ -50,9 +50,18 @@ class TestMonthlyParser(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Malformed"):
             parse_monthly("2010/12/12 04:54:00 8 91 138\n", "20101212")
 
-    def test_rejects_missing_date_records(self):
+    def test_empty_day_in_valid_month(self):
+        rows = parse_monthly(SAMPLE, "20101213")
+        self.assertTrue(rows.empty)
+        self.assertIn("event_id", rows.columns)
+
+    def test_rejects_empty_month(self):
         with self.assertRaisesRegex(ValueError, "No SEEDS"):
-            parse_monthly(SAMPLE, "20101213")
+            parse_monthly("", "20101213")
+
+    def test_rejects_wrong_month(self):
+        with self.assertRaisesRegex(ValueError, "month mismatch"):
+            parse_monthly(SAMPLE, "20110113")
 
 
 if __name__ == "__main__":
