@@ -58,3 +58,7 @@ PY=/home/aababc/stereo_cor2_clean/.venv/bin/python
 The recorded suite finished with 81 passes and one pre-existing filesystem failure. The downstream adapter test attempts to write pipeline.log through the local runs symlink into protected main. Keep protected main read-only for reproducibility.
 
 The repository includes three root reports, the corrected-visualization audit, and selected quantitative tables. Some report links point to local-only diagnostics. The artifact manifest records which files are checkpointed and provides SHA-256 for the retained local artifacts. The corrected D2-I static reference validation needs the sibling protected main source tree. D2-J uses the D2-I fitted seeds, masks and track data, so regenerate D2-I first when those local arrays are unavailable.
+
+## 5. D3 evidence-only replay
+
+Follow the commands in [D3_REPORT.md](../../../D3_REPORT.md) from the repository root. The runner uses a fixed pre-target profile per date and preserves R0 over the full sequence. The summary checks archived D2-I projections and D2-J Q where available. For interrupted runs, use history, early, and late chunks and verify their calibration manifests through the merge command. Projection arrays and visualization exports remain local. E1 uses original R0 evidence.

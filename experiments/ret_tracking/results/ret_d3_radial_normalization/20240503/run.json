@@ -1,0 +1,24 @@
+{
+  "baseline": "d84c846957c53ceb7212e13c60c832f63616b43e",
+  "calibration": 95,
+  "activation_pair": 96,
+  "min_input": 0.0,
+  "max_input": 21.10245132446289,
+  "references": [
+    0.17232494,
+    0.0667761
+  ],
+  "r0_exact_pairs": [
+    17,
+    103,
+    137
+  ],
+  "seconds": 469.422927164007,
+  "peak_rss_mib": 705.62109375,
+  "chunk_seconds": [
+    202.47311853300198,
+    144.0457436889992,
+    122.90406494200579
+  ],
+  "r0_projection_exact_frames": 138
+}
