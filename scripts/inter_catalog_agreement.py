@@ -20,18 +20,18 @@ def normalize(name, paths):
         if x.empty:return []
         if {"DATE","TIME","PASTART","PAEND","parent_event_id"}.issubset(x):
             start=pd.to_numeric(x.PASTART); width=(pd.to_numeric(x.PAEND)-start)%360
-            x=x.assign(id=x.parent_event_id,stamp=pd.to_datetime(x.DATE.astype(str)+" "+x.TIME.astype(str),utc=True),cpa=(start+width/2)%360,width=width)
+            x=x.assign(id=x.parent_event_id,stamp=pd.to_datetime(x.DATE.astype(str)+" "+x.TIME.astype(str),utc=True,format="ISO8601"),cpa=(start+width/2)%360,width=width)
         else:
             x=x[x.is_evaluable.astype(str).str.lower().eq("true")].copy()
-            x=x.assign(id=x.parent_event_id,stamp=pd.to_datetime(x.seeds_timestamp,utc=True),cpa=x.seeds_bpa,width=x.seeds_width)
+            x=x.assign(id=x.parent_event_id,stamp=pd.to_datetime(x.seeds_timestamp,utc=True,format="ISO8601"),cpa=x.seeds_bpa,width=x.seeds_width)
     elif name=="MVCC":
         x=paths["mvcc_frames_csv"] if isinstance(paths["mvcc_frames_csv"],pd.DataFrame) else pd.read_csv(paths["mvcc_frames_csv"])
         if x.empty:return []
-        x=x.assign(id=x.catalog_event_id,stamp=pd.to_datetime(x.timestamp_utc,utc=True),cpa=x.cpa_deg,width=x.angular_width_deg)
+        x=x.assign(id=x.catalog_event_id,stamp=pd.to_datetime(x.timestamp_utc,utc=True,format="ISO8601"),cpa=x.cpa_deg,width=x.angular_width_deg)
     else:
         x=pd.read_csv(paths["cactus_events_csv"])
         x=x[x.event_type.eq("CME")].copy()
-        x=x.assign(id=x.catalog_event_id,stamp=pd.to_datetime(x.onset_utc,utc=True),cpa=x.cpa_deg,width=x.angular_width_deg)
+        x=x.assign(id=x.catalog_event_id,stamp=pd.to_datetime(x.onset_utc,utc=True,format="ISO8601"),cpa=x.cpa_deg,width=x.angular_width_deg)
     if x.id.isna().any() or x.stamp.isna().any():
         raise ValueError("Missing event identity or timestamp")
     out=[]
