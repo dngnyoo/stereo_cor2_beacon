@@ -233,14 +233,26 @@ def prepare_source(*, date: str, source: str, product: str,
                    phase_sec: float | None = None,
                    warmup_days: int = 0,
                    frozen_reference_pairs: bool = False,
-                   raw_root: str | Path | None = None) -> Path:
-    """Acquire the analysis date and optional preceding UTC warmup days."""
+                   raw_root: str | Path | None = None,
+                   start_date: str | None = None) -> Path:
+    """Acquire an inclusive UTC period and preceding warmup days.
+
+    The legacy date argument remains the inclusive end date. An omitted
+    start_date preserves the original single-date acquisition behavior.
+    """
     date = validate_date(date)
     if not 0 <= warmup_days <= 7:
         raise ValueError("warmup_days must be between 0 and 7")
     target_date = datetime.strptime(date, "%Y%m%d").date()
-    requested_days = [(target_date - timedelta(days=i)).strftime("%Y%m%d")
-                      for i in range(warmup_days, -1, -1)]
+    first_date = (datetime.strptime(validate_date(start_date), "%Y%m%d").date()
+                  if start_date is not None else target_date)
+    if first_date > target_date:
+        raise ValueError("start_date must not be after date")
+    if start_date is not None and frozen_reference_pairs:
+        raise ValueError("Explicit period is incompatible with frozen reference pairs")
+    acquisition_start = first_date - timedelta(days=warmup_days)
+    requested_days = [(acquisition_start + timedelta(days=i)).strftime("%Y%m%d")
+                      for i in range((target_date - acquisition_start).days + 1)]
     output_dir = Path(output_dir).resolve()
     if source == "download":
         if input_dir is not None:
@@ -284,11 +296,14 @@ def prepare_source(*, date: str, source: str, product: str,
         files = [p for p in files if is_d7(p.name)]
         if not files:
             raise ValueError("No STEREO-A COR2 d7 (_d7c2) FITS files found")
-    records = inspect_fits(files, expected_date=date if warmup_days == 0 else None)
+    records = inspect_fits(files, expected_date=date if warmup_days == 0 and start_date is None else None)
     permitted = set(requested_days)
     records = [r for r in records if r["date_obs"][:10].replace("-", "") in permitted]
-    if not any(r["date_obs"][:10].replace("-", "") == date for r in records):
-        raise ValueError(f"No observations on requested analysis date {date}")
+    if start_date is None:
+        if not any(r["date_obs"][:10].replace("-", "") == date for r in records):
+            raise ValueError(f"No observations on requested analysis date {date}")
+    elif not any(start_date <= r["date_obs"][:10].replace("-", "") <= date for r in records):
+        raise ValueError("No observations within requested evaluation period")
     cadence = None
     if frozen_reference_pairs:
         if date != "20101212" or product != "d7":
@@ -374,6 +389,8 @@ def prepare_source(*, date: str, source: str, product: str,
     manifest_path.write_text(json.dumps({
         "schema_version": 1,
         "date": date,
+        **({"evaluation_start_date": start_date, "evaluation_end_date": date,
+            "acquisition_start_date": requested_days[0]} if start_date is not None else {}),
         "warmup_days_requested": warmup_days,
         "frozen_reference_pairs": frozen_reference_pairs,
         "included_dates": requested_days,
