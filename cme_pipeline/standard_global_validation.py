@@ -47,6 +47,11 @@ def evaluate_global(raw,observations,paths_by_name,date,settings):
             x=x.assign(stamp=pd.to_datetime(x.timestamp_utc,utc=True),cpa=x.cpa_deg,width=x.angular_width_deg,height=x.front_rsun)
         x=convert_height_origin(x,a[name.lower()+"_height_origin"])
         aligned[name]=anchor_reports(anchors,x,a["frame_tolerance_sec"],assume_absence=a["absence_policy"]=="report-union")
+    return score_aligned(m, aligned, a)
+
+def score_aligned(m, aligned, a):
+    """Shared scoring of already aligned catalogs on a fixed RD timeline."""
+    anchors=list(m.stamp)
     rows=[];summaries=[]
     for l,r in itertools.combinations(aligned,2):
         pair=[]
