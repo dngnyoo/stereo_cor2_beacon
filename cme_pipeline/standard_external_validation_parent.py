@@ -21,7 +21,7 @@ KEYS = {"SEEDS": ("seeds_frames_csv",), "CACTus": ("cactus_events_csv",),
 OPTIONS = {"method", "catalogs", "visualization", "seeds_frames_csv",
            "cactus_events_csv", "mvcc_frames_csv", "mvcc_events_csv",
            "max_time_delta_sec", "min_mean_iou", "min_common_frames",
-           "cactus_min_iou", "mvcc_max_time_delta_sec", "mvcc_min_mean_iou", "acquisition", "mvcc_assume_ht_rsun_deg", "global_frames"}
+           "cactus_min_iou", "mvcc_max_time_delta_sec", "mvcc_min_mean_iou", "acquisition", "mvcc_assume_ht_rsun_deg", "global_frames", "global_profiles"}
 MATCH_COLUMNS = ["catalog", "catalog_event_id", "event_id", "angular_iou", "metric"]
 
 
@@ -32,6 +32,8 @@ def parameters(config):
     acquisition_settings(settings)
     from cme_pipeline.standard_global_validation import settings_for
     settings_for(settings)
+    from cme_pipeline.standard_profile_validation import profile_settings
+    profile_settings(settings)
     if not isinstance(settings.get("mvcc_assume_ht_rsun_deg",False),bool):
         raise ValueError("mvcc_assume_ht_rsun_deg must be boolean")
     catalogs = settings.get("catalogs")
@@ -124,8 +126,13 @@ def execute_external(config, *, input_run, until, run_dir, visualize=None):
     output=Path(run_dir).expanduser().resolve()
     if output.exists():
         raise FileExistsError(output)
-    parent,meta,seg_root,frames_file,events,frames,observations=resolve_catalog_parent(
-        config,input_run,include_observations=True)
+    profile_enabled=settings.get('global_profiles') is not None
+    if profile_enabled:
+        parent,meta,seg_root,frames_file,events,frames,observations,seg=resolve_catalog_parent(
+            config,input_run,include_observations=True,include_segmentation=True)
+    else:
+        parent,meta,seg_root,frames_file,events,frames,observations=resolve_catalog_parent(
+            config,input_run,include_observations=True)
     results={}
     reports={}
     combined=[]
@@ -159,6 +166,12 @@ def execute_external(config, *, input_run, until, run_dir, visualize=None):
     if settings.get("global_frames") is not None:
         from cme_pipeline.standard_global_validation import evaluate_global
         global_result=evaluate_global(pd.read_csv(frames_file),observations,global_paths,date,settings)
+    profile_result=None
+    if profile_enabled:
+        from cme_pipeline.standard_profile_validation import evaluate_profiles
+        profile_result=evaluate_profiles(seg,global_result[0],global_paths.get('MVCC'),settings,float(config.data['catalog']['rsun_px']))
+        if profile_result[1]['sources']:
+            sources['MVCC'].update(profile_result[1]['sources'])
     # No scientific output is written before all available references validate.
     initialize_run(output,config.data,_revision(),{
         "mode":"explicit_input_run","input_run":str(parent),"input_stage":"catalog",
@@ -192,6 +205,12 @@ def execute_external(config, *, input_run, until, run_dir, visualize=None):
         table.to_csv(path,index=False)
         outputs["global_frame_scores"]=path
         summary["global_frames"]=report
+    if profile_result is not None:
+        table,report=profile_result
+        path=ctx.tables_dir/'global_profile_scores.csv'
+        table.to_csv(path,index=False)
+        outputs['global_profile_scores']=path
+        summary['global_profiles']=report
     summary_path.write_text(json.dumps(summary,indent=2,allow_nan=False)+"\n")
     outputs.update(catalog_matches=match_path,evaluation_metrics=summary_path)
     if mode!="off":

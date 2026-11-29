@@ -54,7 +54,7 @@ def validation_parameters(config):
     return reference, tolerance, min_iou, common
 
 
-def resolve_catalog_parent(config, input_run, *, include_observations=False):
+def resolve_catalog_parent(config, input_run, *, include_observations=False, include_segmentation=False):
     parent = Path(input_run).expanduser().resolve()
     if not parent.is_dir():
         raise FileNotFoundError(parent)
@@ -98,9 +98,11 @@ def resolve_catalog_parent(config, input_run, *, include_observations=False):
     if not set(frames["event_id"]).issubset(set(events["event_id"])):
         raise ValueError("Catalog frame IDs absent from event table")
     result = (parent, meta, seg_root, frames_file, events, frames)
+    if include_segmentation and not include_observations:
+        raise ValueError("Segmentation context requires observations")
     if include_observations:
         obs = seg_output.size_gate_output.birth_gate_output.association_output.tracking_output.manifest_df
-        return (*result, obs.copy())
+        return (*result, obs.copy(), seg_output) if include_segmentation else (*result, obs.copy())
     return result
 
 

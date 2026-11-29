@@ -30,3 +30,14 @@ Run the regression suite with COR2_FROZEN_REPLAY_RUN=runs/frozen_replay_integrat
 This verifies downstream replay from saved detection and recomputed E1 states,
 not independent fresh acquisition/detection/tracking. The replay runner now reports
 checks against historical reference arrays rather than the mutable general baseline.
+
+## Opt-in global profile evaluation
+Under validation, set global_frames: {}, mvcc_assume_ht_rsun_deg: true,
+and global_profiles: {bin_degrees: [1, 2, 4, 8], max_gap_deg: 10, band_rsun: 0.5, edge_height_origin: center}.
+Uses verified segmentation ancestry and catalog radius, existing global RD anchor alignment,
+and sibling normalized mvcc_leading_edges.csv (exact event/time identity; source hash recorded).
+Outputs global_profile_scores.csv and summary.global_profiles. Missing edges are unavailable,
+not empty observations. No interpolation of missing own bins; MVCC interpolation limited by max gap.
+Full-envelope raster IoU, shared-support IoU, band IoU and signed MVCC-minus-Ours radial errors
+are distinct diagnostics, not pixel ground truth. Existing Stage 09 behavior unchanged when disabled.
+312 tests passed at prior checkpoint 735e058; new profile tests and real Stage 09 run pending.
