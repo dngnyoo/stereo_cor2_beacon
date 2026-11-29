@@ -43,6 +43,9 @@ def resolve_detection_parent(config: StandardConfig, parent: str | Path) -> tupl
     parent_cfg = json.loads((root / "config_snapshot.json").read_text())
     if str(parent_cfg["experiment"]["date"]) != str(config.data["experiment"]["date"]):
         raise ValueError("Parent Run and requested experiment date disagree")
+    for key in ("start_date", "end_date"):
+        if parent_cfg["experiment"].get(key) != config.data["experiment"].get(key):
+            raise ValueError("Parent Run and requested evaluation period disagree")
     active = (root / metadata["outputs"]["patch_activation"]["path"]).resolve()
     if not active.is_relative_to(root) or not active.is_file():
         raise ValueError("Invalid input Detection file path")
@@ -50,6 +53,10 @@ def resolve_detection_parent(config: StandardConfig, parent: str | Path) -> tupl
     detector_meta = json.loads((detector / "detection_metadata.json").read_text())
     if str(detector_meta["requested_date"]) != str(config.data["experiment"]["date"]):
         raise ValueError("Detector metadata date mismatch")
+    for config_key, meta_key in (("start_date", "evaluation_start_date"),
+                                 ("end_date", "evaluation_end_date")):
+        if config.data["experiment"].get(config_key) != detector_meta.get(meta_key):
+            raise ValueError("Detector metadata period mismatch")
     if detector_meta.get("detector") != "d4":
         raise ValueError("Parent detector is not D4")
     return root, detector, metadata
@@ -139,6 +146,9 @@ def execute_from_detection(
         "detection_dir": str(detector_dir), "total_tracks": int(result.total_tracks),
         "parameters": result.tracking_parameters, "pre_size": pre,
         "parent_run": str(parent),
+        **({"evaluation_start_date": config.data["experiment"]["start_date"],
+            "evaluation_end_date": config.data["experiment"]["end_date"]}
+           if "start_date" in config.data["experiment"] else {}),
     }, indent=2))
     tracking_artifacts = {
         "track_states": ctx.tables_dir / "live_tracking_states.csv",
