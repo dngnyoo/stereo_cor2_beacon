@@ -5,6 +5,7 @@ cross-run inputs or unsupported scientific methods may be inferred.
 """
 from __future__ import annotations
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -42,6 +43,20 @@ class StandardConfig:
         exp = data.get("experiment", {})
         if not isinstance(exp, dict):
             raise ValueError("experiment must be a mapping")
+        if "start_date" in exp or "end_date" in exp:
+            if not {"start_date", "end_date"} <= set(exp):
+                raise ValueError("Period requires both experiment.start_date and experiment.end_date")
+            start, end = (str(exp[key]) for key in ("start_date", "end_date"))
+            for value in (start, end):
+                if len(value) != 8 or not value.isdigit():
+                    raise ValueError("Period dates must be YYYYMMDD")
+                datetime.strptime(value, "%Y%m%d")
+            if start > end:
+                raise ValueError("Period start_date must not exceed end_date")
+            if "date" in exp and str(exp["date"]) != end:
+                raise ValueError("Legacy experiment.date must equal period end_date")
+            # Retain the end-date alias for legacy metadata consumers.
+            exp["start_date"], exp["end_date"], exp["date"] = start, end, end
         date = str(exp.get("date", ""))
         if len(date) != 8 or not date.isdigit():
             raise ValueError("experiment.date must be YYYYMMDD (quote it in YAML)")
