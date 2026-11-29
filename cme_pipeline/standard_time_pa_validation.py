@@ -30,7 +30,7 @@ def evaluate_time_pa(raw, paths, date, settings):
     cfg=time_pa_settings(settings)
     def day(events):
         return [e for e in events if e["start"].strftime("%Y%m%d")==date]
-    events={"Ours":day(own_events(raw.assign(stamp=pd.to_datetime(raw.timestamp,utc=True))))}
+    events={"Ours":day(own_events(raw.assign(stamp=pd.to_datetime(raw.timestamp,utc=True,format="ISO8601"))))}
     for name,refs in paths.items():
         events[name]=day(normalize(name,refs))
     audit=[]; sources={}
