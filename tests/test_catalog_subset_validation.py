@@ -32,3 +32,32 @@ def test_supplemental_containment():
     assert row.matched_pa_containment_rate==1
     assert row.reference_containment_fraction==1
     assert a.empty
+
+
+def test_nearest_cpa_no_cutoff_and_wrap():
+    from scripts.catalog_subset_validation import nearest_cpa
+    t=pd.Timestamp("2010-12-12T05:00:00Z")
+    a=[dict(id="a",start=t,pa=80,intervals=[(70,90)]),
+       dict(id="b",start=t+pd.Timedelta(minutes=30),pa=350,intervals=[(340,360)])]
+    b=[dict(id="r1",start=t,pa_values=(0,)),
+       dict(id="r2",start=t,pa_values=(180,)),
+       dict(id="r3",start=t+pd.Timedelta(days=1),pa_values=(90,))]
+    rows,sm=nearest_cpa(a,b,120)
+    assert rows[0]["event_a"]=="b" and rows[0]["cpa_error_deg"]==10
+    assert rows[1]["cpa_error_deg"]==100
+    assert not rows[2]["matched"]
+    assert sm["cpa_mae_deg"]==55
+    assert sm["temporal_candidate_coverage"]==2/3
+    assert sm["within_30_deg_reference"]==1/3
+
+def test_nearest_multi_and_reuse():
+    from scripts.catalog_subset_validation import nearest_cpa
+    t=pd.Timestamp("2010-12-12T05:00:00Z")
+    a=[dict(id="a",start=t,pa=90,intervals=None)]
+    b=[dict(id="r1",start=t,pa_values=(0,100)),
+       dict(id="r2",start=t,pa_values=(90,))]
+    rows,sm=nearest_cpa(a,b,120)
+    assert rows[0]["reference_pa_deg"]==100
+    assert rows[0]["signed_cpa_error_deg"]==-10
+    assert sm["reused_candidates"]==1
+    assert sm["containment_evaluable_matches"]==0
