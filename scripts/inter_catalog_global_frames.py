@@ -127,7 +127,7 @@ def common_anchor_scores(tables,anchors,tol,rmin,rmax,*,timelines=None,assume_ab
 def cactus_anchor_rows(events,anchors,tol=0):
     """Closed reported liftoff interval, NOT a visibility interval."""
     x=events[events.event_type.eq("CME")].copy()
-    x["start"]=pd.to_datetime(x.onset_utc,utc=True)
+    x["start"]=pd.to_datetime(x.onset_utc,utc=True,format="ISO8601")
     d=pd.to_numeric(x.liftoff_duration_hours)
     if x.start.isna().any() or not np.isfinite(d).all() or (d<0).any():raise ValueError("Invalid CACTus liftoff interval")
     x["end"]=x.start+pd.to_timedelta(d,unit="h")
@@ -184,14 +184,14 @@ def main(argv=None):
                             if path.is_file():record(path)
                 else:
                     path=a.cache_root/"mvcc"/"normalized"/day/"mvcc_frames.csv";record(path);x=pd.read_csv(path)
-                x=x.assign(id=x.catalog_event_id.astype(str),stamp=pd.to_datetime(x.timestamp_utc,utc=True),cpa=x.cpa_deg,width=x.angular_width_deg,height=x.front_rsun)
+                x=x.assign(id=x.catalog_event_id.astype(str),stamp=pd.to_datetime(x.timestamp_utc,utc=True,format="ISO8601"),cpa=x.cpa_deg,width=x.angular_width_deg,height=x.front_rsun)
             rows.append(x)
         tables[n]=convert_height_origin(pd.concat(rows,ignore_index=True),a.seeds_height_origin if n=="SEEDS" else a.mvcc_height_origin) if rows else pd.DataFrame(columns=["stamp","cpa","width","height"])
     obs=None
     if a.legacy_run:
         x,paths=read_legacy(a.legacy_run,a.date)
         for path in paths:record(path)
-        m=pd.read_csv(paths[-1]);m["stamp"]=pd.to_datetime(m.end_time,utc=True)
+        m=pd.read_csv(paths[-1]);m["stamp"]=pd.to_datetime(m.end_time,utc=True,format="ISO8601")
         allowed=pd.read_csv(a.eligible_pairs_csv).pair_index
         if allowed.duplicated().any() or not set(allowed).issubset(set(m.pair_index)):raise ValueError("Invalid eligible pair list")
         m=m[m.pair_index.isin(allowed)];obs=set(m.stamp)
@@ -201,7 +201,7 @@ def main(argv=None):
     for name,path in (("SEEDS",a.seeds_observations_csv),("MVCC",a.mvcc_observations_csv)):
         if path:
             record(path)
-            stamps=pd.to_datetime(pd.read_csv(path).stamp,utc=True)
+            stamps=pd.to_datetime(pd.read_csv(path).stamp,utc=True,format="ISO8601")
             if stamps.isna().any() or stamps.duplicated().any():raise ValueError("Invalid observation timeline")
             timelines[name]=set(stamps)
             if not set(tables[name].stamp).issubset(timelines[name]):raise ValueError(f"{name} timeline missing reported timestamps")
