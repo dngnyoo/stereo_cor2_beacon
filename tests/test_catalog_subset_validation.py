@@ -9,8 +9,8 @@ def test_native_subsets(tmp_path):
         dict(catalog_event_id="c",date="2010-12-12",time="07:00:00",CPA="*",width="20",measurement_status="NOT_EVALUABLE"),
     ]).to_csv(p,index=False)
     g,a=native_mvcc(p)
-    assert len(g["MVCC_Total"])==2
-    assert len(g["MVCC_Non_CORSET"])==1
+    assert len(g["MVCC_Total"])==3
+    assert len(g["MVCC_Non_CORSET"])==2
     assert len(g["MVCC_CORSET_native"])==1
     assert g["MVCC_Non_CORSET"][0]["intervals"] is None
     assert len(a)==3 and not a[2]["time_pa_evaluable"]
@@ -61,3 +61,27 @@ def test_nearest_multi_and_reuse():
     assert rows[0]["signed_cpa_error_deg"]==-10
     assert sm["reused_candidates"]==1
     assert sm["containment_evaluable_matches"]==0
+
+
+def test_time_only_and_missing_geometry(tmp_path):
+    p=tmp_path/"mvcc_events.csv"
+    pd.DataFrame([dict(catalog_event_id="m",date="2010-12-12",time="05:10:00",
+                      CPA="*",width="*",measurement_status="NOT_EVALUABLE")]).to_csv(p,index=False)
+    d="20101212"
+    t=pd.Timestamp("2010-12-12T05:00:00Z")
+    own=dict(id="own",start=t,end=t,pa=90,intervals=[(60,120)],frames=1)
+    s,_,_=supplemental({d:{"Ours":[own]}},{d:{"MVCC":{"mvcc_events_csv":{"path":p}}}},[d],120,30)
+    x=s[(s.catalog_a=="Ours")&(s.catalog_b=="MVCC_Non_CORSET")].set_index("policy")
+    assert x.loc["time_only","matched"]==1
+    assert x.loc["time_only","mean_onset_delta_min"]==10
+    for mode in ("time_pa","angular"):
+        assert x.loc[mode,"status"]=="NO_EVALUABLE_GEOMETRY"
+        assert pd.isna(x.loc[mode,"agreement_dice"])
+
+def test_time_assignment_cardinality():
+    from scripts.catalog_subset_validation import compare_time
+    t=pd.Timestamp("2010-12-12T05:00:00Z")
+    a=[dict(id="a",start=t),dict(id="b",start=t+pd.Timedelta(minutes=100))]
+    b=[dict(id="x",start=t+pd.Timedelta(minutes=95)),dict(id="y",start=t+pd.Timedelta(minutes=195))]
+    _,sm=compare_time(a,b,120)
+    assert sm["matched"]==2
