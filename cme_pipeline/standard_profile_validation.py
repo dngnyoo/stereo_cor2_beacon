@@ -79,13 +79,23 @@ def evaluate_profiles(seg, global_rows, paths, settings, rsun):
     ref = None
     if paths:
         f = paths["mvcc_frames_csv"]
-        ref = pd.read_csv(f)
-        ref["stamp"] = pd.to_datetime(ref.timestamp_utc,utc=True)
-        edgefile = Path(f).with_name("mvcc_leading_edges.csv")
-        if edgefile.is_file():
-            edges = pd.read_csv(edgefile)
-            edges["stamp"] = pd.to_datetime(edges.timestamp_utc,utc=True)
-            sources["mvcc_leading_edges_csv"] = dict(path=str(edgefile),sha256=_hash_file(edgefile))
+        files = f if isinstance(f, (list, tuple)) else [f]
+        refs, edge_tables = [], []
+        for file in files:
+            refs.append(pd.read_csv(file))
+            edgefile = Path(file).with_name("mvcc_leading_edges.csv")
+            if edgefile.is_file():
+                edge_tables.append(pd.read_csv(edgefile))
+                key = "mvcc_leading_edges_csv" if len(files) == 1 else str(edgefile)
+                sources[key] = dict(path=str(edgefile),sha256=_hash_file(edgefile))
+        if refs:
+            ref = pd.concat(refs, ignore_index=True).drop_duplicates()
+            ref["stamp"] = pd.to_datetime(ref.timestamp_utc,utc=True,format="mixed")
+            if ref.duplicated(["catalog_event_id", "stamp"]).any():
+                raise ValueError("Conflicting MVCC frame identities")
+        if edge_tables:
+            edges = pd.concat(edge_tables, ignore_index=True).drop_duplicates()
+            edges["stamp"] = pd.to_datetime(edges.timestamp_utc,utc=True,format="mixed")
     if {"catalog_a","catalog_b"}.issubset(global_rows):
         selected = global_rows[(global_rows.catalog_a=="Ours")&(global_rows.catalog_b=="MVCC")]
     else:
