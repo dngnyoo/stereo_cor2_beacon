@@ -27,3 +27,17 @@ def test_timestamp_units_and_tolerance(unit):
     b=pd.DataFrame({"stamp":pd.to_datetime(["2010-12-12T00:01:01Z"]).astype("datetime64[ns, UTC]")})
     assert align(a,b,60)==[]
     assert align(a,b,61)==[(0,0,61.)]
+
+def test_object_geometry_and_empty_input():
+    from scripts.inter_catalog_spatial_agreement import numeric_geometry,valid_rows
+    x=pd.DataFrame({"cpa":["90","100","bad"],"width":["30","40","20"],"height":["5","0","6"]},dtype=object)
+    assert valid_rows(x).tolist()==[True,False,False]
+    assert valid_rows(x.iloc[:0]).empty
+    assert numeric_geometry(x).height.dtype.kind=="f"
+
+def test_surface_height_preserves_invalid():
+    from scripts.inter_catalog_spatial_agreement import convert_height_origin,valid_rows
+    x=pd.DataFrame({"cpa":["90"]*4,"width":["30"]*4,"height":["5","0","-1","bad"]},dtype=object)
+    y=convert_height_origin(x,"surface")
+    assert y.height.iloc[0]==6
+    assert valid_rows(y).tolist()==[True,False,False,False]

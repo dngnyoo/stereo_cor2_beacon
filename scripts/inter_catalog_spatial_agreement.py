@@ -53,8 +53,23 @@ def seeds_frames(path):
         height=pd.to_numeric(x.HMLEAD,errors="coerce"))
     return x.assign(cpa=(pd.to_numeric(x.PASTART)+x.width/2)%360)
 
+def numeric_geometry(x):
+    """Normalize numeric columns even when concatenated empty inputs use object dtype."""
+    x=x.copy()
+    for col in ("cpa","width","height"):
+        x[col]=pd.to_numeric(x[col],errors="coerce").astype(float)
+    return x
+
 def valid_rows(x):
-    return np.isfinite(x[["cpa","width","height"]]).all(axis=1)&x.width.gt(0)&x.width.le(360)&x.height.gt(0)
+    g=numeric_geometry(x)
+    return np.isfinite(g[["cpa","width","height"]]).all(axis=1)&g.cpa.ge(0)&g.cpa.le(360)&g.width.gt(0)&g.width.le(360)&g.height.gt(0)
+
+def convert_height_origin(x,origin):
+    x=numeric_geometry(x)
+    # Zero and negative source heights are missing/invalid, not surface heights.
+    x.loc[x.height.le(0),"height"]=np.nan
+    if origin=="surface":x["height"]+=1.
+    return x
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
@@ -104,8 +119,8 @@ def main(argv=None):
                            cpa=x.cpa_deg,width=x.angular_width_deg,height=x.front_rsun))
     if not ss:raise ValueError("No common available dates")
     s=pd.concat(ss,ignore_index=True);m=pd.concat(mm,ignore_index=True)
-    s["height"]+=int(a.seeds_height_origin=="surface")
-    m["height"]+=int(a.mvcc_height_origin=="surface")
+    s=convert_height_origin(s,a.seeds_height_origin)
+    m=convert_height_origin(m,a.mvcc_height_origin)
     a.output.mkdir(parents=True,exist_ok=False)
     frames=[];events=[]
     for row in pairs.itertuples():
