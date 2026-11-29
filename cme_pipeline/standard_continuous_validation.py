@@ -48,8 +48,16 @@ def align_period(raw, anchors, tables, coverage, settings):
             rows = [dict(rows=x[t], policy="LIFTOFF_WINDOW_PROXY", stamp=None, delta_sec=None)
                     for t in stamps]
         else:
-            rows = anchor_reports(stamps, table, cfg["frame_tolerance_sec"],
-                                  assume_absence=cfg["absence_policy"] == "report-union")
+            indices = [i for i, t in enumerate(stamps)
+                       if t.strftime("%Y%m%d") in coverage[name]]
+            rows = [dict(rows=[], policy="UNKNOWN", stamp=None, delta_sec=None)
+                    for _ in stamps]
+            if indices:
+                matched = anchor_reports([stamps[i] for i in indices], table,
+                                         cfg["frame_tolerance_sec"],
+                                         assume_absence=cfg["absence_policy"] == "report-union")
+                for i, row in zip(indices, matched):
+                    rows[i] = row
         for t, row in zip(stamps, rows):
             if t.strftime("%Y%m%d") not in coverage[name]:
                 row.update(rows=[], policy="UNKNOWN", stamp=None, delta_sec=None)
@@ -178,8 +186,8 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
     for key, table in dict(global_frame_scores=global_rows, frame_scores_long=long,
                            period_frame_summary=period, daily_frame_summary=daily,
                            monthly_frame_summary=monthly, reference_availability=availability,
-                           event_time_pa_summary=pd.DataFrame(summaries),
-                           catalog_matches=pd.DataFrame(pairs),
+                           event_time_pa_summary=pd.DataFrame(summaries, columns=None if summaries else ["catalog_a", "catalog_b", "pa_policy", "status"]),
+                           catalog_matches=pd.DataFrame(pairs, columns=None if pairs else ["catalog_a", "catalog_b", "pa_policy", "event_a", "event_b", "matched"]),
                            gottingen_input_audit=pd.DataFrame(got_audit)).items():
         path = ctx.tables_dir / (key+".csv")
         table.to_csv(path, index=False)
