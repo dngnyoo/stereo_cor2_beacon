@@ -48,7 +48,7 @@ def align(a,b,tolerance):
 def seeds_frames(path):
     x=pd.read_csv(path)
     x=x.assign(id=x.parent_event_id.astype(str),
-        stamp=pd.to_datetime(x.DATE.astype(str)+" "+x.TIME.astype(str),utc=True),
+        stamp=pd.to_datetime(x.DATE.astype(str)+" "+x.TIME.astype(str),utc=True,format="ISO8601"),
         width=(pd.to_numeric(x.PAEND)-pd.to_numeric(x.PASTART))%360,
         height=pd.to_numeric(x.HMLEAD,errors="coerce"))
     return x.assign(cpa=(pd.to_numeric(x.PASTART)+x.width/2)%360)
@@ -115,7 +115,7 @@ def main(argv=None):
             mp=a.cache_root/"mvcc"/"normalized"/day/"mvcc_frames.csv"
             x=pd.read_csv(mp)
             sources[str(mp)]=hashlib.sha256(mp.read_bytes()).hexdigest()
-        mm.append(x.assign(id=x.catalog_event_id.astype(str),stamp=pd.to_datetime(x.timestamp_utc,utc=True),
+        mm.append(x.assign(id=x.catalog_event_id.astype(str),stamp=pd.to_datetime(x.timestamp_utc,utc=True,format="ISO8601"),
                            cpa=x.cpa_deg,width=x.angular_width_deg,height=x.front_rsun))
     if not ss:raise ValueError("No common available dates")
     s=pd.concat(ss,ignore_index=True);m=pd.concat(mm,ignore_index=True)
