@@ -20,7 +20,7 @@ class ConfiguredRunDataTests(unittest.TestCase):
         names = [stage.name for stage in resolve_stages(cfg)]
         self.assertEqual(names, [
             "tracking", "recovery", "association", "birth_gate",
-            "size_gate", "segmentation", "products", "validation",
+            "size_gate", "recovery_apply", "segmentation", "products", "validation",
         ])
 
     def test_legacy_config_defaults_to_c0_without_geometry(self):
