@@ -221,6 +221,10 @@ def main(argv=None):
         rows=common_anchor_scores(tables,anchors,a.frame_tolerance_sec,a.rmin,a.rmax,timelines=timelines,assume_absence=a.absence_policy=="report-union")
         df=pd.DataFrame(rows)
         df.to_csv(a.output/"common_rd_frame_scores.csv",index=False)
+        for name in ("SEEDS","MVCC"):
+            table=tables[name]
+            stamps=set(pd.to_datetime(pd.concat([df.loc[df.catalog_a.eq(name),"stamp_a"],df.loc[df.catalog_b.eq(name),"stamp_b"]]).dropna(),utc=True))
+            table.loc[table.stamp.isin(stamps),["id","stamp","cpa","width","height"]].to_csv(a.output/(name.lower()+"_anchor_geometry.csv"),index=False)
         report=[]
         for (l,r),g in df.groupby(["catalog_a","catalog_b"]):
             rec=dict(catalog_a=l,catalog_b=r,anchors=len(g),status_counts=g.status.value_counts().to_dict())
