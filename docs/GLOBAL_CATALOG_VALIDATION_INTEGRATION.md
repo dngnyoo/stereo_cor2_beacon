@@ -19,3 +19,14 @@ Profile Ours–MVCC .1080770249. Preserve these as regression targets for legacy
 The standard Stage 09 adapter is opt-in; old matched-event metrics remain unchanged.
 Daily summaries cannot be averaged unweighted for period means; pool scored frames.
 Period cross-day coverage and profile diagnostics still require validation.
+
+## Frozen downstream regression
+The general baseline_rule_b run has 63 frames and is not the 32-frame frozen replay.
+Use a separate replay run; never replace the baseline arrays. The reference arrays
+are restored from the original historical archive, with SHA-256 pinned in the test.
+On the integration worktree, a fresh downstream replay named frozen_replay_integration_001
+was reported bit-exact against the historical arrays (5174 patches, 50665 pixels).
+Run the regression suite with COR2_FROZEN_REPLAY_RUN=runs/frozen_replay_integration_001.
+This verifies downstream replay from saved detection and recomputed E1 states,
+not independent fresh acquisition/detection/tracking. The replay runner now reports
+checks against historical reference arrays rather than the mutable general baseline.

@@ -158,15 +158,30 @@ def run(args):
             "recovered_patches": 5174, "union_mask_pixels": 50665,
         },
     }
-    reference_mask = args.repo.resolve() / "runs/baseline_rule_b/arrays/final_pixel_segmentation_union.npy"
-    if reference_mask.exists():
-        frozen = np.load(reference_mask, mmap_mode="r")
-        now = seg.final_pixel_segmentation_union
-        if frozen.shape == now.shape:
-            report["local_baseline_pixel_mask_exact"] = bool(np.array_equal(frozen, now))
-            report["local_baseline_pixel_mismatch_count"] = int(np.count_nonzero(frozen != now))
+    reference_dir = args.repo.resolve() / "validation/frozen/20101212/full_day_pipeline_validation/01_full_day_pipeline/results/science_arrays"
+    checks = {}
+    import hashlib
+    for name, expected, digest in (
+        ("recovered_patch_masks_pipeline_b_full_day.npy", 5174, "576aef8a37d2c69a0651b673577b64b0815cf6d6989192447c7563315b6ffd27"),
+        ("final_pixel_segmentation_union.npy", 50665, "64e96cb269712253218f320857a6fa10e877484b65e826632f5d199823e53260"),
+    ):
+        ref = reference_dir / name
+        actual = ctx.run_dir / "arrays" / name
+        check = {"reference": str(ref), "actual": str(actual), "expected_count": expected}
+        if not ref.is_file() or not actual.is_file():
+            check["status"] = "MISSING_FIXTURE"
+        elif hashlib.sha256(ref.read_bytes()).hexdigest() != digest:
+            check["status"] = "REFERENCE_HASH_MISMATCH"
         else:
-            report["local_baseline_mask_shape_mismatch"] = [list(frozen.shape), list(now.shape)]
+            a = np.load(ref, allow_pickle=False)
+            b = np.load(actual, allow_pickle=False)
+            check.update(reference_shape=list(a.shape), actual_shape=list(b.shape),
+                         reference_count=int(a.sum()), actual_count=int(b.sum()),
+                         bit_exact=bool(a.dtype == b.dtype and np.array_equal(a, b)))
+            check["status"] = "PASS" if check["bit_exact"] and int(a.sum()) == expected else "MISMATCH"
+        checks[name] = check
+    report["frozen_array_checks"] = checks
+    report["downstream_bit_exact"] = all(c["status"] == "PASS" for c in checks.values())
     (ctx.run_dir / "frozen_replay_summary.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"
     )
