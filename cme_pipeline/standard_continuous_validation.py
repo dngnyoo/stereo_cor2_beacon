@@ -119,8 +119,9 @@ def collect_references(days, catalogs, settings):
 
 
 def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
-    if until != "validation" or config.vis_mode("validation", visualize) != "off":
-        raise NotImplementedError("CPE Stage 09 initially supports visualization off only")
+    if until != "validation":
+        raise ValueError("Catalog input supports --until validation only")
+    mode = config.vis_mode("validation", visualize)
     settings, catalogs, _ = parameters(config)
     if settings.get("global_frames") is None:
         raise ValueError("CPE validation requires global_frames")
@@ -162,9 +163,9 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
         global_rows["date"] = pd.to_datetime(global_rows.anchor_stamp, utc=True, format="mixed").dt.strftime("%Y%m%d")
         daily_tables = {day: {"global_frame_scores": g.copy()} for day, g in global_rows.groupby("date")}
     profile_result = None
+    geo = pd.read_csv(parent / meta["outputs"]["observation_geometry"]["path"])
     if profile_enabled:
         from cme_pipeline.standard_profile_validation import evaluate_profiles
-        geo = pd.read_csv(parent / meta["outputs"]["observation_geometry"]["path"])
         if geo.pair_index.duplicated().any() or set(geo.pair_index) != set(observations.pair_index):
             raise ValueError("Catalog geometry pair identity mismatch")
         geo = geo.set_index("pair_index").loc[observations.pair_index]
@@ -187,6 +188,8 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
     summaries, pairs = [], []
     tp = time_pa_settings(settings)
     got_audit = []
+    got = []
+    got_available = False
     if tp is not None:
         own = own_events(raw.assign(stamp=pd.to_datetime(raw.timestamp, utc=True, format="mixed")))
         for day in days:
@@ -196,6 +199,7 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
             p = Path(tp["gottingen_csv"]).expanduser().resolve()
             if p.is_file():
                 got = load_gottingen(p, include_multi=True, audit=got_audit)
+                got_available = True
                 sources["Gottingen"] = {"gottingen_csv": dict(path=str(p), sha256=_hash_file(p))}
                 for day in days:
                     if "20070109" <= day <= "20111231":
@@ -227,6 +231,14 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
         limitations="No legacy matched-frame event reports; no post-context upstream; cross-month physical duplicate identity not resolved."),
         indent=2, allow_nan=False)+"\n")
     outputs["evaluation_metrics"] = path
+    if mode != "off":
+        from cme_pipeline.standard_global_report import render_global
+        time_result = None if tp is None else (pd.DataFrame(summaries), None, None,
+            {"settings": tp}, {"Gottingen": got} if got_available else {})
+        outputs.update(render_global(config, seg_root, observations, raw, {},
+            (global_rows, report), profile_result, time_result,
+            dest / "09_validation/visualizations/global", mode,
+            period_geometry=geo, period_tables=tables))
     complete_stage(dest, "validation", {"parent_run": str(parent),
         "height_time": meta["outputs"]["height_time"]["path"]}, _stage_outputs(dest, outputs),
         "external_catalogs:continuous_global", settings)
