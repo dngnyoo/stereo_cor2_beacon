@@ -23,7 +23,8 @@ FRAME_FIELDS = [
 
 
 def build_cme_catalog(
-    segmentation: SegmentationOutput, solar_radius_km: float = 695700.0
+    segmentation: SegmentationOutput, solar_radius_km: float = 695700.0,
+    *, rsun_by_frame=None
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Generate event and frame-level measurements without external catalogs.
 
@@ -34,10 +35,13 @@ def build_cme_catalog(
     track = size.birth_gate_output.association_output.tracking_output
     manifest = track.manifest_df.reset_index(drop=True)
     geom = track.geometry
-    if not np.isfinite(geom.rsun_px) or geom.rsun_px <= 0:
+    if rsun_by_frame is None:
+        rsun_by_frame = np.full(len(manifest), geom.rsun_px, dtype=float)
+    radii = np.asarray(rsun_by_frame, dtype=float)
+    if radii.shape != (len(manifest),) or not np.isfinite(radii).all() or np.any(radii <= 0):
         raise ValueError("Invalid solar radius in pixels")
     pa = np.asarray(geom.pa_raster, dtype=float)
-    rad = np.asarray(geom.radius_raster, dtype=float) / geom.rsun_px
+    rad = np.asarray(geom.radius_raster, dtype=float)
     if pa.shape != rad.shape:
         raise ValueError("Inconsistent geometry rasters")
     if not {"pair_index", "end_time"}.issubset(manifest.columns):
@@ -73,7 +77,7 @@ def build_cme_catalog(
                 "timestamp": times.iloc[i].isoformat(),
                 "segmented_pixels": count, "cpa_deg": float(arc["arc_center"]),
                 "angular_width_deg": float(arc["arc_span"]),
-                "front_rsun": float(np.max(rad[mask])),
+                "front_rsun": float(np.max((rad / radii[i])[mask])),
             }
             obs.append((i, row))
             frame_rows.append(row)
