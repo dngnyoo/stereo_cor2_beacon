@@ -1,0 +1,4 @@
+date,detection,frames,st0_shape,valid_st0,sx,sy
+20101212,runs/integrated_general_63_detection,63,"(63, 101, 360)",2288538,126.6180326266,127.5027292716799
+20240503,runs/20240503_full_002/stage_runs/01_02_preprocessing_detection/02_detection/data/qc,138,"(138, 101, 360)",4989022,126.6177401744,127.51456147154988
+20240510,runs/20240510_full_001/stage_runs/01_02_preprocessing_detection/02_detection/data/qc,138,"(138, 101, 360)",4989595,126.61816555998,127.51565240554987

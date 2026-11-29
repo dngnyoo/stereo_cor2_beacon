@@ -32,3 +32,29 @@ Real-data runners (`20101212`, `20240503`, `20240510`) require two local-only di
 ## 3. Portability Audit Notes
 - **Hardcoded `/home/aababc/stereo_cor2_ret`**: Existing experimental scripts (`run_d1e_*.py`, `run_d1f_d2_*.py`, `run_d2g_*.py`, etc.) define `REPO_ROOT = Path("/home/aababc/stereo_cor2_ret")`. On a new machine or ChatGPT Work container, update `REPO_ROOT = Path(__file__).resolve().parents[2]` (or symlink `/home/aababc/stereo_cor2_ret` to the cloned repo) if running real-data scripts.
 - **Historical `file:///` & `C:/Users/aabab/` Links**: Some earlier `REPORT.md` files inside `results/` contain historical provenance links to the original Windows/WSL workspace. They are preserved unmodified for provenance; all GitHub-committed files use repo-relative paths.
+
+## 4. D2-H/I/J preservation checkpoint
+
+Use the experiment reports for case definitions, runtime, tables, and WSL review paths. The baseline real-data and ST0 dependencies above still apply. Use a fresh experiment workspace or archive the existing D2-J date directories before regenerating. D2-J rejects pre-existing date output directories.
+
+~~~bash
+cd /home/aababc/stereo_cor2_ret
+export PYTHONPATH=. OPENBLAS_NUM_THREADS=1 MPLCONFIGDIR=/tmp/ret-mpl
+PY=/home/aababc/stereo_cor2_clean/.venv/bin/python
+"$PY" -m experiments.ret_tracking.run_d2h_synthetic_validation
+"$PY" -m experiments.ret_tracking.run_d2h_real_data_diagnostic
+"$PY" -m experiments.ret_tracking.run_d2i_patch_ownership 20101212 20240503 20240510
+"$PY" -m experiments.ret_tracking.summarize_d2i_patch_ownership
+"$PY" -m experiments.ret_tracking.render_d2i_visualization_v2 validate 20101212 20240503 20240510
+"$PY" -m experiments.ret_tracking.render_d2i_visualization_v2 export 20101212 20240503 20240510
+"$PY" -m experiments.ret_tracking.run_d2j_whole_cme_h2 20101212
+"$PY" -m experiments.ret_tracking.run_d2j_whole_cme_h2 20240503 20240510
+"$PY" -m experiments.ret_tracking.run_d2j_synthetic
+"$PY" -m experiments.ret_tracking.summarize_d2j_whole_cme_h2 20101212 20240503 20240510
+"$PY" -m experiments.ret_tracking.render_d2j_whole_cme_h2 20101212 20240503 20240510
+"$PY" -m pytest -v tests/{test_d2j_whole_cme_h2,test_d2i_patch_ownership,test_d2h_curved_gaussian,test_d2g_gaussian_fitting,test_d1f_and_d2,test_d1e_best_static,test_d1d_differential,test_d1_score_volume,test_st3_multi_surface_family,test_st2_cross_pa_association,test_st1_velocity_aligned,test_ret_v2_time,test_ret_patch_association}.py
+~~~
+
+The recorded suite finished with 81 passes and one pre-existing filesystem failure. The downstream adapter test attempts to write pipeline.log through the local runs symlink into protected main. Keep protected main read-only for reproducibility.
+
+The repository includes three root reports, the corrected-visualization audit, and selected quantitative tables. Some report links point to local-only diagnostics. The artifact manifest records which files are checkpointed and provides SHA-256 for the retained local artifacts. The corrected D2-I static reference validation needs the sibling protected main source tree. D2-J uses the D2-I fitted seeds, masks and track data, so regenerate D2-I first when those local arrays are unavailable.

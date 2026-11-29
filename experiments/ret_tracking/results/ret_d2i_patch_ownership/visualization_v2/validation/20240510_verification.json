@@ -1,0 +1,9 @@
+{
+  "pair": 134,
+  "rd_panels": 6,
+  "pixels": 65536,
+  "detected": 153,
+  "identical_mask_rd_rgba_extent": true,
+  "identical_patch_vertices_and_rings": true,
+  "identical_rd_reference_interpolation": true
+}
