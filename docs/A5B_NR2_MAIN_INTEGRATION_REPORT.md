@@ -1,0 +1,7 @@
+# A5b-NR2 integration notes
+
+Base main: `c3de6e322c551d5162e26dce44b0ea0c432f48a2`. Source: `experiment/a5b` (tracker and scoring blobs copied unchanged). Adds the selectable `a5b_nr2` method without changing standard default `a5b` or detector/gates/recovery algorithms. Effective ownership beta is 1.0, not 0.5. Evidence score is `(C*A*K*D)**0.25`; contested distance is circular angular distance divided by PA width (with minimum) times score to beta. C is spatial continuity, A angular consistency, K causal radial prediction consistency and D detection score excess. The inherited tracker reconstructs its patch score with partition index 14 (not an exact D4 interpolated P95); preserved for reference parity, not silently corrected.
+
+Use `python -m cme_pipeline run-standard --config configs/20101212_full_nr2.yaml --until validation --run-name demo_20101212_nr2_001 --visualize off`. For saved detection use `--input-run PATH --until tracking` with a matching standard config. `track-data --method a5b_nr2` is also selectable. NR2 writes normalized candidate diagnostics. Existing A5b method and config defaults remain intact.
+
+Validation pending: run scoring and tracker tests, existing regression suite, A5b before/after bitwise comparison and NR2 experiment reference comparison on 20101212, 20240503, 20240510, followed by full downstream replay. GitHub connector cannot run local WSL FITS experiments. No accuracy improvement is asserted. Do not merge until these checks pass.

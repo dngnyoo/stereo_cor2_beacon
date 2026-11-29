@@ -222,12 +222,12 @@ def parse_args() -> argparse.Namespace:
     compare_parser.add_argument("--output-dir", default=None)
 
     track_parser = subparsers.add_parser(
-        "track-data", help="Run availability-aware A3/A4/A5b tracking on live C0/C3 detection."
+        "track-data", help="Run availability-aware A3/A4/A5b/A5b-NR2 tracking on live C0/C3 detection."
     )
     track_parser.add_argument("--detection-dir", required=True)
     track_parser.add_argument("--config", default=None,
                               help="Optional YAML with tracking and pre-size settings")
-    track_parser.add_argument("--method", choices=("a3", "a4", "a5b"), default="a5b")
+    track_parser.add_argument("--method", choices=("a3", "a4", "a5b", "a5b_nr2"), default="a5b")
     track_parser.add_argument("--date", required=True, help="Analysis YYYYMMDD")
     track_parser.add_argument("--run-name", default=None)
     track_parser.add_argument("--visualize", action=argparse.BooleanOptionalAction,
@@ -629,6 +629,10 @@ def main() -> None:
             "config_path": str(Path(args.config).resolve()) if args.config else None,
             "status": "TRACKING_READY_DOWNSTREAM_NOT_RUN",
         }, indent=2))
+        if args.method == "a5b_nr2":
+            output.normalized_candidate_scores_df.to_csv(
+                ctx.tables_dir / "normalized_candidate_scores.csv", index=False
+            )
         print(f"Tracking outputs: {ctx.run_dir}")
         print("Status: TRACKING_READY_DOWNSTREAM_NOT_RUN")
         if args.visualize and args.method == "a5b":

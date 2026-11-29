@@ -59,7 +59,7 @@ class FullStandardOrchestrationTests(TestCase):
             cfg = self._config(folder)
             root = Path(folder) / "full"
             calls = []
-            def prep(config, *, until, run_dir, visualize):
+            def prep(config, *, until, run_dir, visualize, p16_visualize=None):
                 self.assertEqual(until, "detection")
                 self.assertEqual(visualize, "off")
                 Path(run_dir).mkdir()
