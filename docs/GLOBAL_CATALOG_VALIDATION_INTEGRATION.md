@@ -41,3 +41,13 @@ not empty observations. No interpolation of missing own bins; MVCC interpolation
 Full-envelope raster IoU, shared-support IoU, band IoU and signed MVCC-minus-Ours radial errors
 are distinct diagnostics, not pixel ground truth. Existing Stage 09 behavior unchanged when disabled.
 312 tests passed at prior checkpoint 735e058; new profile tests and real Stage 09 run pending.
+
+## Optional Stage 09 time/PA and global visualization
+Set validation.event_time_pa: {gottingen_csv: /absolute/path/to/normalized.csv, tolerance_min: 120, max_pa_deg: 30, gottingen_display_tolerance_sec: 1800}.
+Göttingen is supplementary, not a member of validation.catalogs (which selects existing angular evaluators).
+All ten catalog pairs have time/PA status rows; Göttingen strict and multi-PA sensitivity are separate.
+No evaluable Göttingen references yield null agreement, not zero. Outside coverage is unavailable.
+Visualize sample/all produces global angular RD panels, separate angular/sector/profile score time series,
+and strict event time/PA agreement. Göttingen PA is displayed once at nearest eligible anchor.
+No spatial score for Göttingen. No cross-day matching in daily mode. Phase A targeted tests: 45 passed.
+Phase B tests and real stage runs pending.

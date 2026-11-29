@@ -21,7 +21,7 @@ KEYS = {"SEEDS": ("seeds_frames_csv",), "CACTus": ("cactus_events_csv",),
 OPTIONS = {"method", "catalogs", "visualization", "seeds_frames_csv",
            "cactus_events_csv", "mvcc_frames_csv", "mvcc_events_csv",
            "max_time_delta_sec", "min_mean_iou", "min_common_frames",
-           "cactus_min_iou", "mvcc_max_time_delta_sec", "mvcc_min_mean_iou", "acquisition", "mvcc_assume_ht_rsun_deg", "global_frames", "global_profiles"}
+           "cactus_min_iou", "mvcc_max_time_delta_sec", "mvcc_min_mean_iou", "acquisition", "mvcc_assume_ht_rsun_deg", "global_frames", "global_profiles", "event_time_pa"}
 MATCH_COLUMNS = ["catalog", "catalog_event_id", "event_id", "angular_iou", "metric"]
 
 
@@ -34,6 +34,8 @@ def parameters(config):
     settings_for(settings)
     from cme_pipeline.standard_profile_validation import profile_settings
     profile_settings(settings)
+    from cme_pipeline.standard_time_pa_validation import time_pa_settings
+    time_pa_settings(settings)
     if not isinstance(settings.get("mvcc_assume_ht_rsun_deg",False),bool):
         raise ValueError("mvcc_assume_ht_rsun_deg must be boolean")
     catalogs = settings.get("catalogs")
@@ -172,6 +174,12 @@ def execute_external(config, *, input_run, until, run_dir, visualize=None):
         profile_result=evaluate_profiles(seg,global_result[0],global_paths.get('MVCC'),settings,float(config.data['catalog']['rsun_px']))
         if profile_result[1]['sources']:
             sources['MVCC'].update(profile_result[1]['sources'])
+    time_result=None
+    if settings.get('event_time_pa') is not None:
+        from cme_pipeline.standard_time_pa_validation import evaluate_time_pa
+        time_result=evaluate_time_pa(pd.read_csv(frames_file),global_paths,date,settings)
+        if time_result[3]['sources']:
+            sources['Gottingen']=time_result[3]['sources']
     # No scientific output is written before all available references validate.
     initialize_run(output,config.data,_revision(),{
         "mode":"explicit_input_run","input_run":str(parent),"input_stage":"catalog",
@@ -211,12 +219,21 @@ def execute_external(config, *, input_run, until, run_dir, visualize=None):
         table.to_csv(path,index=False)
         outputs['global_profile_scores']=path
         summary['global_profiles']=report
+    if time_result is not None:
+        for name,table in zip(('event_time_pa_summary','event_time_pa_pairs','gottingen_input_audit'),time_result[:3]):
+            path=ctx.tables_dir/(name+'.csv')
+            table.to_csv(path,index=False)
+            outputs[name]=path
+        summary['event_time_pa']=time_result[3]
     summary_path.write_text(json.dumps(summary,indent=2,allow_nan=False)+"\n")
     outputs.update(catalog_matches=match_path,evaluation_metrics=summary_path)
     if mode!="off":
         from cme_pipeline.external_validation_visualization import render
         outputs.update(render(config,seg_root,observations,results,reports,sources,frames_file,
                               output/"09_validation/visualizations",mode))
+        if global_result is not None or time_result is not None:
+            from cme_pipeline.standard_global_report import render_global
+            outputs.update(render_global(config,seg_root,observations,pd.read_csv(frames_file),global_paths,global_result,profile_result,time_result,output/"09_validation/visualizations/global",mode))
     complete_stage(output,"validation",{"parent_run":str(parent),
         "height_time":meta["outputs"]["height_time"]["path"]},
         _stage_outputs(output,outputs),"external_catalogs:independent_angular_iou",settings)
