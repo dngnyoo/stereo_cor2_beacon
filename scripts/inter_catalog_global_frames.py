@@ -40,29 +40,44 @@ def global_score(a,b,rmin,rmax):
 def groups(x):
     return {t:g[["cpa","width","height"]].to_numpy(float) for t,g in x.groupby("stamp")}
 
-def evaluate(left,right,obs,tol,rmin,rmax,days):
-    """Reference-positive timeline; no assumption of catalog negative observations."""
+def evaluate(left,right,obs,tol,rmin,rmax,days,*,assume_catalog_absence=False,right_obs=None):
+    """Union of detections on aligned observations; optional report-absence proxy."""
+    from bisect import bisect_left
     l,r=groups(left),groups(right)
-    # For external/external, use observed positive timestamps on both sides only.
-    # For Ours/external, left timeline is independently recorded eligible observations.
-    lt=pd.DataFrame({"stamp":sorted(obs if obs is not None else l)})
-    rt=pd.DataFrame({"stamp":sorted(r)})
-    rt=rt.loc[rt.stamp.map(lambda t:t.strftime("%Y%m%d") in days).astype(bool)].reset_index(drop=True)
-    lt=lt.loc[lt.stamp.map(lambda t:t.strftime("%Y%m%d") in days).astype(bool)].reset_index(drop=True)
+    def timeline(values):
+        return pd.DataFrame({"stamp":[t for t in sorted(values) if t.strftime("%Y%m%d") in days]})
+    lt=timeline(obs if obs is not None else l)
+    rt=timeline(right_obs if right_obs is not None else r)
     matched=align(lt,rt,tol)
+    la,ra=list(lt.stamp),list(rt.stamp)
+    def nearby(t,values):
+        i=bisect_left(values,t)
+        return any(abs((t-values[j]).total_seconds())<=tol for j in (i-1,i) if 0<=j<len(values))
     out=[]
+    def score(t,u,x,y,policy,dt=None):
+        rec=dict(stamp_a=str(t) if t is not None else None,stamp_b=str(u) if u is not None else None,
+                 delta_sec=dt,events_a=len(x),events_b=len(y),observation_policy=policy)
+        if not len(x) and not len(y):
+            out.append(dict(rec,status="BOTH_EMPTY"));return
+        try:
+            z=global_score(x,y,rmin,rmax)
+            out.append(dict(rec,status="SCORED",**z))
+        except ValueError as exc:out.append(dict(rec,status="INVALID_ANGLE",reason=str(exc)))
     for i,j,dt in matched:
         t,u=lt.stamp.iloc[i],rt.stamp.iloc[j]
-        x,y=l.get(t,[]),r[u]
-        rec=dict(stamp_a=str(t),stamp_b=str(u),delta_sec=dt,events_a=len(x),events_b=len(y))
-        try:out.append(dict(rec,status="SCORED",**global_score(x,y,rmin,rmax)))
-        except ValueError as exc:out.append(dict(rec,status="INVALID_ANGLE",reason=str(exc)))
+        score(t,u,l.get(t,[]),r.get(u,[]),"ALIGNED_TIMESTAMPS",dt)
     used={j for i,j,dt in matched}
     for j,t in enumerate(rt.stamp):
-        if j not in used:out.append(dict(stamp_b=str(t),events_b=len(r[t]),status="NO_ALIGNED_OBSERVATION"))
+        if j in used:continue
+        if assume_catalog_absence and obs is None and len(r.get(t,[])) and not nearby(t,la):
+            score(None,t,[],r[t],"ASSUMED_A_REPORT_ABSENT")
+        else:out.append(dict(stamp_b=str(t),events_b=len(r.get(t,[])),status="NO_ALIGNED_OBSERVATION"))
     used_left={i for i,j,dt in matched}
     for i,t in enumerate(lt.stamp):
-        if i not in used_left:out.append(dict(stamp_a=str(t),events_a=len(l.get(t,[])),status="REFERENCE_OBSERVATION_UNKNOWN"))
+        if i in used_left:continue
+        if assume_catalog_absence and right_obs is None and len(l.get(t,[])) and not nearby(t,ra):
+            score(t,None,l[t],[],"ASSUMED_B_REPORT_ABSENT")
+        else:out.append(dict(stamp_a=str(t),events_a=len(l.get(t,[])),status="REFERENCE_OBSERVATION_UNKNOWN"))
     return out
 
 def main(argv=None):
@@ -73,6 +88,9 @@ def main(argv=None):
     p.add_argument("--legacy-run",type=Path)
     p.add_argument("--date",help="Restrict evaluation to YYYYMMDD")
     p.add_argument("--eligible-pairs-csv",type=Path,help="Explicit verified eligible RD pair_index list, required with legacy run")
+    p.add_argument("--absence-policy",choices=["report-union","verified-only"],default="report-union",help="Report-union treats unreported events on available dates as empty, not verified negatives")
+    p.add_argument("--seeds-observations-csv",type=Path,help="Independent eligible UTC timestamp list (stamp column)")
+    p.add_argument("--mvcc-observations-csv",type=Path,help="Independent eligible UTC timestamp list (stamp column)")
     p.add_argument("--frame-tolerance-sec",type=float,default=60)
     p.add_argument("--rmin",type=float,default=2.7)
     p.add_argument("--rmax",type=float,default=15)
@@ -121,22 +139,34 @@ def main(argv=None):
         m=m[m.pair_index.isin(allowed)];obs=set(m.stamp)
         tables["Ours"]=convert_height_origin(x[x.pair_index.isin(allowed)].assign(cpa=x.cpa_deg,width=x.angular_width_deg,height=x.front_rsun),"center")
         record(a.eligible_pairs_csv)
-    jobs=[("SEEDS","MVCC",None,available["SEEDS"]&available["MVCC"])]
+    timelines={}
+    for name,path in (("SEEDS",a.seeds_observations_csv),("MVCC",a.mvcc_observations_csv)):
+        if path:
+            record(path)
+            stamps=pd.to_datetime(pd.read_csv(path).stamp,utc=True)
+            if stamps.isna().any() or stamps.duplicated().any():raise ValueError("Invalid observation timeline")
+            timelines[name]=set(stamps)
+            if not set(tables[name].stamp).issubset(timelines[name]):raise ValueError(f"{name} timeline missing reported timestamps")
+    jobs=[("SEEDS","MVCC",timelines.get("SEEDS"),available["SEEDS"]&available["MVCC"])]
     if obs is not None:jobs.extend(("Ours",n,obs,available[n]) for n in ("SEEDS","MVCC"))
     results=[];summaries=[]
     for l,r,o,days in jobs:
         if a.date:days=days&{a.date}
-        rows=evaluate(tables[l],tables[r],o,a.frame_tolerance_sec,a.rmin,a.rmax,days)
+        rows=evaluate(tables[l],tables[r],o,a.frame_tolerance_sec,a.rmin,a.rmax,days,assume_catalog_absence=a.absence_policy=="report-union",right_obs=timelines.get(r))
         results.extend(dict(catalog_a=l,catalog_b=r,**v) for v in rows)
         df=pd.DataFrame(rows);summary=dict(catalog_a=l,catalog_b=r,common_days=len(days),status_counts=df.status.value_counts().to_dict() if len(df) else {})
         for k in ("angular_iou","region_iou"):
             v=df[k].dropna() if k in df else pd.Series(dtype=float)
             summary["mean_"+k]=float(v.mean()) if len(v) else None
             summary["n_"+k]=len(v)
+        summary["observation_policy_counts"]=df.observation_policy.value_counts().to_dict() if "observation_policy" in df else {}
+        for k in ("angular_iou","region_iou"):
+            v=df.loc[df.observation_policy.eq("ALIGNED_TIMESTAMPS"),k].dropna() if k in df and "observation_policy" in df else pd.Series(dtype=float)
+            summary["aligned_only_mean_"+k]=float(v.mean()) if len(v) else None
         summaries.append(summary)
     a.output.mkdir(parents=True,exist_ok=False)
     pd.DataFrame(results).to_csv(a.output/"global_frame_scores.csv",index=False)
-    (a.output/"summary.json").write_text(json.dumps(dict(results=summaries,sources=sources,parameters={k:str(v) for k,v in vars(a).items()},limitations="Reference-positive aligned frames only. External/external requires both positive timestamps; catalog absence is not verified negative. Ours empty eligible frame is zero when reference positive. Sector envelope proxy; no mask ground truth."),indent=2,allow_nan=False)+"\n")
+    (a.output/"summary.json").write_text(json.dumps(dict(results=summaries,sources=sources,parameters={k:str(v) for k,v in vars(a).items()},limitations="Report-union is a catalog reporting agreement proxy: absent report on available date is assumed empty, not verified observation. Explicit observation timelines override this assumption; unaligned known observations excluded. Both empty excluded. Sector envelope proxy; no mask ground truth."),indent=2,allow_nan=False)+"\n")
     print(json.dumps(summaries,indent=2))
 
 if __name__=="__main__":main()
