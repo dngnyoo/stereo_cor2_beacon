@@ -62,12 +62,15 @@ def evaluate_profiles(seg, global_rows, paths, settings, rsun):
     geometry = settings_for(settings)
     rmin,rmax = geometry["rmin"],geometry["rmax"]
     track = seg.size_gate_output.birth_gate_output.association_output.tracking_output
-    if not np.isfinite(rsun) or rsun <= 0:
+    radii = np.asarray(rsun, dtype=float)
+    if radii.ndim == 0:
+        radii = np.full(len(track.manifest_df), float(radii))
+    if radii.shape != (len(track.manifest_df),) or not np.isfinite(radii).all() or np.any(radii <= 0):
         raise ValueError("Invalid catalog solar radius")
     pa = np.asarray(track.geometry.pa_raster,float)
-    rad = np.asarray(track.geometry.radius_raster,float)/rsun
+    rad_px = np.asarray(track.geometry.radius_raster,float)
     masks = seg.final_pixel_segmentation_union
-    if pa.shape != rad.shape or masks.shape != (len(track.manifest_df),*pa.shape) or not np.isfinite(pa).all() or not np.isfinite(rad).all():
+    if pa.shape != rad_px.shape or masks.shape != (len(track.manifest_df),*pa.shape) or not np.isfinite(pa).all() or not np.isfinite(rad_px).all():
         raise ValueError("Invalid saved profile geometry")
     positions = {int(v):i for i,v in enumerate(track.manifest_df.pair_index)}
     rows = []
@@ -89,6 +92,7 @@ def evaluate_profiles(seg, global_rows, paths, settings, rsun):
         selected = pd.DataFrame()
     for row in selected.itertuples():
         i = positions[int(row.pair_index)]
+        rad = rad_px / radii[i]
         fc = track.frame_cache[i]
         if int(fc["pair_idx"]) != int(row.pair_index):
             raise ValueError("Frame cache identity mismatch")
