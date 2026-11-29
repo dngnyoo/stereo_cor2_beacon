@@ -164,7 +164,8 @@ def run_detection(preprocessed_dir: str | Path, *, method: str = "c3",
                   outer_floor_outer_px: float = 116.0,
                   absolute_p04_floor: float | None = None,
                   score_mode: str = "abs",
-                  output_dir: str | Path | None = None) -> Path:
+                  output_dir: str | Path | None = None,
+                  evaluation_start_date: str | None = None) -> Path:
     """Compute C0, C3 or D4 on saved RD, preserving C3 behavior.
 
     D4 shares the C3 hierarchy and adds an absolute P04 score lower bound. All methods
@@ -211,6 +212,11 @@ def run_detection(preprocessed_dir: str | Path, *, method: str = "c3",
         raise ValueError("RD manifest and image count mismatch")
     if requested_date is None:
         requested_date = str(metadata.get("requested_date", manifest[-1]["date_str"]))
+    if evaluation_start_date is not None:
+        from cme_pipeline.data_preparation import validate_date
+        evaluation_start_date = validate_date(evaluation_start_date)
+        if evaluation_start_date > validate_date(requested_date):
+            raise ValueError("Evaluation start exceeds end")
     out = Path(output_dir).resolve() if output_dir is not None else (
         folder.parent / f"detection_{method}_{denoiser}")
     if out.exists():
@@ -324,7 +330,9 @@ def run_detection(preprocessed_dir: str | Path, *, method: str = "c3",
         rows.append({
             "pair_index": item["pair_index"], "end_time": item["end_time"],
             "analysis_date": requested_date,
-            "in_requested_date": current.strftime("%Y%m%d") == requested_date,
+            "in_requested_date": (evaluation_start_date <= current.strftime("%Y%m%d") <= requested_date
+                                  if evaluation_start_date is not None
+                                  else current.strftime("%Y%m%d") == requested_date),
             "status": status, "usable_detection": status == "VALID",
             "denoiser": denoiser, "detector": method, "score_mode": score_mode,
             "active_fraction_pre": active_fraction_pre,
@@ -356,6 +364,8 @@ def run_detection(preprocessed_dir: str | Path, *, method: str = "c3",
         "score_mode": score_mode,
         "t24_mad_multiplier": t24_mad_multiplier,
         "requested_date": requested_date,
+        **({"evaluation_start_date": evaluation_start_date,
+            "evaluation_end_date": requested_date} if evaluation_start_date is not None else {}),
         "input_dir": str(folder),
         "frames": len(rows),
         "valid_requested_frames": sum(r["status"] == "VALID" and r["in_requested_date"] for r in rows),
