@@ -39,13 +39,13 @@ def run(detection_dir, metrics_csv, output_dir, *, cutoff=1.5, date=None):
     if not (len(manifest) == len(summary)):
         raise ValueError("Manifest/summary length mismatch")
     if not (np.array_equal(manifest.pair_index.to_numpy(),summary.pair_index.to_numpy())
-            and np.array_equal(pd.to_datetime(manifest.end_time,utc=True).to_numpy(),
-                               pd.to_datetime(summary.end_time,utc=True).to_numpy())):
+            and np.array_equal(pd.to_datetime(manifest.end_time,utc=True,format="ISO8601").to_numpy(),
+                               pd.to_datetime(summary.end_time,utc=True,format="ISO8601").to_numpy())):
         raise ValueError("D4 and RD manifest timestamps or pair IDs mismatch")
-    is_day = pd.to_datetime(manifest.end_time,utc=True).dt.strftime("%Y%m%d").eq(day).to_numpy()
+    is_day = pd.to_datetime(manifest.end_time,utc=True,format="ISO8601").dt.strftime("%Y%m%d").eq(day).to_numpy()
     all_context = "evaluation_start_date" in meta
     if all_context:
-        stamps = pd.to_datetime(manifest.end_time, utc=True).dt.strftime("%Y%m%d")
+        stamps = pd.to_datetime(manifest.end_time, utc=True,format="ISO8601").dt.strftime("%Y%m%d")
         is_day = stamps.between(meta["evaluation_start_date"], day).to_numpy()
     scope = np.ones(len(manifest), dtype=bool) if all_context else is_day
     eval_pairs = set(manifest.loc[scope,"pair_index"].astype(int))
