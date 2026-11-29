@@ -43,3 +43,13 @@ runs/cor2a_20101212/
 ```
 
 See [README.md](README.md) for details and [Run/data layout](docs/RUN_DATA_LAYOUT.md) for storage and migration.
+
+## Optional A5b-NR2 standard tracking
+
+The standard A5b default is unchanged. To select the experimental research tracker, use `tracking.method: a5b_nr2` and `tracking.parameters.score_weight_beta: 1.0` in a standard YAML. Example:
+
+```bash
+python -m cme_pipeline run-standard --config configs/20101212_full_nr2.yaml --until validation --run-name demo_20101212_nr2_001 --visualize off
+```
+
+See [NR2 integration notes](docs/A5B_NR2_MAIN_INTEGRATION_REPORT.md) for validation status and limitations.
