@@ -1,0 +1,33 @@
+{
+  "checkpoint": "dc3037178906540e132212241dc6a2bb78ec7221",
+  "verified_artifacts": 1400,
+  "verified_regressions": 56,
+  "primary_lambdas": [
+    0.0,
+    0.0001,
+    0.0003,
+    0.001,
+    0.003,
+    0.01,
+    0.03,
+    0.1,
+    0.3,
+    1.0
+  ],
+  "secondary_lambdas": [
+    0.0,
+    0.003,
+    0.03,
+    0.3
+  ],
+  "secondary_projections_models": [
+    [
+      "max",
+      "M1"
+    ],
+    [
+      "sum",
+      "M2"
+    ]
+  ]
+}

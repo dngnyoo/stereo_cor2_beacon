@@ -1,0 +1,42 @@
+{
+  "source_revision": "dc3037178906540e132212241dc6a2bb78ec7221",
+  "day": "20240503",
+  "projection": "sum",
+  "model": "M1",
+  "lambdas": [
+    0.0,
+    0.0001,
+    0.0003,
+    0.001,
+    0.003,
+    0.01,
+    0.03,
+    0.1,
+    0.3,
+    1.0
+  ],
+  "optimization_budget": 110,
+  "d19_exact_parity": true,
+  "sha256": {
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d8_spatiotemporal_evidence_volume/v02/20240503/evidence_volume.npz": "f5f6fda7b03492079250459f0caf510e59870f1fa40a380b0ef89467a3335365",
+    "/home/aababc/stereo_cor2_ret/runs/20240503_full_002/stage_runs/01_02_preprocessing_detection/02_detection/data/qc/detection_metadata.json": "a03389f0dd99974652cbac49ef2a81f66e79a71d4942e39912965fda39811d85",
+    "/home/aababc/stereo_cor2_ret/runs/20240503_full_002/stage_runs/01_02_preprocessing_detection/02_detection/data/qc/patch_state_p04.npy": "b0523db37dd596ec8a13d44116dc5f29a9e8138e44a6916ef5d0b61788b50e1f",
+    "/home/aababc/stereo_cor2_ret/runs/20240503_full_002/stage_runs/01_02_preprocessing_detection/02_detection/data/qc/frame_detection_summary.csv": "a5b67583e2c95537a620378aeba2c9502c69d079905a8cea1ca9a23f9289ba7c",
+    "/home/aababc/stereo_cor2_clean/runs/20240503_full_002/stage_runs/01_02_preprocessing_detection/01_preprocessing/data/acquisition/preprocessed/01_rd_manifest.csv": "c8ef75f309ff7d06e0dc825a798251f3565c1eda66485d77d4b2a24aa85305c9",
+    "/home/aababc/stereo_cor2_clean/runs/20240503_full_002/stage_runs/01_02_preprocessing_detection/01_preprocessing/data/acquisition/preprocessed/north_up_RD_DNs_per_second.npy": "645ba8d7e6699b8718138839c9bbd1eadc5323922d6d74aecca556fdb0e52056",
+    "/home/aababc/stereo_cor2_clean/runs/20240503_full_002/stage_runs/01_02_preprocessing_detection/01_preprocessing/data/acquisition/preprocessed/north_up_pair_valid_masks.npy": "a379e0804ffe47ca0bfb35097762e782c9aba8f0a02ba3ca223489f9abd8b3a5",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d19_loss_model_selection/v01/20240503/sum/M1/L0/parameters.csv": "1198f0e7fd93aee38e07fdd4158eba2edd893b8f88990be5b210c0ee27940486",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d19_loss_model_selection/v01/20240503/sum/M1/L0/fit_and_ownership.npz": "0d8302aa7df178403602fa93312d903d48d4963877526e0a089d080b89bea091",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d19_loss_model_selection/v01/20240503/sum/M1/L0/loss_curve.csv": "a864545b7b4c9b90a467112101001d72c9d7df043f73de8f2efe70bd3ca5ca33",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d19_loss_model_selection/v01/artifacts.sha256": "ef48d0c8acf4156dba81952dbc799efc5f9ffa17a4e2ffd7ba6322a0dab0ab93",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d18_pa_time_model_fitting/v01/20240503/observations.csv": "7da12b4085770c016ef4f0e3dbfbe989ef60aed1340f4e80d445641420dce937",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_raw_evidence_projections/v01/20240503/projections.npz": "41f83ad07ea80a3c983f82fe816c6acb1b9fd8fd8bd8bcf6e06137b070c0d7db",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/run_d20_overlap.py": "38330614b4ba2542cd2d72372c0717ddf0b83f11927b6ef8f8d4765dcb3d7389",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/pa_time_overlap.py": "33b055241c66eaf97c7b07615c31add6b364e9efd55719c1cf40cca6d20867d3",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/run_d19_loss_selection.py": "64e7ae89926c5a9567cd49243e8245abea2189d6d9b4db914bea9e6eb40cd8c0",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/pa_time_model.py": "5518cb6a9365a3ece8c894e7ad231218b22c7455867669252be53a72d146432e",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/d2i_patch_assignment.py": "073a4714af4e31e99d6a4a404ecde8e878d7a699e92e3b79e22b6dd34b28cbf4"
+  },
+  "seconds": 479.77777114801574,
+  "peak_rss_mib": 404.55859375
+}
