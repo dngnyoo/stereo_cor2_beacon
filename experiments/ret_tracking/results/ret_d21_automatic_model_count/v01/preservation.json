@@ -1,0 +1,6 @@
+{
+  "d20": "7c01a5d4782668f75c134fdb548e1380bbc039cc",
+  "verified_artifacts": 5300,
+  "passed_regressions": 61,
+  "warmup": "Included in original inputs and fitting, excluded from target exports"
+}
