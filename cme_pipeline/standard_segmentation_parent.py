@@ -50,7 +50,7 @@ def resolve_recovery_parent(config, input_run):
         raise ValueError("Input Run has no completed Recovery stage")
     stage = verify_stage(root, "recovery")
     method = config.method("recovery")
-    if method not in ("signed_dynamic_pa", "identity", "signed_dynamic_pa_a5b_ownership") or stage["implementation"] != method + ":apply_after_gates":
+    if method not in ("signed_dynamic_pa", "identity", "signed_dynamic_pa_a5b_ownership", "signed_dynamic_pa_a5b_ownership_optimized") or stage["implementation"] != method + ":apply_after_gates":
         raise ValueError("Saved Recovery method differs from requested method")
     old = json.loads((root / "config_snapshot.json").read_text())
     if str(old["experiment"]["date"]) != str(config.data["experiment"]["date"]):
