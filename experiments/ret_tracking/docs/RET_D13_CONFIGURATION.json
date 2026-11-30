@@ -1,0 +1,76 @@
+{
+  "revision": "8365d3d150eeb62d309600855f9e7587252c575e",
+  "verified_d12": "eb7db2dbacbd6c2dfd3a5a1c1f47cf51c51e8421",
+  "primary": "F1_S1_R2",
+  "levels": [
+    0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1
+  ],
+  "seed_settings": [
+    [
+      0.8,
+      3,
+      12
+    ],
+    [
+      0.9,
+      3,
+      12
+    ],
+    [
+      0.8,
+      3,
+      30
+    ]
+  ],
+  "causal_levels": [
+    0.2,
+    0.5,
+    0.8
+  ],
+  "relative_min": 0.2,
+  "ambiguity_margin": 0.05,
+  "hashes": {
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/region_experiment.py": "3043e90e96b796fdbed316bab92fc9e10f919d85499c30e53b34aa86a70bb9ee",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/fuzzy_connectivity.py": "e0ef354a2f1366821635d06ac4872de8d7aee6009098d718a51457f1675ac901",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/region_fuzzy_policy.py": "fde7533517ca84b8b2d34759198565ed9f65d515acec7a4b43941c9cd3b44cac",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/region_fuzzy_figures.py": "76b20430e097e70a83ba6b93b511ca21d34b0a0d035d4ff12ae86627204f7c22",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/ret_experiment.py": "7203fa61de411b552b5253f75435273e51e8c4c40553fc91f15475b439b0dacd",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/region_connectivity.py": "49f84b38283faa8783b32203bacdc018218eb6e43d4df6bdcd856098f9d91ea5",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/local_motion.py": "bd46f6bdc0bab98354a37a84cc40214281f2a4799ee56ba49378b5bb1370298e",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d12_local_motion_coherence/v02/artifacts.sha256": "e63538d2c3aa75b4f864dee179371a0edc711157510a89ace5b4035f0aa72861",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d11_spatiotemporal_region_tracking/v02/artifacts.sha256": "c5032d8dca73cc5b69cf469c0919c2b5e90cb6c06cddba6893399bd9debd24ee",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d9_spatiotemporal_ridge_tracking/v01/r1_path_points.csv": "0f5eda96bf32d7c25c66dd6a9cb756aef8a84089232a908b65e4d8fca3e40138",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d9_spatiotemporal_ridge_tracking/v01/path_summary.csv": "1b6ba2a8b10941acd357d5f70ea03946aa2db5fa838f6fca22e5c83be224af88",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d8_spatiotemporal_evidence_volume/v02/20101212/evidence_volume.npz": "93f2817debdcb0174ad4cb02df8839669c95e928453f0afbad23b696e451b408",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d10_motion_supported_angular_evidence/v04/20101212/motion_supported_evidence.npz": "c9346cf532f30afc4d9a4cb0860d50b9298e8ca7e48a7afe2dfac79766b50aa1",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d12_local_motion_coherence/v02/20101212/retrospective_temporal_candidates.npz": "58e7bb92f48bcc7ad326cc8cf5a5645ff9d701d165058d437d2812e435d94e48",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d12_local_motion_coherence/v02/20101212/causal_temporal_candidates.npz": "b3c8db0d3d85cacbadcc5e0e311a1c2699d674918674b3f9b9ca6b8b3d4936b4",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d8_spatiotemporal_evidence_volume/v02/20240503/evidence_volume.npz": "f5f6fda7b03492079250459f0caf510e59870f1fa40a380b0ef89467a3335365",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d10_motion_supported_angular_evidence/v04/20240503/motion_supported_evidence.npz": "085b19459d96d44aef5a67b5d3ff40dce571521a75f270cee437896beb46fabc",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d12_local_motion_coherence/v02/20240503/retrospective_temporal_candidates.npz": "bb2c560ee7bfca72c34780fc51a0fe2cb773660ce6b16d6fe8140002020b4863",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d12_local_motion_coherence/v02/20240503/causal_temporal_candidates.npz": "c7ecb13c8748d01571ed52c2e84eb54ce0bf96db3a8731860cb24465aa6e2192",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d8_spatiotemporal_evidence_volume/v02/20240510/evidence_volume.npz": "307a9dafa6ffc0a3835afbdb3afabe2a3a8f812797d5f067d0f0fde4df9deac4",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d10_motion_supported_angular_evidence/v04/20240510/motion_supported_evidence.npz": "3a9aa13ac7f04c180b366f0e89c1d749093db72bc14dfd7d6919bbac924062af",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d12_local_motion_coherence/v02/20240510/retrospective_temporal_candidates.npz": "a8b097f757aa4452c6447d62ddadcab0d314f8fb465544bf40b50eace614a85d",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d12_local_motion_coherence/v02/20240510/causal_temporal_candidates.npz": "19da979cf20fda3dbc1bdaf0767efa49a19d583b3a776475feec147a3d4db499",
+    "/home/aababc/stereo_cor2_clean/cme_pipeline/stages/segmentation/visualization.py": "bb8fa3061b6c6bfef058268f5c7ff72c4437a8b1ca93ef83959570d52d55077e",
+    "/home/aababc/stereo_cor2_clean/cme_pipeline/tracking_comparison.py": "1aeb6dc8364e1ce1f2d6653d3d607ff69466ae6ddd13adae3ea9e3901f634948"
+  },
+  "reproduction": [
+    "python -m experiments.ret_tracking.ret_experiment regions --policy fuzzy --run-id v02 --stage synthetic",
+    "python -m experiments.ret_tracking.ret_experiment regions --policy fuzzy --run-id v02 --stage 20101212",
+    "python -m experiments.ret_tracking.ret_experiment regions --policy fuzzy --run-id v02 --stage 20240503",
+    "python -m experiments.ret_tracking.ret_experiment regions --policy fuzzy --run-id v02 --stage 20240510",
+    "python -m experiments.ret_tracking.ret_experiment regions --policy fuzzy --run-id v02 --stage assemble"
+  ]
+}
