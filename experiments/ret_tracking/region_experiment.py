@@ -293,7 +293,7 @@ def synthetic(folder, policy="direct"):
            "brightness variation","slow repeated bins","rapid outward","separated independent",
            "nearby independent","weak bridge","same PA independent","sequential same PA","stationary",
            "inward","noise","wrap","temporary missing","long gap","different PA velocities")
-    if policy in ("coherence","fuzzy","direct_fuzzy","velocity"):
+    if policy in ("coherence","fuzzy","direct_fuzzy","velocity","relationships"):
         cases += ("accelerating", "decelerating", "brightness decay", "brightness increase",
                   "weak near strong", "redundant bridge", "correlated noise", "persistent tails")
     if policy=="direct_fuzzy":
@@ -302,12 +302,14 @@ def synthetic(folder, policy="direct"):
     if policy=="velocity":
         from experiments.ret_tracking.region_velocity_policy import SYNTH_EXTRA
         cases += SYNTH_EXTRA
+    if policy=="relationships":
+        cases += ("narrow trailing","delayed trailing")
     rows=[]
     for case in cases:
         mapping={"slow repeated bins":"slow repeated bins","stationary":"stationary","inward":"inward",
                  "noise":"noise","sequential same PA":"sequential distinct","temporary missing":"temporary missing",
                  "long gap":"long gap","outer and trailing":"outer trailing","same PA independent":"outer trailing",
-                 "accelerating":"accelerating","weak near strong":"weak near strong","persistent tails":"persistent tails","identical projected evidence":"outer trailing","strong isolated peak":"noise","strong q background":"noise"}
+                 "accelerating":"accelerating","weak near strong":"weak near strong","persistent tails":"persistent tails","identical projected evidence":"outer trailing","strong isolated peak":"noise","strong q background":"noise","narrow trailing":"outer trailing","delayed trailing":"outer trailing"}
         times,r,p0,truth,available=d9.synth_scene(mapping.get(case,"constant"))
         p=np.zeros((len(times),360,len(r)),np.float32)
         current_truth=defaultdict(list)
@@ -337,6 +339,8 @@ def synthetic(folder, policy="direct"):
 
         else:
             angles=range(36,45) if case in ("wide PA","two angular peaks","angular expansion","brightness variation","different PA velocities") else (358,359,0,1) if case=="wrap" else (39,40,41)
+            if case in ("narrow trailing","delayed trailing"):
+                angles=range(35,46)
             for pa in angles:
                 for k,(center,amplitude) in enumerate(truth):
                     event=k+1 if case in ("same PA independent","sequential same PA","identical projected evidence") else 1
@@ -344,6 +348,11 @@ def synthetic(folder, policy="direct"):
                         event=0
                     center=center.copy()
                     amplitude=amplitude.copy()
+                    if case in ("narrow trailing","delayed trailing") and k==1:
+                        if pa not in (39,40,41):
+                            continue
+                        if case=="delayed trailing":
+                            amplitude[:3]=0
                     if case=="weak coherent CME":
                         amplitude[:]=.75
                     if case=="below ridge threshold":
@@ -392,6 +401,11 @@ def synthetic(folder, policy="direct"):
                 tracks.append((path,pa,f[use:],b[use:]))
             support={"A":masks_out[k,1],"B":masks_out[k,4]}
             edge_truth={}
+            if policy=="relationships":
+                if k==0:
+                    from experiments.ret_tracking.region_relationship_policy import synthetic_case as relationship_case
+                    rows.extend(relationship_case(p,valid,tracks,support,seg,steps,timing,current_truth,case,r))
+                continue
             if policy=="velocity":
                 if k==0:
                     from experiments.ret_tracking.region_velocity_policy import synthetic_case as velocity_case
@@ -500,12 +514,40 @@ def assemble(root,extra_stages=(),include_chunks=False):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id",required=True)
-    parser.add_argument("--stage",choices=("synthetic","audit","q_audit","bounded","motion",*DAYS,"assemble"),required=True)
-    parser.add_argument("--policy",choices=("direct","coherence","fuzzy","direct_fuzzy","velocity"),default="direct")
+    parser.add_argument("--stage",choices=("synthetic","audit","q_audit","bounded","motion","bridge","group_audit",*DAYS,"assemble"),required=True)
+    parser.add_argument("--policy",choices=("direct","coherence","fuzzy","direct_fuzzy","velocity","relationships"),default="direct")
     parser.add_argument("--date",choices=DAYS)
     parser.add_argument("--chunk",type=int)
     args=parser.parse_args()
     policy=args.policy
+    if policy=="relationships":
+        from experiments.ret_tracking.region_relationship_policy import OUT as dest,config,primary,bridge,group_audit
+        from experiments.ret_tracking.region_relationship_figures import render_synthetic
+        root=dest/args.run_id
+        if args.stage=="20101212":
+            root.mkdir(parents=True)
+            config(root)
+            primary(root,args.stage)
+        elif args.stage=="bridge":
+            if not (root/DAYS[0]/"runtime.json").exists():
+                raise ValueError("Complete primary descriptor inspection first")
+            bridge(root)
+        elif args.stage=="synthetic":
+            if not (root/"d14_path"/"runtime.json").exists():
+                raise ValueError("Complete D14 path reconstruction first")
+            folder=root/"synthetic"
+            folder.mkdir()
+            synthetic(folder,policy)
+            render_synthetic(folder)
+        elif args.stage=="group_audit":
+            group_audit(root)
+        elif args.stage=="assemble":
+            assemble(root,extra_stages=("d14_path","group_audit"))
+        else:
+            if not (root/"synthetic"/"runtime.json").exists():
+                raise ValueError("Complete synthetic discrimination first")
+            primary(root,args.stage)
+        return
     if policy=="velocity":
         from experiments.ret_tracking.region_velocity_audit import OUT as velocity_out, run_audit
         from experiments.ret_tracking.region_velocity_q import run_q
