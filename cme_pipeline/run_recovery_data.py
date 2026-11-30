@@ -21,7 +21,7 @@ from cme_pipeline.stages.tracking.adapter import adapt_tracking_output
 
 def run_saved_recovery(
     gates_run: str | Path, *, run_name: str, recovery_inner_radius_px: float,
-    recovery_method: str = "signed_dynamic_pa",
+    recovery_method: str = "signed_dynamic_pa_a5b_ownership",
 ) -> Path:
     gates = Path(gates_run).expanduser().resolve()
     summary = json.loads((gates / "gates_summary.json").read_text())
