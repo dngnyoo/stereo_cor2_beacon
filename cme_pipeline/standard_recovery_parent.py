@@ -145,10 +145,10 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
     if method == "identity":
         if set(settings) - {"method", "visualization"}:
             raise ValueError("Identity Recovery accepts no expansion parameters")
-    elif method in ("signed_dynamic_pa", "signed_dynamic_pa_a5b_ownership"):
+    elif method in ("signed_dynamic_pa", "signed_dynamic_pa_a5b_ownership", "signed_dynamic_pa_a5b_ownership_optimized"):
         permitted = {"method", "inner_radius_px", "radial_window_px", "pa_margin_deg",
                      "gaussian_sigma", "visualization"}
-        if method == "signed_dynamic_pa_a5b_ownership":
+        if method in ("signed_dynamic_pa_a5b_ownership", "signed_dynamic_pa_a5b_ownership_optimized"):
             permitted.add("min_pa_width_deg")
             if not math.isfinite(float(settings.get("min_pa_width_deg", 8.0))) or float(settings.get("min_pa_width_deg", 8.0)) <= 0:
                 raise ValueError("Invalid minimum PA width")
@@ -186,7 +186,7 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
         (_params(config, "gates").get("persistence") or {}).get("min_detected_patches", 10)
     )
     # This geometry field is explicitly unset by load_live_tracking_input.
-    if method in ("signed_dynamic_pa", "signed_dynamic_pa_a5b_ownership"):
+    if method in ("signed_dynamic_pa", "signed_dynamic_pa_a5b_ownership", "signed_dynamic_pa_a5b_ownership_optimized"):
         assoc.tracking_output.geometry.occulter_inner_radius_px = float(settings["inner_radius_px"])
     birth_pass = sorted(
         saved_summary.loc[saved_summary.anchor_count.astype(int) > 0, "family_id"].astype(str)
@@ -224,11 +224,16 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
         else:
             np.savez_compressed(family_file, **families)
         total = int(union.sum())
-    elif method == "signed_dynamic_pa_a5b_ownership":
+    elif method in ("signed_dynamic_pa_a5b_ownership", "signed_dynamic_pa_a5b_ownership_optimized"):
         from cme_pipeline.stages.recovery.v03_a5b_ownership_recovery import A5bOwnershipPARecoveryRunner
         from cme_pipeline.stages.recovery.r1_joint_adapter import save_joint_recovery
         cfg.recovery.min_pa_width_deg = float(settings.get("min_pa_width_deg", 8.0))
-        result = A5bOwnershipPARecoveryRunner(assoc.tracking_output, cfg).run_with_details(tracks)
+        if method.endswith("_optimized"):
+            from cme_pipeline.stages.recovery.v04_optimized_a5b_ownership_recovery import OptimizedA5bOwnershipPARecoveryRunner
+            runner = OptimizedA5bOwnershipPARecoveryRunner(assoc.tracking_output, cfg)
+        else:
+            runner = A5bOwnershipPARecoveryRunner(assoc.tracking_output, cfg)
+        result = runner.run_with_details(tracks)
         total = save_joint_recovery(result, assoc, admitted, tracks, ctx.arrays_dir)
     else:
         result = ApplyRecoveryAfterGatesStage().run(size, cfg, ctx)
@@ -249,6 +254,10 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
         "recovery_metrics": summary_path,
         "family_recovered_patch_masks": family_file,
     })
+    if method.startswith("signed_dynamic_pa_a5b_ownership"):
+        for key, name in {"recovered_track_ownership":"recovery_ownership_masks.npy","r1_track_frames":"r1_track_frames.csv","r1_contested_patches":"r1_contested_patches.csv","r1_profile":"r1_profile.json"}.items():
+            path = ctx.arrays_dir / name
+            if path.exists(): outputs[key] = str(path.resolve().relative_to(dest))
     complete_stage(dest, "recovery", {
         "parent_run": str(parent),
         "admitted_family_ids": stage["outputs"]["admitted_family_ids"]["path"],
