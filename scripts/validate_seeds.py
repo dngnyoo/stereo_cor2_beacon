@@ -70,7 +70,7 @@ def _read_seeds(path: Path) -> pd.DataFrame:
         list(SEEDS_FIELDS) + (["seeds_lead"] if "seeds_lead" in table else []),
     ].copy()
     usable["timestamp_utc"] = pd.to_datetime(
-        usable.pop("seeds_timestamp"), utc=True, errors="raise"
+        usable.pop("seeds_timestamp"), utc=True, format="ISO8601", errors="raise"
     )
     usable["seeds_bpa"] = pd.to_numeric(usable["seeds_bpa"], errors="raise")
     usable["seeds_width"] = pd.to_numeric(usable["seeds_width"], errors="raise")
@@ -90,7 +90,7 @@ def _read_detection_frames(path: Path) -> pd.DataFrame:
     _require_columns(frames, DETECTION_FIELDS, "CME frame measurements")
     frames = frames.loc[:, list(DETECTION_FIELDS)].copy()
     frames["timestamp_utc"] = pd.to_datetime(
-        frames.pop("timestamp"), utc=True, errors="raise"
+        frames.pop("timestamp"), utc=True, format="ISO8601", errors="raise"
     )
     for key in ("cpa_deg", "angular_width_deg", "front_rsun"):
         frames[key] = pd.to_numeric(frames[key], errors="raise")
