@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from cme_pipeline.core.config import PipelineConfig
+from cme_pipeline.core.sparse_masks import SparseFrameMask, save_sparse_masks
 from cme_pipeline.core.run_layout import initialize_run, complete_stage, verify_stage
 from cme_pipeline.core.stage import BirthGateOutput, SizeGateOutput
 from cme_pipeline.standard_association_parent import resolve_association_parent
@@ -101,13 +102,30 @@ def resolve_gates_parent(config, input_run):
     return parent, gate_stage, assoc, summary, admitted, tracks, tracking_root, detector_root
 
 
-def identity_masks(association, admitted):
+def identity_masks(association, admitted, *, sparse=False):
     """Exact admitted ownership; no dilation, interpolation or reassignment."""
     owners = np.asarray(association.tracking_output.track_ownership_masks)
     if owners.ndim != 3 or owners.shape[1:] != (64, 64) or not np.issubdtype(owners.dtype, np.integer):
         raise ValueError("Invalid saved ownership")
     families = {}
     union = np.zeros(owners.shape, dtype=bool)
+    if sparse:
+        track_families = {}
+        for fid in admitted:
+            families["rec_" + fid] = SparseFrameMask(owners.shape)
+            for tid in association.family_members[fid]:
+                track_families.setdefault(tid, set()).add(fid)
+        for i, frame in enumerate(owners):
+            active = set()
+            for tid in np.unique(frame):
+                active.update(track_families.get(tid, ()))
+            for fid in sorted(active):
+                mask = np.isin(frame, association.family_members[fid])
+                if np.any(union[i] & mask):
+                    raise ValueError("Overlapping admitted ownership")
+                families["rec_" + fid][i] = mask
+                union[i] |= mask
+        return union, families
     for fid in admitted:
         mask = np.isin(owners, association.family_members[fid])
         if np.any(union & mask):
@@ -194,9 +212,13 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
     mask = ctx.arrays_dir / "recovered_patch_masks_pipeline_b_full_day.npy"
     family_file = ctx.arrays_dir / "family_recovered_patch_masks.npz"
     if method == "identity":
-        union, families = identity_masks(assoc, admitted)
+        sparse = "start_date" in config.data["experiment"]
+        union, families = identity_masks(assoc, admitted, sparse=sparse)
         np.save(mask, union)
-        np.savez_compressed(family_file, **families)
+        if sparse:
+            save_sparse_masks(family_file, families)
+        else:
+            np.savez_compressed(family_file, **families)
         total = int(union.sum())
     else:
         result = ApplyRecoveryAfterGatesStage().run(size, cfg, ctx)
