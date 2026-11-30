@@ -28,13 +28,44 @@ from cme_pipeline.standard_recovery_parent import execute_from_gates
 from cme_pipeline.standard_seeds_validation_parent import execute_from_catalog
 from cme_pipeline.standard_segmentation_parent import execute_from_recovery
 
-from experiments.recovery_research.src.loader import load_frozen_benchmark
-from experiments.recovery_research.src.recovery_modes import run_recovery_mode
-from experiments.recovery_research.tests.test_recovery_research import (
-    _build_frame_cache_entry,
-    _make_north_up_geometry,
-    _make_state_row,
-)
+from cme_pipeline.utils.geometry import minimal_circular_enclosing_arc
+
+
+def _make_north_up_geometry():
+    """Independent synthetic 256-pixel north-up geometry; no research checkout required."""
+    sx = sy = 127.5
+    yy, xx = np.indices((256, 256), dtype=float)
+    py, px = np.indices((64, 64), dtype=float)
+    px, py = px * 4.0 + 1.5, py * 4.0 + 1.5
+    return {
+        "pa_raster": np.degrees(np.arctan2(sx - xx, yy - sy)) % 360.0,
+        "radius_raster": np.hypot(xx - sx, yy - sy),
+        "patch_pa": np.degrees(np.arctan2(sx - px, py - sy)) % 360.0,
+        "patch_rad": np.hypot(px - sx, py - sy),
+    }
+
+
+def _make_state_row(geom, tid, pair, mask, cpa):
+    assert np.any(mask), "synthetic seed must be nonempty"
+    arc = minimal_circular_enclosing_arc(geom["patch_pa"][mask])
+    front = float(geom["patch_rad"][mask].max())
+    return {
+        "track_id": tid, "pair_index": pair, "state": "OBSERVED",
+        "tracked_cpa": cpa, "pa_min": arc["arc_start"], "pa_max": arc["arc_end"],
+        "radial_front": front, "front_radius": front,
+    }
+
+
+def _build_frame_cache_entry(geom, frame_index, pair, signal):
+    """Strong deterministic positive patch signals on an otherwise zero background."""
+    smoothed = np.repeat(np.repeat(signal.astype(float) * 10.0, 4, axis=0), 4, axis=1)
+    usable = (geom["radius_raster"] >= 16.326) & (geom["radius_raster"] <= 122.5)
+    frac_val = usable.reshape(64, 4, 64, 4).mean(axis=(1, 3))
+    return {
+        "pair_idx": pair, "usable": usable, "smoothed": smoothed,
+        "frac_val": frac_val, "z_global": np.where(usable, smoothed, np.nan),
+        "r_th": {"T24_p04": 0.5},
+    }
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FROZEN_GATES_20101212 = Path(
@@ -45,17 +76,25 @@ RESEARCH_R0_DIR = REPO_ROOT / "experiments/recovery_research/R0_baseline"
 SEEDS_20101212_CSV = Path("/home/aababc/stereo_cor2_clean/data/catalogs/seeds/20101212/seeds_frames.csv")
 
 
-def test_r0_backward_compatibility_defaults_and_selection():
+def test_r1_defaults_and_explicit_r0_compatibility(tmp_path: Path):
     cfg = PipelineConfig()
-    assert cfg.recovery.method == "signed_dynamic_pa"
-    assert isinstance(resolve_stage("recovery", "signed_dynamic_pa"), SignedPARecoveryStage)
+    assert cfg.recovery.method == "signed_dynamic_pa_a5b_ownership"
+    assert isinstance(resolve_stages(cfg)[1], A5bOwnershipPARecoveryStage)
 
+    cfg.recovery.method = "signed_dynamic_pa"
+    assert isinstance(resolve_stage("recovery", "signed_dynamic_pa"), SignedPARecoveryStage)
     stages = resolve_stages(cfg)
     assert isinstance(stages[1], SignedPARecoveryStage)
     assert isinstance(stages[5], ApplyRecoveryAfterGatesStage)
 
     std_cfg = StandardConfig.load(REPO_ROOT / "configs/20101212_full.yaml")
-    assert std_cfg.method("recovery") == "signed_dynamic_pa"
+    assert std_cfg.method("recovery") == "signed_dynamic_pa_a5b_ownership"
+    implicit = tmp_path / "implicit.yaml"
+    implicit.write_text('experiment:\n  date: "20101212"\n')
+    assert StandardConfig.load(implicit).method("recovery") == "signed_dynamic_pa_a5b_ownership"
+    explicit = tmp_path / "legacy.yaml"
+    explicit.write_text('experiment:\n  date: "20101212"\nrecovery:\n  method: signed_dynamic_pa\n')
+    assert StandardConfig.load(explicit).method("recovery") == "signed_dynamic_pa"
 
 
 def test_r1_method_selection_and_config_validation(tmp_path: Path):
@@ -246,6 +285,10 @@ def test_production_r1_ownership_order_tie_connectivity_and_history():
     reason="Frozen 2010-12-12 benchmark or research R1 artifacts not present",
 )
 def test_standard_pipeline_r1_exact_parity_and_r0_compat(tmp_path: Path):
+    loader = pytest.importorskip("experiments.recovery_research.src.loader")
+    modes = pytest.importorskip("experiments.recovery_research.src.recovery_modes")
+    load_frozen_benchmark = loader.load_frozen_benchmark
+    run_recovery_mode = modes.run_recovery_mode
     gates_snap = json.loads((FROZEN_GATES_20101212 / "config_snapshot.json").read_text())
 
     def _make_std_cfg(method: str, extra_rec: dict | None = None) -> StandardConfig:
@@ -514,4 +557,3 @@ def test_r1_standard_plan_compatibility():
     plan = build_plan(cfg, "validation")
     rec_step = [s for s in plan["stages"] if s["name"] == "recovery"][0]
     assert rec_step["method"] == "signed_dynamic_pa_a5b_ownership"
-
