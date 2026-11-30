@@ -1,8 +1,8 @@
 # R1 Recovery (`signed_dynamic_pa_a5b_ownership`) — Architecture and Validation Reference
 
-**Status**: **Approved Recovery Research Baseline** for subsequent Recovery research (`experiment/recovery`).  
-**Backward Compatibility**: The canonical R0 method (`signed_dynamic_pa`) remains the default across existing baseline configurations (`configs/20101212_full.yaml`, `StandardConfig`, `PipelineConfig`).  
-**Preserved Alternatives**: R2 (leading-front PA) and R3 (leading-front parallel corridor) remain experimental alternatives in [experiments/recovery_research/](file:///home/aababc/stereo_cor2_recovery/experiments/recovery_research) and are **not** promoted into production.
+**Status**: Researcher-approved production Recovery default (R1).
+**Backward Compatibility**: Explicit `signed_dynamic_pa` selects legacy R0. R1 is the default in `StandardConfig`, `PipelineConfig`, the canonical full-day and standard example configurations, and standalone Recovery. Historical experiment YAMLs explicitly selecting R0 remain unchanged.
+**Preserved Alternatives**: R2–R9 remain research-only in the local Recovery worktree and are not promoted into production.
 
 ---
 
