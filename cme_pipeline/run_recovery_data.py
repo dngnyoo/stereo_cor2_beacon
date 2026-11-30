@@ -144,6 +144,7 @@ def run_saved_recovery(
         "source_detection_dir": str(detector),
         "gate_decisions_recomputed": False,
         "recovery_executed": True,
+        "method": cfg.recovery.method,
         "recovery_inner_radius_px": float(recovery_inner_radius_px),
         "admitted_families": len(admitted_families),
         "recovered_patches_all_frames": result.total_recovered_patches,
