@@ -1,0 +1,46 @@
+{
+  "source_revision": "a9bbf035248bc79d85601684654c2f389c032035",
+  "projection_parity": true,
+  "starts": [
+    0,
+    11,
+    29
+  ],
+  "counts": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "display_count": 3,
+  "segment_lengths": [
+    98,
+    9,
+    19
+  ],
+  "hashes": {
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d8_spatiotemporal_evidence_volume/v02/20240510/evidence_volume.npz": "307a9dafa6ffc0a3835afbdb3afabe2a3a8f812797d5f067d0f0fde4df9deac4",
+    "/home/aababc/stereo_cor2_ret/runs/20240510_full_001/stage_runs/01_02_preprocessing_detection/02_detection/data/qc/detection_metadata.json": "af5adbb87419c046e6a06cf6bf9ee8ddb316f9367c8aab0b0eecefc02c7f0e10",
+    "/home/aababc/stereo_cor2_ret/runs/20240510_full_001/stage_runs/01_02_preprocessing_detection/02_detection/data/qc/patch_state_p04.npy": "2fcaaec0f6663f617f70b3621c5ed2db8c029278c77ab75b7beceed91d993243",
+    "/home/aababc/stereo_cor2_ret/runs/20240510_full_001/stage_runs/01_02_preprocessing_detection/02_detection/data/qc/frame_detection_summary.csv": "e2797939351292db561830b7097c748297820cd67143819a8f0ac06d355f6617",
+    "/home/aababc/stereo_cor2_clean/runs/20240510_full_001/stage_runs/01_02_preprocessing_detection/01_preprocessing/data/acquisition/preprocessed/01_rd_manifest.csv": "9e2ce7d924b12260ed17555131d7e280bb0286deee1ed4a7265d7bac890f4dae",
+    "/home/aababc/stereo_cor2_clean/runs/20240510_full_001/stage_runs/01_02_preprocessing_detection/01_preprocessing/data/acquisition/preprocessed/north_up_RD_DNs_per_second.npy": "ce99eab6e9dc1fa90eacb1f6b54744b6a484a123a6d560febcda747bb896d5da",
+    "/home/aababc/stereo_cor2_clean/runs/20240510_full_001/stage_runs/01_02_preprocessing_detection/01_preprocessing/data/acquisition/preprocessed/north_up_pair_valid_masks.npy": "76f1c3ad87a94cd7783f4955d0132851b9c7a71af28e6d52e10f84e6ef004989",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_e1_pipeline_catalog_validation/matrix02/20240510/observation_manifest.csv": "a339514cee0fb70acd6d8cc019f20fee340f95b0c3985fa1098179e50d38aec7",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_e1_pipeline_catalog_validation/matrix02/20240510/B2/owners.npy": "ded74075cb261fb91a5e164c073741b03da9c373086441f92355fe8f793bca25",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_e1_pipeline_catalog_validation/matrix02/20240510/B2/OFF/recovery_union.npy": "51b56dea8615bc3e6511566fc4c0f214e99993b09777206da95c8a713335c139",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_end_to_end_tracking/v01/20240510/D13-L/retrospective/ownership.npz": "1d958fccb8f399164f7bb797fdf87ce619225f5eaf56225477cf688eec8add3a",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_end_to_end_tracking/v01/20240510/D13-L/causal/ownership.npz": "251e89725a3af8a69369b9ab45c65c9a8f1212f69050f3ef21022329e81ffd5c",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d17_minimal_fuzzy_tracking/v01/20240510/0.3/retrospective/ownership.npz": "7813dd4dedabee57c916ef59d25e0118856e0089cdb27a7a088f855cfb6a6544",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d17_minimal_fuzzy_tracking/v01/20240510/0.3/causal/ownership.npz": "5df86188e18839044f7b8a56af5fd06155eea39c20a3cefad1e35e6f824c8624",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/run_d18_pa_time_fitting.py": "b5aee8640bccc0b17921bed9151dd02245eb6796b9d33304edba46e93f6834ea",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/pa_time_model.py": "5518cb6a9365a3ece8c894e7ad231218b22c7455867669252be53a72d146432e",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/render_raw_evidence_projections.py": "59012f6d30e73e0a642d7ef5d6d551a7adf048320ade3f1f126b48b19a9fdf6f",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/d2i_patch_assignment.py": "073a4714af4e31e99d6a4a404ecde8e878d7a699e92e3b79e22b6dd34b28cbf4",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/region_tracking_figures.py": "c60d405204f793173e607f1caaa25169bc62b9c51d6b40625c0691bf52474cd5",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_raw_evidence_projections/v01/20240510/projections.npz": "b1c34c738ba78e86b81e115ba43222abe69f1ceac337b9be01fa921370233bc1",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_raw_evidence_projections/v01/artifacts.sha256": "5ecc76462e8ef06b305b2b0c58e00e6e39490023dc6a16161cba823ceea6cd16"
+  },
+  "seconds": 72.01713072901475,
+  "peak_rss_mib": 570.32421875
+}

@@ -1,0 +1,7 @@
+{
+  "raw_artifacts_verified": 411,
+  "checkpoint": "a9bbf035248bc79d85601684654c2f389c032035",
+  "display": "K=3 is an illustrative fixed choice, independently fitted per accepted segment",
+  "time_gap": "Break at excluded/unavailable observations or >1.5\u00d7 median UTC cadence",
+  "holdout": "PA modulo 8 equals zero, same angular holdout for all models including M3"
+}
