@@ -16,6 +16,7 @@ def main():
     p.add_argument("--baseline",type=Path,required=True)
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--inner-radius-px",type=float,required=True)
+    p.add_argument("--optimized",action="store_true")
     a=p.parse_args()
     base=a.baseline.resolve()
     out=a.out.resolve()
@@ -29,6 +30,7 @@ def main():
     if cfg.method("recovery")!="identity":raise ValueError("Expected identity baseline")
     if cfg.method("association")!="identity":raise ValueError("Expected identity association")
     cfg.data["recovery"]={"method":"signed_dynamic_pa_a5b_ownership","inner_radius_px":a.inner_radius_px,"radial_window_px":13.35,"pa_margin_deg":5.0,"gaussian_sigma":1.0,"min_pa_width_deg":8.0}
+    if a.optimized: cfg.data["recovery"]["method"] += "_optimized"
     out.mkdir(parents=True,exist_ok=False)
     (out/"config_snapshot.json").write_text(json.dumps(cfg.data,indent=2)+"\n")
     report={"baseline":str(base),"status":"RUNNING","steps":[]}
