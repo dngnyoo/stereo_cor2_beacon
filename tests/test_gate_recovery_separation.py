@@ -49,6 +49,7 @@ class TestIndependentGateAndRecovery(unittest.TestCase):
                 association_output=assoc, birth_gated_family_ids=["FAM_T01"]
             )
             cfg = PipelineConfig()
+            cfg.recovery.method = "signed_dynamic_pa"  # Explicit legacy runner under test.
             cfg.size_gate.min_detected_patches = 2
             cfg.size_gate.min_observed_pairs = 3
             with patch(

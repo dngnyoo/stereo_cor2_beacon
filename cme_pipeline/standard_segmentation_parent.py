@@ -44,8 +44,11 @@ def resolve_recovery_parent(config, input_run):
     if manifest["stages"].get("recovery") != "COMPLETED":
         raise ValueError("Input Run has no completed Recovery stage")
     stage = verify_stage(root, "recovery")
-    if stage["implementation"] != "signed_dynamic_pa:apply_after_gates":
-        raise ValueError("Only saved Signed Dynamic PA Recovery is supported")
+    expected_method = config.method("recovery")
+    if expected_method not in ("signed_dynamic_pa", "signed_dynamic_pa_a5b_ownership"):
+        raise ValueError(f"Unsupported Recovery method {expected_method!r}")
+    if stage["implementation"] != f"{expected_method}:apply_after_gates":
+        raise ValueError("Saved Recovery implementation differs from requested Recovery method")
     old = json.loads((root / "config_snapshot.json").read_text())
     if str(old["experiment"]["date"]) != str(config.data["experiment"]["date"]):
         raise ValueError("Recovery input date differs from requested experiment")
@@ -68,7 +71,7 @@ def resolve_recovery_parent(config, input_run):
             or Path(report["source_tracking_run"]).resolve() != track_root
             or Path(report["source_detection_run"]).resolve() != det_root
             or report.get("gate_decisions_recomputed") is not False
-            or report.get("method") != "signed_dynamic_pa"
+            or report.get("method") != expected_method
             or report.get("parameters") != _params(config, "recovery")
             or sorted(report["admitted_families"]) != sorted(admitted)):
         raise ValueError("Recovery provenance, parameters or admission differ from verified Gates")

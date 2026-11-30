@@ -53,7 +53,7 @@ gates:
   outward_split: {enabled: false}
 
 recovery:
-  method: signed_dynamic_pa
+  method: signed_dynamic_pa_a5b_ownership
 
 segmentation:
   method: island_first

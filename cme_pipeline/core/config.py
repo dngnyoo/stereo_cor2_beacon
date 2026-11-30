@@ -64,10 +64,11 @@ class TrackingConfig:
 
 @dataclass
 class RecoveryConfig:
-    method: str = "signed_dynamic_pa"
+    method: str = "signed_dynamic_pa_a5b_ownership"
     radial_window_px: float = 13.35
     pa_margin_deg: float = 5.0
     gaussian_sigma: float = 1.0
+    min_pa_width_deg: Optional[float] = None
 
 
 @dataclass
