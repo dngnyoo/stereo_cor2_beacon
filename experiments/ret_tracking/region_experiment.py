@@ -293,24 +293,27 @@ def synthetic(folder, policy="direct"):
            "brightness variation","slow repeated bins","rapid outward","separated independent",
            "nearby independent","weak bridge","same PA independent","sequential same PA","stationary",
            "inward","noise","wrap","temporary missing","long gap","different PA velocities")
-    if policy in ("coherence","fuzzy","direct_fuzzy"):
+    if policy in ("coherence","fuzzy","direct_fuzzy","velocity"):
         cases += ("accelerating", "decelerating", "brightness decay", "brightness increase",
                   "weak near strong", "redundant bridge", "correlated noise", "persistent tails")
     if policy=="direct_fuzzy":
         cases += ("weak coherent CME","strong isolated peak","diffuse positive bridge",
                   "below ridge threshold","identical projected evidence")
+    if policy=="velocity":
+        from experiments.ret_tracking.region_velocity_policy import SYNTH_EXTRA
+        cases += SYNTH_EXTRA
     rows=[]
     for case in cases:
         mapping={"slow repeated bins":"slow repeated bins","stationary":"stationary","inward":"inward",
                  "noise":"noise","sequential same PA":"sequential distinct","temporary missing":"temporary missing",
                  "long gap":"long gap","outer and trailing":"outer trailing","same PA independent":"outer trailing",
-                 "accelerating":"accelerating","weak near strong":"weak near strong","persistent tails":"persistent tails","identical projected evidence":"outer trailing","strong isolated peak":"noise"}
+                 "accelerating":"accelerating","weak near strong":"weak near strong","persistent tails":"persistent tails","identical projected evidence":"outer trailing","strong isolated peak":"noise","strong q background":"noise"}
         times,r,p0,truth,available=d9.synth_scene(mapping.get(case,"constant"))
         p=np.zeros((len(times),360,len(r)),np.float32)
         current_truth=defaultdict(list)
         j=np.arange(len(times))
-        if case in ("separated independent","nearby independent","weak bridge","redundant bridge","diffuse positive bridge"):
-            angular=[range(35,40),range(60,65) if case=="separated independent" else range(40,45) if case=="nearby independent" else range(41,46) if case!="diffuse positive bridge" else range(46,51)]
+        if case in ("separated independent","nearby independent","weak bridge","redundant bridge","diffuse positive bridge","similar velocity independent"):
+            angular=[range(35,40),range(60,65) if case=="separated independent" else range(40,45) if case in ("nearby independent","similar velocity independent") else range(41,46) if case!="diffuse positive bridge" else range(46,51)]
             for event, sector in enumerate(angular,1):
                 for pa in sector:
                     center=(35+3*j) if event==1 else (43+2*j)
@@ -321,7 +324,7 @@ def synthetic(folder, policy="direct"):
                 add_truth(p,defaultdict(list),0,40,39+2.5*j,np.full(len(j),2.4),r,available)
                 if case=="redundant bridge":
                     add_truth(p,defaultdict(list),0,40,43+2.5*j,np.full(len(j),2.4),r,available)
-        elif case in ("noise","correlated noise","strong isolated peak"):
+        elif case in ("noise","correlated noise","strong isolated peak","strong q background"):
             p[:,40]=p0
             if case=="strong isolated peak":
                 p[:]=0
@@ -389,6 +392,11 @@ def synthetic(folder, policy="direct"):
                 tracks.append((path,pa,f[use:],b[use:]))
             support={"A":masks_out[k,1],"B":masks_out[k,4]}
             edge_truth={}
+            if policy=="velocity":
+                if k==0:
+                    from experiments.ret_tracking.region_velocity_policy import synthetic_case as velocity_case
+                    rows.extend(velocity_case(p,valid,support,tracks,seg,steps,timing,current_truth,case,times,r))
+                continue
             if policy=="direct_fuzzy":
                 if k==0:
                     from experiments.ret_tracking.region_direct_evidence import synthetic_case as direct_case
@@ -474,7 +482,7 @@ def assemble(root,extra_stages=(),include_chunks=False):
         if not (root/stage/"runtime.json").exists():
             raise ValueError(f"Incomplete stage: {stage}")
     with ZipFile(root/"diagnostic_pngs.zip","x",ZIP_DEFLATED) as z:
-        for path in sorted(root.glob("*/*.png")):
+        for path in sorted(root.rglob("*.png")):
             z.write(path,path.relative_to(root))
     with ZipFile(root/"diagnostic_pngs.zip") as z:
         assert z.testzip() is None
@@ -492,12 +500,38 @@ def assemble(root,extra_stages=(),include_chunks=False):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id",required=True)
-    parser.add_argument("--stage",choices=("synthetic","bounded","motion",*DAYS,"assemble"),required=True)
-    parser.add_argument("--policy",choices=("direct","coherence","fuzzy","direct_fuzzy"),default="direct")
+    parser.add_argument("--stage",choices=("synthetic","audit","q_audit","bounded","motion",*DAYS,"assemble"),required=True)
+    parser.add_argument("--policy",choices=("direct","coherence","fuzzy","direct_fuzzy","velocity"),default="direct")
     parser.add_argument("--date",choices=DAYS)
     parser.add_argument("--chunk",type=int)
     args=parser.parse_args()
     policy=args.policy
+    if policy=="velocity":
+        from experiments.ret_tracking.region_velocity_audit import OUT as velocity_out, run_audit
+        from experiments.ret_tracking.region_velocity_q import run_q
+        from experiments.ret_tracking.region_velocity_policy import configure as velocity_config, real as velocity_real
+        root=velocity_out/args.run_id
+        if args.stage=="audit":
+            root.mkdir(parents=True)
+            velocity_config(root)
+            run_audit(root)
+        elif args.stage=="q_audit":
+            if not (root/"audit"/"runtime.json").exists():
+                raise ValueError("Complete Pair036 audit first")
+            run_q(root)
+        elif args.stage=="synthetic":
+            if not (root/"q_audit"/"runtime.json").exists():
+                raise ValueError("Complete q archive audit first")
+            folder=root/"synthetic"
+            folder.mkdir()
+            synthetic(folder,policy)
+        elif args.stage=="assemble":
+            assemble(root,extra_stages=("audit","q_audit"))
+        else:
+            if not (root/"synthetic"/"runtime.json").exists():
+                raise ValueError("Complete synthetic controls first")
+            velocity_real(root,args.stage)
+        return
     if policy=="direct_fuzzy":
         from experiments.ret_tracking.region_direct_evidence import OUT as direct_out, config, audit_archive, bounds, motion_chunk, full_day
         root=direct_out/args.run_id
