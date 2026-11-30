@@ -293,7 +293,7 @@ def synthetic(folder, policy="direct"):
            "brightness variation","slow repeated bins","rapid outward","separated independent",
            "nearby independent","weak bridge","same PA independent","sequential same PA","stationary",
            "inward","noise","wrap","temporary missing","long gap","different PA velocities")
-    if policy == "coherence":
+    if policy in ("coherence","fuzzy"):
         cases += ("accelerating", "decelerating", "brightness decay", "brightness increase",
                   "weak near strong", "redundant bridge", "correlated noise", "persistent tails")
     rows=[]
@@ -377,6 +377,13 @@ def synthetic(folder, policy="direct"):
                 tracks.append((path,pa,f[use:],b[use:]))
             support={"A":masks_out[k,1],"B":masks_out[k,4]}
             edge_truth={}
+            if policy=="fuzzy":
+                from experiments.ret_tracking.region_fuzzy_policy import synthetic_case
+                failure = folder/f"{case.replace(' ','_')}_fuzzy.png" if k==0 and case in (
+                    "same PA independent","outer and trailing","weak bridge","redundant bridge","correlated noise") else None
+                rows.extend(dict(case=case,timing=timing,**row) for row in
+                            synthetic_case(p,valid,support,tracks,seg,steps,timing,current_truth,failure))
+                continue
             if policy=="coherence":
                 from experiments.ret_tracking.local_motion import evaluate
                 from experiments.ret_tracking.region_coherence_io import synthetic_edges
@@ -467,22 +474,30 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id",required=True)
     parser.add_argument("--stage",choices=("synthetic",*DAYS,"assemble"),required=True)
-    parser.add_argument("--policy",choices=("direct","coherence"),default="direct")
+    parser.add_argument("--policy",choices=("direct","coherence","fuzzy"),default="direct")
     args=parser.parse_args()
     policy=args.policy
-    if policy=="coherence":
+    if policy=="fuzzy":
+        from experiments.ret_tracking.region_fuzzy_policy import OUT as target
+    elif policy=="coherence":
         from experiments.ret_tracking.region_coherence_io import OUT as target
     else:
         target=OUT
     root=target/args.run_id
     if args.stage=="synthetic":
         root.mkdir(parents=True)
-        configure(root,policy)
+        if policy=="fuzzy":
+            from experiments.ret_tracking.region_fuzzy_policy import configure as fuzzy_config, graph_controls
+            fuzzy_config(root)
+        else:
+            configure(root,policy)
         if policy=="coherence":
             from experiments.ret_tracking.region_coherence_io import verify_baseline
             verify_baseline(root)
         folder=root/"synthetic"
         folder.mkdir()
+        if policy=="fuzzy":
+            graph_controls(folder)
         synthetic(folder,policy)
     elif args.stage=="assemble":
         assemble(root)
@@ -491,7 +506,11 @@ def main():
             raise ValueError("Run synthetic validation first")
         if args.stage!=DAYS[0] and not (root/DAYS[0]/"runtime.json").exists():
             raise ValueError("Run the representative date first")
-        real(root,args.stage,policy)
+        if policy=="fuzzy":
+            from experiments.ret_tracking.region_fuzzy_policy import run_day
+            run_day(root,args.stage)
+        else:
+            real(root,args.stage,policy)
 
 
 if __name__=="__main__":
