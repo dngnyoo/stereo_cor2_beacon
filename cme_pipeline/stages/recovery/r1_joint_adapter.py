@@ -1,4 +1,5 @@
 """Persist the single joint R1 allocation, never rerun recovery per family."""
+import json
 import numpy as np
 import pandas as pd
 from cme_pipeline.core.sparse_masks import SparseFrameMask, save_sparse_masks
@@ -17,18 +18,20 @@ def save_joint_recovery(result, assoc, admitted, tracks, directory):
         raise ValueError("Admitted seeds lost")
     if not set(np.unique(owner))<=({0}|set(tracks)):
         raise ValueError("Non-admitted recovery ownership")
-    families={}
-    combined=np.zeros_like(union)
+    families={"rec_"+fid:SparseFrameMask(union.shape) for fid in admitted}
+    track_family={}
     for fid in admitted:
-        members=assoc.family_members[fid]
-        mask=SparseFrameMask(union.shape)
-        for i in range(len(owner)):
-            frame=np.isin(owner[i],members)
-            if frame.any():
-                if np.any(combined[i]&frame): raise ValueError("Overlapping recovered families")
-                combined[i]|=frame
-                mask[i]=frame
-        families["rec_"+fid]=mask
+        for tid in assoc.family_members[fid]:
+            if tid in track_family: raise ValueError("Track belongs to multiple admitted families")
+            track_family[tid]=fid
+    combined=np.zeros_like(union)
+    for i,frame_owner in enumerate(owner):
+        active={track_family[int(t)] for t in np.unique(frame_owner) if t>0}
+        for fid in sorted(active):
+            frame=np.isin(frame_owner,assoc.family_members[fid])
+            if np.any(combined[i]&frame): raise ValueError("Overlapping recovered families")
+            combined[i]|=frame
+            families["rec_"+fid][i]=frame
     if not np.array_equal(combined,union):
         raise ValueError("Family union mismatch")
     directory.mkdir(parents=True,exist_ok=True)
@@ -37,4 +40,6 @@ def save_joint_recovery(result, assoc, admitted, tracks, directory):
     save_sparse_masks(directory/"family_recovered_patch_masks.npz",families)
     pd.DataFrame(result.track_frame_records).to_csv(directory/"r1_track_frames.csv",index=False)
     pd.DataFrame(result.contested_records).to_csv(directory/"r1_contested_patches.csv",index=False)
+    if hasattr(result,"profile_seconds"):
+        (directory/"r1_profile.json").write_text(json.dumps(result.profile_seconds,indent=2)+"\n")
     return int(union.sum())
