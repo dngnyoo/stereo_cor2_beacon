@@ -284,7 +284,7 @@ def run_optimized_a5b_ownership_recovery_for_tracks(
                 "width_fallback_used": fb_used,
             }
 
-            profile["history_index"] += perf_counter() - tick
+                profile["history_index"] += perf_counter() - tick
 
         active_tids_f = sorted(frame_provisional.keys())
         if not active_tids_f:
