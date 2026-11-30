@@ -62,3 +62,7 @@ The repository includes three root reports, the corrected-visualization audit, a
 ## 5. D3 evidence-only replay
 
 Follow the commands in [D3_REPORT.md](../../../D3_REPORT.md) from the repository root. The runner uses a fixed pre-target profile per date and preserves R0 over the full sequence. The summary checks archived D2-I projections and D2-J Q where available. For interrupted runs, use history, early, and late chunks and verify their calibration manifests through the merge command. Projection arrays and visualization exports remain local. E1 uses original R0 evidence.
+
+## D7 checkpoint
+
+Use `RET_D7_REPRODUCIBILITY_MANIFEST.md` for the saved-input replay and SHA-256 inventory. Production-dependent experimental scripts may require the protected main checkout first in PYTHONPATH as documented in their own reports. The archived D7 numerical results live outside Git.

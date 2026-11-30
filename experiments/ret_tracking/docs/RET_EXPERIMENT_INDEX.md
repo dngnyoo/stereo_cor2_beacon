@@ -20,3 +20,14 @@
 | **D2-I** | Completed controlled ownership experiment | `d2i_absolute_evidence_ownership.py`, `d2i_patch_assignment.py` | `run_d2i_patch_ownership.py`, `summarize_d2i_patch_ownership.py`, `render_d2i_patch_ownership.py`, `render_d2i_visualization_v2.py` | `test_d2i_patch_ownership.py` | [D2I_REPORT.md](../../../D2I_REPORT.md) | `ret_d2i_patch_ownership/` | ST0 + RD and detection |
 | **D2-J** | Completed manually grouped whole-CME experiment | `d2j_whole_cme_h2.py` | `run_d2j_whole_cme_h2.py`, `run_d2j_synthetic.py`, `summarize_d2j_whole_cme_h2.py`, `render_d2j_whole_cme_h2.py` | `test_d2j_whole_cme_h2.py` | [D2J_REPORT.md](../../../D2J_REPORT.md) | `ret_d2j_whole_cme_h2/` | ST0 + RD/detection + D2-I saved fits and arrays |
 | **D3** | Completed evidence-only diagnostic | `run_d3_radial_normalization.py`, `merge_d3_radial_normalization.py` | `summarize_d3_radial_normalization.py`, `render_d3_radial_normalization.py` | Exact archived projection and validity checks | [D3_REPORT.md](../../../D3_REPORT.md) | `ret_d3_radial_normalization/` | RD/detection, ST0, D2-I projections, D2-J Q controls |
+
+### Following D3
+
+| Experiment | Status | Runner | Report | Local results |
+| --- | --- | --- | --- | --- |
+| E1 | Completed diagnostic | `run_e1_pipeline_catalog_validation.py` | `E1_REPORT.md` | `ret_e1_pipeline_catalog_validation/` |
+| D4-O/A/F | Completed diagnostics | `run_d4o_overlap_grouping.py`, `run_d4a_area_grouping.py`, `run_d4f_direct_area_fitting.py` | `D4O_REPORT.md`, `D4A_REPORT.md`, `D4F_REPORT.md` | `ret_d4_* /` |
+| D5 | Completed diagnostic | `run_d5_angular_profile_fitting.py` | `D5_REPORT.md` | `ret_d5_angular_profile_fitting/v04/` |
+| D6 | Completed diagnostic | `run_d6_angular_gaussian_tracking.py` | `D6_REPORT.md` | `ret_d6_angular_gaussian_tracking/v01/` |
+| D6-M/N/H | Completed diagnostics | `run_d6m_angular_model_selection.py`, `run_d6n_raw_angular_peak_detection.py`, `run_d6h_height_gaussian.py` | `D6M_REPORT.md`, `D6N_REPORT.md`, `D6H_REPORT.md` | `ret_d6m_*/v02`, `ret_d6n_*/v02`, `ret_d6h_*/v01` |
+| D7 | Preserved research | `run_d7_motion_aware_gaussian.py` | `D7_REPORT.md` | `ret_d7_motion_aware_gaussian_fitting/v03/` |

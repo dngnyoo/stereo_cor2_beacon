@@ -74,3 +74,9 @@ The research pivoted from **frame-by-frame angular-lobe extraction + tracking** 
 ## D3 checkpoint
 
 D3 verified that ST0 uses global frame z-scoring, positive clipping and masked smoothing without annular scaling. Past-calibrated P95 and signed MAD gains reduced absolute outer-front scores in the selected 20101212 event. At Pair 38–42, regional P95 medians were 4.148 (R0), 3.175 (R1), 3.311 (R2). Both gains strengthened outer-FOV scores on the 2024 controls. R0 matched archived projections and validity on all 339 frames. Retain R0 for E1. [D3 report](../../../D3_REPORT.md)
+
+## D7 preservation checkpoint
+
+The local commit titled **Preserve RET D4–D7 experiments and E1 research** preserves reproducible source, tests and reports after parent `fdebb6719693cdcd7d5ebabe8d4c53ff3cfac46a`. Protected main was `a56e40cf1257cc1b9405b6afaa928c0196bd449f`. See `RET_D7_REPRODUCIBILITY_MANIFEST.md` and its companion hash inventory for the archive paths and commands.
+
+D7 `v03` retained both height 10 and 30, T0, T1, T2 at weights 0.1 and 1, and T3 radial diagnostics. T1 and T2(0.1) are the most promising temporal Gaussian research configurations to preserve. They remain experimental. The representative ID originated in warm-up and lacked assigned patches in 17 of 28 observed-state frames. The synthetic similar-PA and similar-motion independent events collided. D8 is a visualization-first review of saved PA–radius–time evidence.
