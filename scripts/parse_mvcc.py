@@ -61,7 +61,7 @@ def detail_id(row):
     return safe_name(row["event_id"][:-1])
 
 
-def parse_morphology(path, row, *, rejected=None, angular_only=False, tolerate_zero_height=False):
+def parse_morphology(path, row, *, rejected=None, angular_only=False, tolerate_zero_height=True):
     lines = path.read_text().splitlines()
     ident = detail_id(row)
     if not any(re.fullmatch(r"\s*A id:\s*" + re.escape(ident) + r"\s*", line) for line in lines):
