@@ -293,31 +293,39 @@ def synthetic(folder, policy="direct"):
            "brightness variation","slow repeated bins","rapid outward","separated independent",
            "nearby independent","weak bridge","same PA independent","sequential same PA","stationary",
            "inward","noise","wrap","temporary missing","long gap","different PA velocities")
-    if policy in ("coherence","fuzzy"):
+    if policy in ("coherence","fuzzy","direct_fuzzy"):
         cases += ("accelerating", "decelerating", "brightness decay", "brightness increase",
                   "weak near strong", "redundant bridge", "correlated noise", "persistent tails")
+    if policy=="direct_fuzzy":
+        cases += ("weak coherent CME","strong isolated peak","diffuse positive bridge",
+                  "below ridge threshold","identical projected evidence")
     rows=[]
     for case in cases:
         mapping={"slow repeated bins":"slow repeated bins","stationary":"stationary","inward":"inward",
                  "noise":"noise","sequential same PA":"sequential distinct","temporary missing":"temporary missing",
                  "long gap":"long gap","outer and trailing":"outer trailing","same PA independent":"outer trailing",
-                 "accelerating":"accelerating","weak near strong":"weak near strong","persistent tails":"persistent tails"}
+                 "accelerating":"accelerating","weak near strong":"weak near strong","persistent tails":"persistent tails","identical projected evidence":"outer trailing","strong isolated peak":"noise"}
         times,r,p0,truth,available=d9.synth_scene(mapping.get(case,"constant"))
         p=np.zeros((len(times),360,len(r)),np.float32)
         current_truth=defaultdict(list)
         j=np.arange(len(times))
-        if case in ("separated independent","nearby independent","weak bridge","redundant bridge"):
-            angular=[range(35,40),range(60,65) if case=="separated independent" else range(40,45) if case=="nearby independent" else range(41,46)]
+        if case in ("separated independent","nearby independent","weak bridge","redundant bridge","diffuse positive bridge"):
+            angular=[range(35,40),range(60,65) if case=="separated independent" else range(40,45) if case=="nearby independent" else range(41,46) if case!="diffuse positive bridge" else range(46,51)]
             for event, sector in enumerate(angular,1):
                 for pa in sector:
                     center=(35+3*j) if event==1 else (43+2*j)
                     add_truth(p,current_truth,event,pa,center,np.full(len(j),7.),r,available)
+            if case=="diffuse positive bridge":
+                p[:,39:47,28:75]+=.15
             if case in ("weak bridge","redundant bridge"):
                 add_truth(p,defaultdict(list),0,40,39+2.5*j,np.full(len(j),2.4),r,available)
                 if case=="redundant bridge":
                     add_truth(p,defaultdict(list),0,40,43+2.5*j,np.full(len(j),2.4),r,available)
-        elif case in ("noise","correlated noise"):
+        elif case in ("noise","correlated noise","strong isolated peak"):
             p[:,40]=p0
+            if case=="strong isolated peak":
+                p[:]=0
+                p[4,40,35]=20
             if case=="correlated noise":
                 rng=np.random.default_rng(91)
                 for i in range(len(j)):
@@ -328,11 +336,15 @@ def synthetic(folder, policy="direct"):
             angles=range(36,45) if case in ("wide PA","two angular peaks","angular expansion","brightness variation","different PA velocities") else (358,359,0,1) if case=="wrap" else (39,40,41)
             for pa in angles:
                 for k,(center,amplitude) in enumerate(truth):
-                    event=k+1 if case in ("same PA independent","sequential same PA") else 1
+                    event=k+1 if case in ("same PA independent","sequential same PA","identical projected evidence") else 1
                     if case in ("stationary","inward"):
                         event=0
                     center=center.copy()
                     amplitude=amplitude.copy()
+                    if case=="weak coherent CME":
+                        amplitude[:]=.75
+                    if case=="below ridge threshold":
+                        amplitude*=np.linspace(1,.11,len(j))
                     if case=="decelerating":
                         center=32+6*j-.24*j*j
                     if case=="brightness decay":
@@ -377,6 +389,11 @@ def synthetic(folder, policy="direct"):
                 tracks.append((path,pa,f[use:],b[use:]))
             support={"A":masks_out[k,1],"B":masks_out[k,4]}
             edge_truth={}
+            if policy=="direct_fuzzy":
+                if k==0:
+                    from experiments.ret_tracking.region_direct_evidence import synthetic_case as direct_case
+                    rows.extend(direct_case(p,valid,support,seg,steps,current_truth,case,folder))
+                continue
             if policy=="fuzzy":
                 from experiments.ret_tracking.region_fuzzy_policy import synthetic_case
                 failure = folder/f"{case.replace(' ','_')}_fuzzy.png" if k==0 and case in (
@@ -452,8 +469,8 @@ def configure(root, policy="direct"):
             for stage in ("synthetic",*DAYS,"assemble")]))
 
 
-def assemble(root):
-    for stage in ("synthetic",*DAYS):
+def assemble(root,extra_stages=(),include_chunks=False):
+    for stage in ("synthetic",*extra_stages,*DAYS):
         if not (root/stage/"runtime.json").exists():
             raise ValueError(f"Incomplete stage: {stage}")
     with ZipFile(root/"diagnostic_pngs.zip","x",ZIP_DEFLATED) as z:
@@ -461,7 +478,9 @@ def assemble(root):
             z.write(path,path.relative_to(root))
     with ZipFile(root/"diagnostic_pngs.zip") as z:
         assert z.testzip() is None
-    stats={stage:json.loads((root/stage/"runtime.json").read_text()) for stage in ("synthetic",*DAYS)}
+    stats={stage:json.loads((root/stage/"runtime.json").read_text()) for stage in ("synthetic",*extra_stages,*DAYS)}
+    if include_chunks:
+        stats.update({str(path.relative_to(root)):json.loads(path.read_text()) for path in root.glob("*/motion_chunks/*runtime.json")})
     dump(root/"runtime.json",dict(stages=stats,total_stage_seconds=sum(x["seconds"] for x in stats.values()),
          peak_rss_mib=max(x["peak_rss_mib"] for x in stats.values())))
     paths=sorted(x for x in root.rglob("*") if x.is_file() and x.name!="artifacts.sha256")
@@ -473,10 +492,35 @@ def assemble(root):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id",required=True)
-    parser.add_argument("--stage",choices=("synthetic",*DAYS,"assemble"),required=True)
-    parser.add_argument("--policy",choices=("direct","coherence","fuzzy"),default="direct")
+    parser.add_argument("--stage",choices=("synthetic","bounded","motion",*DAYS,"assemble"),required=True)
+    parser.add_argument("--policy",choices=("direct","coherence","fuzzy","direct_fuzzy"),default="direct")
+    parser.add_argument("--date",choices=DAYS)
+    parser.add_argument("--chunk",type=int)
     args=parser.parse_args()
     policy=args.policy
+    if policy=="direct_fuzzy":
+        from experiments.ret_tracking.region_direct_evidence import OUT as direct_out, config, audit_archive, bounds, motion_chunk, full_day
+        root=direct_out/args.run_id
+        if args.stage=="synthetic":
+            root.mkdir(parents=True)
+            config(root)
+            audit_archive(root)
+            folder=root/"synthetic"
+            folder.mkdir()
+            synthetic(folder,policy)
+        elif args.stage=="bounded":
+            if not (root/"synthetic"/"runtime.json").exists():
+                raise ValueError("Complete synthetic validation first")
+            bounds(root)
+        elif args.stage=="motion":
+            if not (root/"bounded"/"runtime.json").exists() or args.date is None or args.chunk is None:
+                raise ValueError("Complete bounded diagnostics and specify --date and --chunk")
+            motion_chunk(root,args.date,args.chunk)
+        elif args.stage=="assemble":
+            assemble(root,extra_stages=("bounded",),include_chunks=True)
+        else:
+            full_day(root,args.stage)
+        return
     if policy=="fuzzy":
         from experiments.ret_tracking.region_fuzzy_policy import OUT as target
     elif policy=="coherence":
