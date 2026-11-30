@@ -42,8 +42,16 @@ class FamilySizeGateStage(PipelineStage):
         track_output = assoc_output.tracking_output
 
         man_df = track_output.manifest_df
-        n_pairs = len(man_df)
         obs_all = track_output.track_states_df[track_output.track_states_df["state"] == "OBSERVED"].copy()
+        # Index observations once. Keep positional manifest order (including gaps
+        # and repeated pair IDs) for persistence and first-maximum tie semantics.
+        pair_positions = {}
+        for f_idx, pair in enumerate(man_df["pair_index"]):
+            pair_positions.setdefault(int(pair), []).append(f_idx)
+        pairs_by_track = {}
+        for tid, pair in zip(obs_all["track_id"], obs_all["pair_index"]):
+            pairs_by_track.setdefault(tid, set()).add(pair)
+        obs_by_pair = {pair: rows for pair, rows in obs_all.groupby("pair_index", sort=False)}
 
         min_det_threshold = config.size_gate.min_detected_patches
         min_obs_threshold = config.size_gate.min_observed_pairs
@@ -72,9 +80,14 @@ class FamilySizeGateStage(PipelineStage):
             qualified_pairs = []
             qualified_indices = []
 
-            for f_idx in range(n_pairs):
-                p_num = int(man_df.iloc[f_idx]["pair_index"])
-                sub_obs = obs_all[(obs_all["pair_index"] == p_num) & (obs_all["track_id"].isin(m_sorted))]
+            observed_pair_ids = set().union(*(pairs_by_track.get(tid, set()) for tid in m_sorted))
+            observed_positions = sorted(
+                (f_idx, p_num) for p_num in observed_pair_ids
+                for f_idx in pair_positions.get(p_num, ())
+            )
+            for f_idx, p_num in observed_positions:
+                pair_obs = obs_by_pair[p_num]
+                sub_obs = pair_obs[pair_obs["track_id"].isin(m_sorted)]
                 if len(sub_obs) > 0:
                     active_pairs.append(p_num)
                     cids = sub_obs["component_id"].unique() if "component_id" in sub_obs.columns else None
