@@ -46,7 +46,7 @@ def build_cme_catalog(
         raise ValueError("Inconsistent geometry rasters")
     if not {"pair_index", "end_time"}.issubset(manifest.columns):
         raise ValueError("Manifest requires pair_index and end_time")
-    times = pd.to_datetime(manifest["end_time"], utc=True, errors="raise")
+    times = pd.to_datetime(manifest["end_time"], utc=True, format="ISO8601", errors="raise")
     if times.isna().any():
         raise ValueError("Missing timestamps")
     summaries = size.family_summary_df
