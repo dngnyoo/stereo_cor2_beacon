@@ -1,0 +1,64 @@
+{
+  "revision": "f16db4e0427bd1430634741b1a31fddb3a99efdc",
+  "checkpoint": "8d77fa13abb9a0ae631f151ca971d4da19dae238",
+  "hashes": {
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/region_experiment.py": "eeee86a034e65c321955873734e173fac7c64496391b1c59f752a37208d6718a",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/region_direct_evidence.py": "038cf84a4c4b12968c2b5d0648920c6580f8392c6fc1ea2418152504201a16f3",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/direct_fuzzy.py": "8cf09f239c94b12ab4182686444ec40d4b2c70d685cd97d9671999dfafa1f3c2",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/region_direct_figures.py": "e4361ae9c5bc0568b6b2adaf28a162260d46f7856107c2cc7aaa816d964da745",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/ret_experiment.py": "7203fa61de411b552b5253f75435273e51e8c4c40553fc91f15475b439b0dacd",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_fuzzy_connectedness/v02/artifacts.sha256": "85f15be6bc38ca12ca2965af3a4b4bf3771d704af048941942c71c3fe9bee8b8",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d11_spatiotemporal_region_tracking/v02/artifacts.sha256": "c5032d8dca73cc5b69cf469c0919c2b5e90cb6c06cddba6893399bd9debd24ee",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d10_motion_supported_angular_evidence/v04/input_audit.csv": "d0c0300280c5b1f5c2dc619f32a0d9cfb673c0fdb7026c7c48c86ad6829d0d88",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d8_spatiotemporal_evidence_volume/v02/20101212/evidence_volume.npz": "93f2817debdcb0174ad4cb02df8839669c95e928453f0afbad23b696e451b408",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d10_motion_supported_angular_evidence/v04/20101212/motion_supported_evidence.npz": "c9346cf532f30afc4d9a4cb0860d50b9298e8ca7e48a7afe2dfac79766b50aa1",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_fuzzy_connectedness/v02/20101212/baseline_equivalence.csv": "7d57a408a3964c82cf95f2c244f901458777a71515ab727f8fc4e7e19be780d8",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d8_spatiotemporal_evidence_volume/v02/20240503/evidence_volume.npz": "f5f6fda7b03492079250459f0caf510e59870f1fa40a380b0ef89467a3335365",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d10_motion_supported_angular_evidence/v04/20240503/motion_supported_evidence.npz": "085b19459d96d44aef5a67b5d3ff40dce571521a75f270cee437896beb46fabc",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_fuzzy_connectedness/v02/20240503/baseline_equivalence.csv": "84534f251a14287bacfbffa4fe0004a875a816b23098ed440d10b380709e2e9b",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d8_spatiotemporal_evidence_volume/v02/20240510/evidence_volume.npz": "307a9dafa6ffc0a3835afbdb3afabe2a3a8f812797d5f067d0f0fde4df9deac4",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d10_motion_supported_angular_evidence/v04/20240510/motion_supported_evidence.npz": "3a9aa13ac7f04c180b366f0e89c1d749093db72bc14dfd7d6919bbac924062af",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_fuzzy_connectedness/v02/20240510/baseline_equivalence.csv": "4304928a381abcd0ffc8069df5cb550058315d55ab3f823771d4957679dd2fe6",
+    "/home/aababc/stereo_cor2_clean/cme_pipeline/stages/segmentation/visualization.py": "bb8fa3061b6c6bfef058268f5c7ff72c4437a8b1ca93ef83959570d52d55077e",
+    "/home/aababc/stereo_cor2_clean/cme_pipeline/tracking_comparison.py": "1aeb6dc8364e1ce1f2d6653d3d607ff69466ae6ddd13adae3ea9e3901f634948"
+  },
+  "mapping_scales": [
+    0.5,
+    1.0,
+    2.0,
+    5.0
+  ],
+  "levels": [
+    0.0,
+    0.2,
+    0.5,
+    0.8
+  ],
+  "primary": "rational scale 1",
+  "window": 5,
+  "comparison_methods": {
+    "E4A_evidence": 0,
+    "E4B_overlap": 1,
+    "E4C_joint": 2,
+    "E4B_collective": 3
+  },
+  "chunk_frames": 22,
+  "reproduction": {
+    "entry": "python -m experiments.ret_tracking.ret_experiment regions --policy direct_fuzzy",
+    "stages": [
+      "synthetic",
+      "bounded",
+      "motion for each --date and --chunk",
+      "20101212",
+      "20240503",
+      "20240510",
+      "assemble"
+    ],
+    "chunk_counts": {
+      "20101212": 3,
+      "20240503": 7,
+      "20240510": 7
+    }
+  },
+  "temporal_storage": "All physically admissible positive-endpoint pairs scored; only source best stored for E4 graph, exact two-frame control retained."
+}
