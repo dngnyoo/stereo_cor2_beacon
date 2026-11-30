@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from cme_pipeline.core.config import PipelineConfig
+from cme_pipeline.core.sparse_masks import SparseFrameMask, active_items, load_family_masks
 from cme_pipeline.core.run_layout import verify_stage, initialize_run, complete_stage
 from cme_pipeline.core.stage import BirthGateOutput, SizeGateOutput, SegmentationOutput
 from cme_pipeline.standard_segmentation_parent import resolve_recovery_parent
@@ -54,10 +55,10 @@ def resolve_segmentation_parent(config, input_run):
             or int(report["recovery_patches"]) != int(rec_union.sum())):
         raise ValueError("Segmentation provenance inconsistent with Recovery")
     union = np.load(file_for("pixel_masks"), allow_pickle=False)
-    with np.load(file_for("family_pixel_masks"), allow_pickle=False) as saved:
-        family = {key.removeprefix("mask_"): saved[key] for key in saved.files
-                  if key.startswith("mask_")}
-        all_names = set(saved.files)
+    saved = load_family_masks(file_for("family_pixel_masks"))
+    all_names = set(saved)
+    family = {key.removeprefix("mask_"): mask for key, mask in saved.items()
+              if key.startswith("mask_")}
     if all_names != {"mask_" + fid for fid in admitted}:
         raise ValueError("Unexpected family segmentation keys")
     n = len(assoc.tracking_output.manifest_df)
@@ -67,9 +68,15 @@ def resolve_segmentation_parent(config, input_run):
     for fid, mask in family.items():
         if mask.shape != union.shape or mask.dtype != np.bool_:
             raise ValueError(f"Invalid Family pixel mask: {fid}")
-        if np.any(mask & ~union):
-            raise ValueError(f"Family pixel mask outside union: {fid}")
-        combined |= mask
+        if isinstance(mask, SparseFrameMask):
+            for i, frame in active_items(mask):
+                if np.any(frame & ~union[i]):
+                    raise ValueError(f"Family pixel mask outside union: {fid}")
+                combined[i] |= frame
+        else:
+            if np.any(mask & ~union):
+                raise ValueError(f"Family pixel mask outside union: {fid}")
+            combined |= mask
     if not np.array_equal(combined, union):
         raise ValueError("Family pixel masks do not reconstruct global mask")
     if (int(report["total_segmented_pixels"]) != int(union.sum())
