@@ -514,12 +514,38 @@ def assemble(root,extra_stages=(),include_chunks=False):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id",required=True)
-    parser.add_argument("--stage",choices=("synthetic","audit","q_audit","bounded","motion","bridge","group_audit",*DAYS,"assemble"),required=True)
-    parser.add_argument("--policy",choices=("direct","coherence","fuzzy","direct_fuzzy","velocity","relationships"),default="direct")
+    parser.add_argument("--stage",choices=("setup","render","comparison","synthetic","audit","q_audit","bounded","motion","bridge","group_audit",*DAYS,"assemble"),required=True)
+    parser.add_argument("--policy",choices=("direct","coherence","fuzzy","direct_fuzzy","velocity","relationships","tracking"),default="direct")
     parser.add_argument("--date",choices=DAYS)
     parser.add_argument("--chunk",type=int)
+    parser.add_argument("--configuration",choices=("D13-L","D13-M","D13-H"))
+    parser.add_argument("--mode",choices=("retrospective","causal"))
+    parser.add_argument("--comparison",choices=("retrospective","causal","causal_retrospective","a5b"))
     args=parser.parse_args()
     policy=args.policy
+    if policy=="tracking":
+        from experiments.ret_tracking.region_tracking_output import OUT as dest, configure as tracking_config, day_outputs, assemble_tracking
+        root=dest/args.run_id
+        if args.stage=="setup":
+            root.mkdir(parents=True)
+            tracking_config(root)
+        elif args.stage in DAYS:
+            day_outputs(root,args.stage)
+        elif args.stage in ("render","comparison"):
+            from experiments.ret_tracking.region_tracking_figures import render_variant, render_comparison
+            if args.stage=="render":
+                if not all((args.date,args.configuration,args.mode)):
+                    parser.error("render requires --date, --configuration and --mode")
+                render_variant(root,args.date,args.configuration,args.mode)
+            else:
+                if not all((args.date,args.comparison)):
+                    parser.error("comparison requires --date and --comparison")
+                render_comparison(root,args.date,args.comparison)
+        elif args.stage=="assemble":
+            assemble_tracking(root)
+        else:
+            parser.error("invalid tracking stage")
+        return
     if policy=="relationships":
         from experiments.ret_tracking.region_relationship_policy import OUT as dest,config,primary,bridge,group_audit
         from experiments.ret_tracking.region_relationship_figures import render_synthetic
