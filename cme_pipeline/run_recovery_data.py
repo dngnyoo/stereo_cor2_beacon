@@ -21,6 +21,7 @@ from cme_pipeline.stages.tracking.adapter import adapt_tracking_output
 
 def run_saved_recovery(
     gates_run: str | Path, *, run_name: str, recovery_inner_radius_px: float,
+    recovery_method: str = "signed_dynamic_pa",
 ) -> Path:
     gates = Path(gates_run).expanduser().resolve()
     summary = json.loads((gates / "gates_summary.json").read_text())
@@ -96,6 +97,7 @@ def run_saved_recovery(
     cfg.date_str = int(summary["date"])
     cfg.run_name = run_name
     cfg.tracking.method = "a5b"
+    cfg.recovery.method = str(recovery_method)
     cfg.association.method = "identity"
     cfg.birth_gate.max_birth_radius_px = float(summary["birth_max_radius_px"])
     cfg.size_gate.min_detected_patches = int(summary["min_detected_patches"])

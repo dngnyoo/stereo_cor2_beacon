@@ -68,6 +68,7 @@ class RecoveryConfig:
     radial_window_px: float = 13.35
     pa_margin_deg: float = 5.0
     gaussian_sigma: float = 1.0
+    min_pa_width_deg: Optional[float] = None
 
 
 @dataclass

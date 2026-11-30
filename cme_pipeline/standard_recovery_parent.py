@@ -95,16 +95,27 @@ def resolve_gates_parent(config, input_run):
     return parent, gate_stage, assoc, summary, admitted, tracks, tracking_root, detector_root
 
 
+SUPPORTED_RECOVERY_METHODS = (
+    "signed_dynamic_pa",
+    "signed_dynamic_pa_a5b_ownership",
+)
+
+
 def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
     if until != "recovery":
         raise ValueError("Gates input supports --until recovery only")
     if config.vis_mode("recovery", visualize) != "off":
         raise NotImplementedError("Recovery visualization is not integrated")
     settings = _params(config, "recovery")
-    if config.method("recovery") != "signed_dynamic_pa":
-        raise ValueError("Only signed_dynamic_pa Recovery is supported")
+    method = config.method("recovery")
+    if method not in SUPPORTED_RECOVERY_METHODS:
+        raise ValueError(
+            f"Unsupported Recovery method {method!r}; supported: {SUPPORTED_RECOVERY_METHODS}"
+        )
     permitted = {"method", "inner_radius_px", "radial_window_px", "pa_margin_deg",
                  "gaussian_sigma", "visualization"}
+    if method == "signed_dynamic_pa_a5b_ownership":
+        permitted = permitted | {"min_pa_width_deg"}
     unknown = set(settings) - permitted
     if unknown:
         raise ValueError(f"Unsupported Recovery parameters: {sorted(unknown)}")
@@ -114,6 +125,10 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
         val = float(settings.get(field, {"radial_window_px": 13.35, "pa_margin_deg": 5.0}.get(field)))
         if not math.isfinite(val) or val <= 0:
             raise ValueError(f"Invalid recovery.{field}: {val}")
+    if "min_pa_width_deg" in settings:
+        min_w = float(settings["min_pa_width_deg"])
+        if not math.isfinite(min_w) or min_w <= 0:
+            raise ValueError(f"Invalid recovery.min_pa_width_deg: {min_w}")
     if float(settings.get("gaussian_sigma", 1.0)) != 1.0:
         raise ValueError("Only Gaussian sigma 1.0 loader is currently supported")
 
@@ -125,10 +140,13 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
         raise FileExistsError(dest)
     cfg = PipelineConfig()
     cfg.date_str = int(config.data["experiment"]["date"])
-    cfg.recovery.method = "signed_dynamic_pa"
+    cfg.recovery.method = method
     cfg.recovery.radial_window_px = float(settings.get("radial_window_px", 13.35))
     cfg.recovery.pa_margin_deg = float(settings.get("pa_margin_deg", 5.0))
     cfg.recovery.gaussian_sigma = 1.0
+    cfg.recovery.min_pa_width_deg = (
+        float(settings["min_pa_width_deg"]) if "min_pa_width_deg" in settings else None
+    )
     cfg.birth_gate.max_birth_radius_px = float(
         _params(config, "gates").get("birth_max_radius_px", 30)
     )
@@ -166,23 +184,33 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
     mask = ctx.arrays_dir / "recovered_patch_masks_pipeline_b_full_day.npy"
     family_file = ctx.arrays_dir / "family_recovered_patch_masks.npz"
     summary_path = ctx.run_dir / "recovery_summary.json"
-    summary_path.write_text(json.dumps({
+    summary_payload = {
         "source_gates_run": str(parent),
         "source_tracking_run": str(tracking_root),
         "source_detection_run": str(detector_root),
         "gate_decisions_recomputed": False,
-        "method": "signed_dynamic_pa",
+        "method": method,
         "parameters": settings,
         "admitted_families": admitted,
         "recovered_patches_all_frames": int(result.total_recovered_patches),
-    }, indent=2) + "\n")
-    outputs = _stage_outputs(dest, {
+    }
+    output_paths = {
         "recovered_patch_masks": mask,
         "recovery_metrics": summary_path,
         "family_recovered_patch_masks": family_file,
-    })
+    }
+    if method == "signed_dynamic_pa_a5b_ownership":
+        summary_payload["ownership_diagnostics"] = dict(result.recovery_diagnostics)
+        output_paths["recovered_track_ownership"] = (
+            ctx.arrays_dir / "recovered_track_ownership_masks.npy"
+        )
+        output_paths["track_recovered_patch_masks"] = (
+            ctx.stages_dir / "recovery_apply" / "track_recovered_patch_masks.npz"
+        )
+    summary_path.write_text(json.dumps(summary_payload, indent=2) + "\n")
+    outputs = _stage_outputs(dest, output_paths)
     complete_stage(dest, "recovery", {
         "parent_run": str(parent),
         "admitted_family_ids": stage["outputs"]["admitted_family_ids"]["path"],
-    }, outputs, "signed_dynamic_pa:apply_after_gates", settings)
+    }, outputs, f"{method}:apply_after_gates", settings)
     return dest
