@@ -58,7 +58,7 @@ def _prepare(table, id_col, time_col, name):
     if table[id_col].isna().any() or table[id_col].astype(str).str.strip().eq("").any():
         raise ValueError(f"{name} missing event IDs")
     table[id_col] = table[id_col].astype(str)
-    table[time_col] = pd.to_datetime(table[time_col], utc=True, errors="raise")
+    table[time_col] = pd.to_datetime(table[time_col], utc=True, format="ISO8601", errors="raise")
     if table[time_col].isna().any():
         raise ValueError(f"{name} missing timestamps")
     for row in table.itertuples(index=False):
