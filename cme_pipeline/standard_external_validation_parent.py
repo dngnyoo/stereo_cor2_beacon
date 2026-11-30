@@ -151,6 +151,12 @@ def execute_external(config, *, input_run, until, run_dir, visualize=None):
                            "acquisition":acquisition,
                            "matched_events":None,"mean_matched_angular_iou":None}
             continue
+        if name == "MVCC":
+            provenance = paths["mvcc_frames_csv"].with_name("provenance.json")
+            if provenance.is_file():
+                repair = json.loads(provenance.read_text())
+                if repair.get("repair_policy") == "verified_2011_source_anomalies_v1":
+                    raise ValueError("Audited MVCC repair cache requires continuous coverage-aware validation")
         global_paths[name]=paths
         sources[name]={key:{"path":str(p),"sha256":_hash_file(p)} for key,p in paths.items()}
         if name=="SEEDS" and pd.read_csv(paths["seeds_frames_csv"]).empty:
