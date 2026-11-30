@@ -9,11 +9,10 @@ import numpy as np
 import pandas as pd
 
 from experiments.ret_tracking import run_d9_spatiotemporal_ridges as d9
-from experiments.ret_tracking.fuzzy_connectivity import adjacency,widest
 from experiments.ret_tracking.region_fuzzy_policy import load,archived_graph,baseline,labels_at,stats,write,PRIMARY,references
 from experiments.ret_tracking.region_connectivity import extend_extent,scatter
 from experiments.ret_tracking.region_velocity_audit import D13,D14
-from experiments.ret_tracking.region_relationships import frame_descriptors,endpoint_counts,hypotheses,group_conflicts
+from experiments.ret_tracking.region_relationships import frame_descriptors,endpoint_counts,hypotheses,group_conflicts,merge_tree,bottleneck
 from experiments.ret_tracking.run_d10_motion_evidence import DAYS,circular_extent
 
 OUT=d9.OUT.parent/"ret_d16_region_merge_split"
@@ -62,12 +61,10 @@ def describe(folder,day,z,g,weights,forest,labels_by_level,m,paths,data,audit):
     sv=st["vol_val"].transpose(0,2,1)
     np.testing.assert_array_equal(pd.to_datetime(st["ts_str"],utc=True),data.times)
     edge_a,edge_b=g.links[:,:2].T
-    h=forest[:,0]
-    tree=adjacency(len(coords),g.links[h],weights[h])
+    tree=merge_tree(len(coords),forest,weights)
     pair_rows, radial_rows, relation, definitions, angular_rows, connections=[] ,[] ,[] ,[] ,[] ,[]
     dense_fields={}
     for n,(level,ids) in enumerate(labels_by_level.items()):
-        reach={}
         dy=scatter(g,ids)
         dense_fields[level]=dy
         broad,_=extend_extent(dy,m)
@@ -79,6 +76,14 @@ def describe(folder,day,z,g,weights,forest,labels_by_level,m,paths,data,audit):
             broad_g=SimpleNamespace(index=broad_i)
             reference_rows.extend(references(broad_g,broad[broad>0],p,data.owners[1],py,px,"basin",level,pairs))
         group={int(k):np.flatnonzero(ids==k) for k in np.unique(ids)}
+        limit=int(ids.max(initial=0))+1
+        ia,ib=ids[edge_a],ids[edge_b]
+        encoded=np.minimum(ia,ib)*limit+np.maximum(ia,ib)
+        order=np.argsort(encoded,kind="stable")
+        edge_groups={int(encoded[v[0]]):v for v in
+                     np.split(order,np.flatnonzero(np.diff(encoded[order]))+1) if len(v)}
+        empty=np.empty(0,int)
+        internal={k:median(weights[edge_groups.get(k*limit+k,empty)]) for k in group}
         visible={k:np.unique(coords[ix,0]) for k,ix in group.items()}
         track_map=defaultdict(set)
         for path_id,pa,f,b in paths:
@@ -135,11 +140,9 @@ def describe(folder,day,z,g,weights,forest,labels_by_level,m,paths,data,audit):
                 pair_rows.append(dict(**point,**row))
                 rad.extend(radial)
                 radial_rows.extend(dict(**point,**item) for item in radial)
-            e=((ids[edge_a]==a)&(ids[edge_b]==b))|((ids[edge_b]==a)&(ids[edge_a]==b))
+            e=edge_groups.get(a*limit+b,empty)
             conn=g.links[e]
             w=weights[e]
-            intern_a=weights[(ids[edge_a]==a)&(ids[edge_b]==a)]
-            intern_b=weights[(ids[edge_a]==b)&(ids[edge_b]==b)]
             measure=np.isfinite(w)&(w>0)
             direct=conn[measure].copy()
             orient=ids[direct[:,0]]==b
@@ -149,16 +152,12 @@ def describe(folder,day,z,g,weights,forest,labels_by_level,m,paths,data,audit):
             orient=ids[potential[:,0]]==b
             potential[orient,:2]=potential[orient,:2][:,::-1]
             totals=endpoint_counts(potential,coords)
-            # Parent relation makes the indirect forest bottleneck meaningful even
-            # where no edge connects these two child IDs directly.
-            bottleneck=np.nan
-            if len(conn) or left==right:
-                if a not in reach:
-                    reach[a]=widest(tree,group[a])
-                bottleneck=reach[a][group[b]].max(initial=0)
+            # Within either child all connecting affinities meet the cut.
+            # Any representative therefore yields the cross-child bottleneck.
+            strength=bottleneck(tree,group[a][0],group[b][0])
             connections.append(dict(hypothesis=name,**info,measured_zero=int((w==0).sum()),
-                unavailable=int((~np.isfinite(w)).sum()),internal_a=median(intern_a),internal_b=median(intern_b),
-                median_cross=median(w[measure]),max_direct=w[measure].max(initial=0),strongest_path=bottleneck,possible_edge_count=len(conn),
+                unavailable=int((~np.isfinite(w)).sum()),internal_a=internal[a],internal_b=internal[b],
+                median_cross=median(w[measure]),max_direct=w[measure].max(initial=0),strongest_path=strength,possible_edge_count=len(conn),
                 source_coverage=info["unique_left"]/totals["unique_left"] if totals["unique_left"] else np.nan,
                 destination_coverage=info["unique_right"]/totals["unique_right"] if totals["unique_right"] else np.nan,
                 spatial=int((direct[:,3]==0).sum()),temporal=int((direct[:,3]==1).sum()),radial=int((direct[:,3]==2).sum())))

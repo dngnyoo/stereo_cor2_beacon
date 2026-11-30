@@ -40,3 +40,12 @@ def test_exact_bridge_can_leave_frame_and_gap_blocks_it():
     row=recover(p,p,p>0,dp,dr,w,np.array([0,0]),src,dst,2)
     assert sum(k==1 for _,k,_ in row)==2
     assert not recover(p,p,p>0,dp,dr,w,np.array([0,1]),src,dst,2)
+
+def test_merge_tree_bottlenecks_include_indirect_paths():
+    from experiments.ret_tracking.region_relationships import merge_tree,bottleneck
+    from experiments.ret_tracking.fuzzy_connectivity import maximum_forest
+    e=np.array([[0,1],[1,2],[0,2]])
+    w=np.array([.8,.6,.2])
+    tree=merge_tree(4,maximum_forest(4,e,w),w)
+    assert bottleneck(tree,0,2)==.6
+    assert bottleneck(tree,0,3)==0

@@ -114,3 +114,28 @@ def group_conflicts(merge,split):
     contrary=set(tuple(sorted(e)) for e in split)
     return [(members, [e for e in combinations(members,2) if e in contrary])
             for k in range(n) for members in [[i for i,j in zip(nodes,ids) if j==k]]]
+
+
+def merge_tree(n,forest,weights):
+    """Transform Kruskal merges into a tree for exact pair bottleneck queries."""
+    ptr=np.full(2*n,-1,int)
+    affinity=np.zeros(2*n,float)
+    top=np.arange(n)
+    for j,(edge,a,b,_,_) in enumerate(forest,n):
+        ptr[top[a]]=ptr[top[b]]=j
+        top[a]=j
+        affinity[j]=weights[edge]
+    return ptr,affinity
+
+
+def bottleneck(tree,i,j):
+    ptr,affinity=tree
+    if i==j:
+        return 1.
+    # Leaf IDs precede internal merges. Ascend the earlier merge each time.
+    while i!=j and i>=0 and j>=0:
+        if i<j:
+            i=ptr[i]
+        else:
+            j=ptr[j]
+    return affinity[i] if i>=0 and i==j else 0.
