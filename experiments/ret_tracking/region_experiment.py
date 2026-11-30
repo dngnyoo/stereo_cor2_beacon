@@ -178,7 +178,7 @@ def q_diagnostic(day, z, seconds, rsun):
     return modes
 
 
-def real(root, day):
+def real(root, day, policy="direct"):
     start=perf_counter()
     folder=root/day
     folder.mkdir()
@@ -235,8 +235,15 @@ def real(root, day):
             j=confirmation(b) if k else 0
             tracks.append((path,pa,f[j:],b[j:]))
         support={key:saved[k,modes.index(mode)] for key,mode in (("A","M2A1"),("B","M2B"))}
-        result, stats, merges, conflicts, bridges, edge_specs=tracking(p,support,tracks,segment,steps,timing,
-                                                                      qsteps if k==0 else None, audit=True)
+        if policy == "coherence":
+            from experiments.ret_tracking.local_motion import evaluate
+            from experiments.ret_tracking.region_coherence_io import diagnostics
+            result, stats, merges, conflicts, _ = evaluate(
+                p,v,support,tracks,segment,steps,timing,qsteps,
+                lambda *args: diagnostics(folder,timing,pair,p,*args))
+        else:
+            result, stats, merges, conflicts, bridges, edge_specs=tracking(
+                p,support,tracks,segment,steps,timing,qsteps if k==0 else None,audit=True)
         results[timing]=result
         statistics.extend(stats)
         for variant,(y,) in result.items():
@@ -245,7 +252,7 @@ def real(root, day):
         table(folder,f"{timing}_merge_events",[dict(frame=i["frame"],pair=pair[i["frame"]],
             utc=pd.Timestamp(ns[i["frame"]],tz="UTC"),**{key:value for key,value in i.items() if key!="frame"}) for i in merges])
         table(folder,f"{timing}_basin_conflicts",conflicts)
-        if k==0:
+        if k==0 and policy=="direct":
             table(folder,"bridges",bridges)
             a,b,kind,ratios,bridge=edge_specs[0]
             np.savez_compressed(folder/"core_graph_edges.npz",source=a,target=b,kind=kind,ratio=ratios,bridge=bridge)
@@ -271,35 +278,52 @@ def real(root, day):
     if day==DAYS[0]:
         references(folder,pair,results,p,v,data.owners[1],py,px)
     from experiments.ret_tracking.region_figures import figures
-    figures(folder,day,data,z,results,original_current,steps,segment)
+    if policy=="coherence":
+        from experiments.ret_tracking.region_coherence_io import baseline_check, figures as comparison
+        baseline_check(folder,day,results)
+        comparison(folder,day,data,z,results,original_current,steps,segment)
+    else:
+        figures(folder,day,data,z,results,original_current,steps,segment)
     dump(folder/"runtime.json",dict(seconds=perf_counter()-start,peak_rss_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
 
 
-def synthetic(folder):
+def synthetic(folder, policy="direct"):
     start=perf_counter()
     cases=("single surface","wide PA","two angular peaks","outer and trailing","angular expansion",
            "brightness variation","slow repeated bins","rapid outward","separated independent",
            "nearby independent","weak bridge","same PA independent","sequential same PA","stationary",
            "inward","noise","wrap","temporary missing","long gap","different PA velocities")
+    if policy == "coherence":
+        cases += ("accelerating", "decelerating", "brightness decay", "brightness increase",
+                  "weak near strong", "redundant bridge", "correlated noise", "persistent tails")
     rows=[]
     for case in cases:
         mapping={"slow repeated bins":"slow repeated bins","stationary":"stationary","inward":"inward",
                  "noise":"noise","sequential same PA":"sequential distinct","temporary missing":"temporary missing",
-                 "long gap":"long gap","outer and trailing":"outer trailing","same PA independent":"outer trailing"}
+                 "long gap":"long gap","outer and trailing":"outer trailing","same PA independent":"outer trailing",
+                 "accelerating":"accelerating","weak near strong":"weak near strong","persistent tails":"persistent tails"}
         times,r,p0,truth,available=d9.synth_scene(mapping.get(case,"constant"))
         p=np.zeros((len(times),360,len(r)),np.float32)
         current_truth=defaultdict(list)
         j=np.arange(len(times))
-        if case in ("separated independent","nearby independent","weak bridge"):
+        if case in ("separated independent","nearby independent","weak bridge","redundant bridge"):
             angular=[range(35,40),range(60,65) if case=="separated independent" else range(40,45) if case=="nearby independent" else range(41,46)]
             for event, sector in enumerate(angular,1):
                 for pa in sector:
                     center=(35+3*j) if event==1 else (43+2*j)
                     add_truth(p,current_truth,event,pa,center,np.full(len(j),7.),r,available)
-            if case=="weak bridge":
+            if case in ("weak bridge","redundant bridge"):
                 add_truth(p,defaultdict(list),0,40,39+2.5*j,np.full(len(j),2.4),r,available)
-        elif case=="noise":
+                if case=="redundant bridge":
+                    add_truth(p,defaultdict(list),0,40,43+2.5*j,np.full(len(j),2.4),r,available)
+        elif case in ("noise","correlated noise"):
             p[:,40]=p0
+            if case=="correlated noise":
+                rng=np.random.default_rng(91)
+                for i in range(len(j)):
+                    center=rng.integers(25,60)
+                    p[i,38:43,center:center+3]=4
+
         else:
             angles=range(36,45) if case in ("wide PA","two angular peaks","angular expansion","brightness variation","different PA velocities") else (358,359,0,1) if case=="wrap" else (39,40,41)
             for pa in angles:
@@ -309,6 +333,12 @@ def synthetic(folder):
                         event=0
                     center=center.copy()
                     amplitude=amplitude.copy()
+                    if case=="decelerating":
+                        center=32+6*j-.24*j*j
+                    if case=="brightness decay":
+                        amplitude*=1-.85*j/j[-1]
+                    if case=="brightness increase":
+                        amplitude*=.2+.8*j/j[-1]
                     if case=="rapid outward":
                         center=32+6*j
                     if case=="different PA velocities":
@@ -320,6 +350,9 @@ def synthetic(folder):
                     if case=="two angular peaks":
                         amplitude*=1 if pa in (37,43) else .45
                     add_truth(p,current_truth,event,pa,center,amplitude,r,available)
+                    if case=="persistent tails":
+                        for i in range(1,len(p)):
+                            p[i,pa]+=.7*p[i-1,pa]
         gap=np.r_[False,np.diff(times)>1.5*np.median(np.diff(times))]
         parts=list(d9.segments(times,available,np.zeros(len(times),bool),gap))
         seg=np.full(len(times),-1)
@@ -342,7 +375,15 @@ def synthetic(folder):
             for path,pa,f,b in paths:
                 use=confirmation(b) if k else 0
                 tracks.append((path,pa,f[use:],b[use:]))
-            cfg, stats,*_=tracking(p,{"A":masks_out[k,1],"B":masks_out[k,4]},tracks,seg,steps,timing)
+            support={"A":masks_out[k,1],"B":masks_out[k,4]}
+            edge_truth={}
+            if policy=="coherence":
+                from experiments.ret_tracking.local_motion import evaluate
+                from experiments.ret_tracking.region_coherence_io import synthetic_edges
+                cfg,stats,_,_,audit=evaluate(p,valid,support,tracks,seg,steps,timing)
+                edge_truth=synthetic_edges(audit,current_truth,p)
+            else:
+                cfg,stats,*_=tracking(p,support,tracks,seg,steps,timing)
             for stat in stats:
                 variant=stat["variant"]
                 field=cfg[variant][0]
@@ -355,13 +396,17 @@ def synthetic(folder):
                     all_ids.update(ids)
                 total=sum(len(v) for event,v in current_truth.items() if event>0)
                 supported=sum(np.count_nonzero(field[tuple(np.array(v).T)]) for event,v in current_truth.items() if event>0)
-                rows.append(dict(case=case,**stat,truth_events=len(associations),
+                rows.append(dict(case=case,**stat,**edge_truth.get(variant,{}),truth_events=len(associations),
                     fragmentation=sum(max(len(x)-1,0) for x in associations.values()),
                     merged_ids=len(merged),missed=sum(not x for x in associations.values()),
                     truth_points=total,retained_truth_points=supported,background_ids=stat["published_ids"]-len(all_ids)))
-            if k==0 and case in ("rapid outward","weak bridge","same PA independent","brightness variation","noise"):
+            if k==0 and case in ("rapid outward","weak bridge","same PA independent","brightness variation","noise","redundant bridge","brightness decay","brightness increase","correlated noise"):
                 from experiments.ret_tracking.region_figures import synthetic_failure
-                synthetic_failure(folder,case,p,cfg,r)
+                if policy=="coherence":
+                    from experiments.ret_tracking.region_coherence_io import failure
+                    failure(folder,case,p,cfg,r)
+                else:
+                    synthetic_failure(folder,case,p,cfg,r)
     table(folder,"synthetic_validation",rows)
     dump(folder/"runtime.json",dict(seconds=perf_counter()-start,peak_rss_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024))
 
@@ -372,20 +417,31 @@ def add_truth(p, truth, event, pa, center, amplitude, radius, available):
         truth[event].append((int(t),pa,int(np.abs(radius-center[t]).argmin())))
 
 
-def configure(root):
+def configure(root, policy="direct"):
     revision=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
     checkpoint=subprocess.check_output(["git","rev-parse","ret-d10-verified^{}"],text=True).strip()
     source=Path(__file__).parent
     files=[source/f for f in ("region_connectivity.py","region_experiment.py","region_figures.py","ret_experiment.py")]
+    if policy=="coherence":
+        files.extend(source/f for f in ("local_motion.py","region_coherence_io.py"))
     inputs=[d9.BASE/"volume_metadata.json",d9.OUT/"v01"/"path_summary.csv",d9.OUT/"v01"/"r1_path_points.csv",
             D10/"input_audit.csv"]
     for day in DAYS:
         inputs.extend((d9.BASE/day/"evidence_volume.npz",D10/day/"motion_supported_evidence.npz"))
-    dump(root/"configuration.json",dict(revision=revision,checkpoint=checkpoint, settings=SETTINGS,
+    if policy=="coherence":
+        from experiments.ret_tracking.region_coherence_io import D11
+        inputs.append(D11/"artifacts.sha256")
+        main=source.parents[2]/"stereo_cor2_clean"
+        for rel in ("cme_pipeline/stages/segmentation/visualization.py","cme_pipeline/tracking_comparison.py"):
+            inputs.append(main/rel)
+        checkpoint=subprocess.check_output(["git","rev-parse","ret-d11-verified^{}"],text=True).strip()
+    dump(root/"configuration.json",dict(revision=revision,checkpoint=checkpoint, settings=SETTINGS if policy=="direct" else
+         {"windows":[3,5,7],"top_k":[1,3],"binary_minimum":[2,.25],"cosine_minimum":.8,
+          "consensus":[[3,1/3],[5,.5]],"boundary_minimum":[3,2,.25]},policy=policy,
          height=2,coordinates="time, PA, radius",velocity_kms=[0,float(d9.V_GRID_KMS.max())],
          identity_rule="two consecutive shared frames of archived concurrent distinct R1 paths; connect at the second frame",
          hashes={str(x):sha(x) for x in files+inputs},reproduction=[
-            f"python -m experiments.ret_tracking.ret_experiment regions --run-id {root.name} --stage {stage}"
+            f"python -m experiments.ret_tracking.ret_experiment regions --policy {policy} --run-id {root.name} --stage {stage}"
             for stage in ("synthetic",*DAYS,"assemble")]))
 
 
@@ -411,14 +467,23 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id",required=True)
     parser.add_argument("--stage",choices=("synthetic",*DAYS,"assemble"),required=True)
+    parser.add_argument("--policy",choices=("direct","coherence"),default="direct")
     args=parser.parse_args()
-    root=OUT/args.run_id
+    policy=args.policy
+    if policy=="coherence":
+        from experiments.ret_tracking.region_coherence_io import OUT as target
+    else:
+        target=OUT
+    root=target/args.run_id
     if args.stage=="synthetic":
         root.mkdir(parents=True)
-        configure(root)
+        configure(root,policy)
+        if policy=="coherence":
+            from experiments.ret_tracking.region_coherence_io import verify_baseline
+            verify_baseline(root)
         folder=root/"synthetic"
         folder.mkdir()
-        synthetic(folder)
+        synthetic(folder,policy)
     elif args.stage=="assemble":
         assemble(root)
     else:
@@ -426,7 +491,7 @@ def main():
             raise ValueError("Run synthetic validation first")
         if args.stage!=DAYS[0] and not (root/DAYS[0]/"runtime.json").exists():
             raise ValueError("Run the representative date first")
-        real(root,args.stage)
+        real(root,args.stage,policy)
 
 
 if __name__=="__main__":
