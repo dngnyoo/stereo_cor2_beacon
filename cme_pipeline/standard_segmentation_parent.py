@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from cme_pipeline.core.config import PipelineConfig
+from cme_pipeline.core.sparse_masks import SparseFrameMask, active_items, load_family_masks, masks_equal
 from cme_pipeline.core.run_layout import initialize_run, complete_stage, verify_stage
 from cme_pipeline.core.stage import BirthGateOutput, SizeGateOutput
 from cme_pipeline.standard_recovery_parent import resolve_gates_parent, identity_masks
@@ -30,7 +31,11 @@ def validate_saved_masks(union, family_masks, admitted):
     for key, mask in family_masks.items():
         if mask.shape != union.shape or mask.dtype != np.bool_:
             raise ValueError(f"Invalid Recovery Family mask: {key}")
-        combined |= mask
+        if isinstance(mask, SparseFrameMask):
+            for i, frame in active_items(mask):
+                combined[i] |= frame
+        else:
+            combined |= mask
     if not np.array_equal(combined, union):
         raise ValueError("Recovery union is not the union of saved Family masks")
     return int(union.sum())
@@ -74,12 +79,11 @@ def resolve_recovery_parent(config, input_run):
             or sorted(report["admitted_families"]) != sorted(admitted)):
         raise ValueError("Recovery provenance, parameters or admission differ from verified Gates")
     union = np.load(output("recovered_patch_masks"), allow_pickle=False)
-    with np.load(output("family_recovered_patch_masks"), allow_pickle=False) as saved:
-        family = {name: saved[name] for name in saved.files}
+    family = load_family_masks(output("family_recovered_patch_masks"))
     count = validate_saved_masks(union, family, admitted)
     if method == "identity":
-        expected_union, expected_family = identity_masks(association, admitted)
-        if not np.array_equal(union, expected_union) or any(not np.array_equal(family[k], v) for k, v in expected_family.items()):
+        expected_union, expected_family = identity_masks(association, admitted, sparse=True)
+        if not np.array_equal(union, expected_union) or any(not masks_equal(family[k], v) for k, v in expected_family.items()):
             raise ValueError("Identity Recovery differs from admitted ownership")
     if count != int(report["recovered_patches_all_frames"]):
         raise ValueError("Recovery patch total differs from saved report")
