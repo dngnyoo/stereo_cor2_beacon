@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from cme_pipeline.core.stage import SegmentationOutput
+from cme_pipeline.core.sparse_masks import SparseFrameMask, active_items
 from cme_pipeline.utils.geometry import minimal_circular_enclosing_arc
 
 EVENT_FIELDS = [
@@ -56,17 +57,19 @@ def build_cme_catalog(
     for fid in sorted(size.admitted_family_ids):
         if fid not in segmentation.family_pixel_masks:
             raise ValueError(f"Missing family segmentation: {fid}")
-        masks = np.asarray(segmentation.family_pixel_masks[fid], dtype=bool)
+        masks = segmentation.family_pixel_masks[fid]
+        if not isinstance(masks, SparseFrameMask):
+            masks = np.asarray(masks, dtype=bool)
         if masks.shape != (len(manifest), *pa.shape):
             raise ValueError(f"Invalid family mask shape for {fid}: {masks.shape}")
         # The input sequence can include earlier warmup days. Date the event
         # from its first nonempty segmentation, not the first input frame.
-        first_idx = next((i for i, mask in enumerate(masks) if mask.any()), None)
+        first_idx = next((i for i, _ in active_items(masks)), None)
         if first_idx is None:
             continue
         event_id = f"{times.iloc[first_idx].strftime('%Y%m%d')}_{fid}"
         obs = []
-        for i, mask in enumerate(masks):
+        for i, mask in active_items(masks):
             count = int(mask.sum())
             if not count:
                 continue
