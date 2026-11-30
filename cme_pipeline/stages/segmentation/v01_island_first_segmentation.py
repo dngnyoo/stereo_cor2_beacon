@@ -9,6 +9,8 @@ import pandas as pd
 from scipy.ndimage import binary_fill_holes, label
 
 from cme_pipeline.core.config import PipelineConfig
+from cme_pipeline.core.sparse_masks import SparseFrameMask, active_items, save_sparse_masks
+import shutil
 from cme_pipeline.core.context import PipelineContext
 from cme_pipeline.core.stage import PipelineStage, SegmentationOutput, SizeGateOutput
 from cme_pipeline.utils.io import compute_dict_hash
@@ -61,9 +63,21 @@ class IslandFirstSegmentationStage(PipelineStage):
         fov_r_max = config.segmentation.fov_r_max_px
 
         final_pixel_union = np.zeros((n_pairs, 256, 256), dtype=bool)
-        family_pixel_masks: Dict[str, np.ndarray] = {
-            fid: np.zeros((n_pairs, 256, 256), dtype=bool) for fid in admitted_fams
+        sparse = all(isinstance(fam_rec_dict["rec_" + fid], SparseFrameMask)
+                     for fid in admitted_fams)
+        family_pixel_masks = {
+            fid: (SparseFrameMask((n_pairs, 256, 256)) if sparse
+                  else np.zeros((n_pairs, 256, 256), dtype=bool))
+            for fid in admitted_fams
         }
+        active_families = {}
+        if sparse:
+            for fid in admitted_fams:
+                for i, _ in active_items(fam_rec_dict["rec_" + fid]):
+                    active_families.setdefault(i, []).append(fid)
+        valid_fov = ((geom.radius_raster >= occulter_r_min)
+                     & (geom.radius_raster <= fov_r_max))
+        patch_kernel = np.ones((4, 4), bool)
         pixel_summary_rows = []
 
         for f_idx in range(n_pairs):
@@ -75,11 +89,9 @@ class IslandFirstSegmentationStage(PipelineStage):
 
             # Upscale 4x4 patches to 256x256 pixel ROI
             rec_m = rec_union[f_idx]
-            roi_px = np.kron(rec_m, np.ones((4, 4), bool)) & usable
+            roi_px = np.kron(rec_m, patch_kernel) & usable
 
             # Occulter and outer FOV boundaries
-            r_dist = geom.radius_raster
-            valid_fov = (r_dist >= occulter_r_min) & (r_dist <= fov_r_max)
             roi_eff = roi_px & valid_fov
 
             # Z_global > 0 condition
@@ -107,9 +119,9 @@ class IslandFirstSegmentationStage(PipelineStage):
             final_pixel_union[f_idx] = final_f_mask
 
             # Assign pixels to families based on family recovery ROI
-            for fid in admitted_fams:
+            for fid in (active_families.get(f_idx, ()) if sparse else admitted_fams):
                 f_rec = fam_rec_dict["rec_" + fid][f_idx]
-                f_roi = np.kron(f_rec, np.ones((4, 4), bool)) & roi_eff
+                f_roi = np.kron(f_rec, patch_kernel) & roi_eff
                 family_pixel_masks[fid][f_idx] = final_f_mask & f_roi
 
             pixel_summary_rows.append({
@@ -133,9 +145,10 @@ class IslandFirstSegmentationStage(PipelineStage):
         fam_stat_rows = []
         for fid in admitted_fams:
             f_mask_3d = family_pixel_masks[fid]
-            tot_px = int(f_mask_3d.sum())
-            max_px = int(np.max([f_mask_3d[f].sum() for f in range(n_pairs)]))
-            act_pairs = [int(man_df.iloc[f]["pair_index"]) for f in range(n_pairs) if f_mask_3d[f].sum() > 0]
+            counts = [(f, int(mask.sum())) for f, mask in active_items(f_mask_3d)]
+            tot_px = sum(count for _, count in counts)
+            max_px = max((count for _, count in counts), default=0)
+            act_pairs = [int(man_df.iloc[f]["pair_index"]) for f, _ in counts]
             fam_stat_rows.append({
                 "family_id": fid,
                 "total_segmented_pixels": tot_px,
@@ -153,19 +166,21 @@ class IslandFirstSegmentationStage(PipelineStage):
         df_pixel_summary.to_csv(stage_dir / "framewise_pixel_summary.csv", index=False)
         df_fam_stats.to_csv(stage_dir / "family_pixel_statistics.csv", index=False)
         np.save(stage_dir / "final_pixel_segmentation_union.npy", final_pixel_union)
-        np.savez_compressed(
-            stage_dir / "family_pixel_masks.npz",
-            **{"mask_" + k: v for k, v in family_pixel_masks.items()}
-        )
+        if sparse:
+            save_sparse_masks(stage_dir / "family_pixel_masks.npz",
+                              {"mask_" + k: v for k, v in family_pixel_masks.items()})
+        else:
+            np.savez_compressed(
+                stage_dir / "family_pixel_masks.npz",
+                **{"mask_" + k: v for k, v in family_pixel_masks.items()}
+            )
 
         # Standard outputs
         df_pixel_summary.to_csv(context.tables_dir / "06_full_day_framewise_pixel_summary.csv", index=False)
         df_fam_stats.to_csv(context.tables_dir / "07_full_day_family_pixel_statistics.csv", index=False)
         np.save(context.arrays_dir / "final_pixel_segmentation_union.npy", final_pixel_union)
-        np.savez_compressed(
-            context.arrays_dir / "family_pixel_masks.npz",
-            **{"mask_" + k: v for k, v in family_pixel_masks.items()}
-        )
+        shutil.copyfile(stage_dir / "family_pixel_masks.npz",
+                        context.arrays_dir / "family_pixel_masks.npz")
 
         output = SegmentationOutput(
             size_gate_output=inputs,
