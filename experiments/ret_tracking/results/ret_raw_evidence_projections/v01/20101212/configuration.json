@@ -1,0 +1,35 @@
+{
+  "source_revision": "26cfae5988fc617502205d34109656ecf35cad81",
+  "day": "20101212",
+  "event_pairs": [
+    33,
+    49
+  ],
+  "accepted": 63,
+  "accepted_event": 17,
+  "frame_scales": [
+    337.18421858969475,
+    16.436365127563477,
+    316.4804553380018,
+    16.436365127563477,
+    46.09717912223215,
+    16.436365127563477,
+    16.436365127563477
+  ],
+  "hashes": {
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d8_spatiotemporal_evidence_volume/v02/20101212/evidence_volume.npz": "93f2817debdcb0174ad4cb02df8839669c95e928453f0afbad23b696e451b408",
+    "/home/aababc/stereo_cor2_ret/runs/integrated_general_63_detection/detection_metadata.json": "0960630e198dce418fc6df1165ab8f2bcad112ce1ba87386dad1b93eabe18e28",
+    "/home/aababc/stereo_cor2_ret/runs/integrated_general_63_detection/patch_state_p04.npy": "a820c159e19eebf55592a06d031bec2561855b68c4c4186a198db49c6e2f4ac1",
+    "/home/aababc/stereo_cor2_ret/runs/integrated_general_63_detection/frame_detection_summary.csv": "cf5ea8c95a83571fb9af1d2491c711a0c24561feb06050f544991e52695fb2ea",
+    "/home/aababc/stereo_cor2_clean/runs/dual_archive_20101212/preprocessed/01_rd_manifest.csv": "87ee2cd5f1053245ed2959cd4f38341635df37ba70860b6ec5e2be417b902f71",
+    "/home/aababc/stereo_cor2_clean/runs/dual_archive_20101212/preprocessed/north_up_RD_DNs_per_second.npy": "37d35e227821dd1cd565fbabb17a772956dafb5984538558f93ab04fa1b8c941",
+    "/home/aababc/stereo_cor2_clean/runs/dual_archive_20101212/preprocessed/north_up_pair_valid_masks.npy": "f5559295e81c13dc39763fdf56bb4b2a9db59e9f568b3609aaef25ee25f23ef7",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/render_raw_evidence_projections.py": "59012f6d30e73e0a642d7ef5d6d551a7adf048320ade3f1f126b48b19a9fdf6f",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/render_d2i_visualization_v2.py": "ae9e9a88356f85dcca14b5df9cde420d21fa9b1c42db3194bc435fcbf5f85cf1",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/run_d8_evidence_volume.py": "a07f09852f2787298cc696e53b6f80eff76ed6e0ecaa63e19ddf53b89fea5cab",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/render_d6_angular_tracking.py": "24b45e02aeff5f4b077f1a716a718e8934bcbdbfa5171e691796dd163541c1b8"
+  },
+  "seconds": 34.97253804601496,
+  "peak_rss_mib": 407.04296875,
+  "slice_export_note": "UTC tick spacing adjusted on slice sheets before sealing."
+}
