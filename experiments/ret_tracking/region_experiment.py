@@ -515,14 +515,18 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id",required=True)
     parser.add_argument("--stage",choices=("setup","render","comparison","synthetic","audit","q_audit","bounded","motion","bridge","group_audit",*DAYS,"assemble"),required=True)
-    parser.add_argument("--policy",choices=("direct","coherence","fuzzy","direct_fuzzy","velocity","relationships","tracking"),default="direct")
+    parser.add_argument("--policy",choices=("direct","coherence","fuzzy","direct_fuzzy","velocity","relationships","tracking","minimal_fuzzy"),default="direct")
     parser.add_argument("--date",choices=DAYS)
     parser.add_argument("--chunk",type=int)
     parser.add_argument("--configuration",choices=("D13-L","D13-M","D13-H"))
     parser.add_argument("--mode",choices=("retrospective","causal"))
-    parser.add_argument("--comparison",choices=("retrospective","causal","causal_retrospective","a5b"))
+    parser.add_argument("--comparison",choices=("retrospective","causal","causal_retrospective","a5b","sensitivity_retrospective","sensitivity_causal"))
     args=parser.parse_args()
     policy=args.policy
+    if policy=="minimal_fuzzy":
+        from experiments.ret_tracking.region_minimal_policy import dispatch
+        dispatch(args)
+        return
     if policy=="tracking":
         from experiments.ret_tracking.region_tracking_output import OUT as dest, configure as tracking_config, day_outputs, assemble_tracking
         root=dest/args.run_id
