@@ -68,6 +68,7 @@ def align_period(raw, anchors, tables, coverage, settings):
 def collect_references(days, catalogs, settings):
     coverage = {name: set() for name in catalogs}
     source_rows, sources, tables = [], {}, {}
+    mvcc_partial_days = set()
     by_day = {day: {} for day in days}
     for day in days:
         for name in catalogs:
@@ -83,6 +84,21 @@ def collect_references(days, catalogs, settings):
             coverage[name].add(day)
             sources.setdefault(day, {})[name] = {
                 key: dict(path=str(path), sha256=_hash_file(path)) for key, path in paths.items()}
+            partial = False
+            if name == "MVCC":
+                provenance = paths["mvcc_frames_csv"].with_name("provenance.json")
+                if provenance.is_file():
+                    report = json.loads(provenance.read_text())
+                    if report.get("repair_policy") == "verified_2011_source_anomalies_v1":
+                        if report.get("date") != day:
+                            raise ValueError("MVCC repair provenance date mismatch")
+                        affected = report["morphology_partial_days"]
+                        mvcc_partial_days.update(affected)
+                        partial = bool(affected)
+                        for artifact in (provenance, provenance.with_name("mvcc_source_anomalies.csv")):
+                            sources[day][name][artifact.name] = dict(path=str(artifact), sha256=_hash_file(artifact))
+                        if partial:
+                            source_rows[-1].update(status="PARTIAL_MORPHOLOGY", reason="Audited source identity mismatch; native events retained")
             if name == "SEEDS":
                 x = seeds_frames(paths["seeds_frames_csv"])
                 if not x.id.astype(str).str.startswith(f"SEEDS_COR2A_{day}T").all():
@@ -106,7 +122,18 @@ def collect_references(days, catalogs, settings):
             if name != "CACTus":
                 x = convert_height_origin(x, settings_for(settings)[name.lower()+"_height_origin"])
             tables.setdefault(name, []).append(x)
-            by_day[day][name] = normalize(name, paths)
+            if not partial:
+                by_day[day][name] = normalize(name, paths)
+    # Exclude known incomplete morphology dates from global report-union scoring.
+    # Native event sources remain available to supplemental matching.
+    if "MVCC" in coverage:
+        coverage["MVCC"].difference_update(mvcc_partial_days)
+        for day in mvcc_partial_days:
+            if day in by_day:
+                by_day[day].pop("MVCC", None)
+        for row in source_rows:
+            if row["catalog"] == "MVCC" and row["date"] in mvcc_partial_days and row["status"] == "AVAILABLE":
+                row.update(status="PARTIAL_MORPHOLOGY", reason="Affected by audited source identity mismatch")
     merged = {name: pd.concat(parts, ignore_index=True).drop_duplicates()
               for name, parts in tables.items()}
     # Ambiguous nonidentical duplicates must not inflate global unions/events.
@@ -155,7 +182,7 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
     tables, coverage, by_day, availability, sources = collect_references(ref_days, catalogs, settings)
     global_rows, report = align_period(raw, anchors, tables, coverage, settings)
     report["limitations"] = ("Continuous eligible RD anchors; report-union remains an absence proxy. "
-        "Only successfully acquired anchor dates are scored; loaded reference onset scope is finite. "
+        "Only successfully acquired, non-partial morphology anchor dates are scored for MVCC; loaded reference onset scope is finite. "
         "CACTus liftoff proxy, not visibility. No pixel ground truth.")
     # Pool actual frame scores, never average daily means to obtain frame-weighted mean.
     daily_tables = {}
