@@ -1,0 +1,37 @@
+{
+  "revision": "38677dbe65a008242b735c7c97daf2244b182c5b",
+  "checkpoint": "86daded3b736efbcee52acb723eb13c9b825709b",
+  "levels": [
+    0.3,
+    0.5,
+    0.7,
+    0.8,
+    0.9
+  ],
+  "minimum_hypothesis_voxels": 2,
+  "candidate_scope": "siblings from neighboring levels or different parents with overlapping/adjacent frame intervals; cross-segment edges never joined",
+  "hashes": {
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_fuzzy_connectedness/v02/artifacts.sha256": "85f15be6bc38ca12ca2965af3a4b4bf3771d704af048941942c71c3fe9bee8b8",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d14_direct_fuzzy_evidence/v02/artifacts.sha256": "ebedf461bb3549f8e6a7a40cf773c980d795cbde9a739766d93a27afa61fb012",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d15_velocity_aware_association/v03/artifacts.sha256": "2a34636a043b78e96243fda292dbea916b1b90d6d2ac6c9fdfd66d16b5f6e0d0",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d8_spatiotemporal_evidence_volume/v02/20101212/evidence_volume.npz": "93f2817debdcb0174ad4cb02df8839669c95e928453f0afbad23b696e451b408",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_fuzzy_connectedness/v02/20101212/maximum_spanning_forests.npz": "2fa045e4301d873a79c87abf6fe1989296803e7e85bb681ff4607b6c7b2b5f5c",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_fuzzy_connectedness/v02/20101212/edge_affinities.npz": "cffd377034d7d0c9782c9bc88e20f4ec3e956b226fd06b186b2030d0bf54044c",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_fuzzy_connectedness/v02/20101212/membership.npz": "96b2f683643ce6266b03b253ac779103e05ae7789fafb236c5ad2d09f004658b",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d8_spatiotemporal_evidence_volume/v02/20240503/evidence_volume.npz": "f5f6fda7b03492079250459f0caf510e59870f1fa40a380b0ef89467a3335365",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_fuzzy_connectedness/v02/20240503/maximum_spanning_forests.npz": "c3906b70674a56e8b160afe32da9a87367bbf647fd4ae6cda8f55231f4a594f8",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_fuzzy_connectedness/v02/20240503/edge_affinities.npz": "bdd3bf92e745e673e8e55aebc53a887f6c2c87f8f50f2cb4ce9879b37801e6fc",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_fuzzy_connectedness/v02/20240503/membership.npz": "abdf42da7592e808d02ef5cd2451fed25ff287cc6dea4bfdd027b49091b06cc4",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d8_spatiotemporal_evidence_volume/v02/20240510/evidence_volume.npz": "307a9dafa6ffc0a3835afbdb3afabe2a3a8f812797d5f067d0f0fde4df9deac4",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_fuzzy_connectedness/v02/20240510/maximum_spanning_forests.npz": "97ef1719bc05aabe6358877fee29d79db9627fc695ef8fe5365749890b55f9ff",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_fuzzy_connectedness/v02/20240510/edge_affinities.npz": "bcb818fa51eb0d45ccc3ff93ea13c663d4ab133c74cfeea7a00a3ad92e72d463",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/results/ret_d13_fuzzy_connectedness/v02/20240510/membership.npz": "c0d5eaecd75255a4ae0d354f527f98a1afa6b8e19b64454147a24cbcbaafe98e",
+    "/home/aababc/stereo_cor2_clean/cme_pipeline/stages/segmentation/visualization.py": "bb8fa3061b6c6bfef058268f5c7ff72c4437a8b1ca93ef83959570d52d55077e",
+    "/home/aababc/stereo_cor2_clean/cme_pipeline/tracking_comparison.py": "1aeb6dc8364e1ce1f2d6653d3d607ff69466ae6ddd13adae3ea9e3901f634948",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/region_experiment.py": "c0a5a8cf29aae746965b1383b90ffa2dbf5673e555cd00194c142c2d34677560",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/region_relationship_policy.py": "f6a66528885b3a0304398445f27d1895ea7753905d0b264bb635c749f8844219",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/region_relationships.py": "66e8abea54816e5544396a705419f45c9d24c4a9b17d7279701959ac04608020",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/region_relationship_figures.py": "0d0a24f4c5b2d3264da5e61c7b5027b372a0e16aa2c49a65d59ca2613e717cb3",
+    "/home/aababc/stereo_cor2_ret/experiments/ret_tracking/region_bridge_path.py": "2795627ef4127ed25ecb2bab9bafd95cb82f8076b54bd3b0e80d6f2d52619b4b"
+  }
+}
