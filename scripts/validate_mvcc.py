@@ -23,7 +23,7 @@ def validate_mvcc(reference, detections, observations, events, *, tolerance_sec=
     ref = _prepare(reference, "catalog_event_id", "timestamp_utc", "MVCC")
     det = _prepare(detections, "event_id", "timestamp", "Detection")
     obs = observations[["pair_index", "end_time"]].copy()
-    obs["end_time"] = pd.to_datetime(obs.end_time, utc=True, errors="raise")
+    obs["end_time"] = pd.to_datetime(obs.end_time, utc=True, format="ISO8601", errors="raise")
     for table in (obs, det):
         values = pd.to_numeric(table.pair_index, errors="raise")
         if not np.isfinite(values).all() or (values % 1 != 0).any():
