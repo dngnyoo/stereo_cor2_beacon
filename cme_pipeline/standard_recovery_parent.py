@@ -145,9 +145,13 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
     if method == "identity":
         if set(settings) - {"method", "visualization"}:
             raise ValueError("Identity Recovery accepts no expansion parameters")
-    elif method == "signed_dynamic_pa":
+    elif method in ("signed_dynamic_pa", "signed_dynamic_pa_a5b_ownership"):
         permitted = {"method", "inner_radius_px", "radial_window_px", "pa_margin_deg",
                      "gaussian_sigma", "visualization"}
+        if method == "signed_dynamic_pa_a5b_ownership":
+            permitted.add("min_pa_width_deg")
+            if not math.isfinite(float(settings.get("min_pa_width_deg", 8.0))) or float(settings.get("min_pa_width_deg", 8.0)) <= 0:
+                raise ValueError("Invalid minimum PA width")
         unknown = set(settings) - permitted
         if unknown:
             raise ValueError(f"Unsupported Recovery parameters: {sorted(unknown)}")
@@ -182,7 +186,7 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
         (_params(config, "gates").get("persistence") or {}).get("min_detected_patches", 10)
     )
     # This geometry field is explicitly unset by load_live_tracking_input.
-    if method == "signed_dynamic_pa":
+    if method in ("signed_dynamic_pa", "signed_dynamic_pa_a5b_ownership"):
         assoc.tracking_output.geometry.occulter_inner_radius_px = float(settings["inner_radius_px"])
     birth_pass = sorted(
         saved_summary.loc[saved_summary.anchor_count.astype(int) > 0, "family_id"].astype(str)
@@ -220,6 +224,12 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
         else:
             np.savez_compressed(family_file, **families)
         total = int(union.sum())
+    elif method == "signed_dynamic_pa_a5b_ownership":
+        from cme_pipeline.stages.recovery.v03_a5b_ownership_recovery import A5bOwnershipPARecoveryRunner
+        from cme_pipeline.stages.recovery.r1_joint_adapter import save_joint_recovery
+        cfg.recovery.min_pa_width_deg = float(settings.get("min_pa_width_deg", 8.0))
+        result = A5bOwnershipPARecoveryRunner(assoc.tracking_output, cfg).run_with_details(tracks)
+        total = save_joint_recovery(result, assoc, admitted, tracks, ctx.arrays_dir)
     else:
         result = ApplyRecoveryAfterGatesStage().run(size, cfg, ctx)
         total = int(result.total_recovered_patches)
