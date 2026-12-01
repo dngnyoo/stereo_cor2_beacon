@@ -86,9 +86,12 @@ def main():
                       phase_sha256=sha(phase), expected_pairs_sha256=sha(expected),
                       base_config_sha256=sha(a.base_config))
     with (root/"reports/e12_annual.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX|fcntl.LOCK_NB)
-        immutable_text(root/"reports"/f"annual_provenance_{a.tag}.json",
-                       json.dumps(provenance,indent=2)+"\n")
+        # Shared guard excludes the legacy exclusive-lock driver.
+        fcntl.flock(lock, fcntl.LOCK_SH|fcntl.LOCK_NB)
+        with (root/"reports/e12_provenance.lock").open("a") as provenance_lock:
+            fcntl.flock(provenance_lock, fcntl.LOCK_EX)
+            immutable_text(root/"reports"/f"annual_provenance_{a.tag}.json",
+                           json.dumps(provenance,indent=2)+"\n")
         with expected.open() as f:
             expected_by_year = {}
             for r in csv.DictReader(f):
@@ -96,55 +99,57 @@ def main():
                     (datetime.fromisoformat(r["start_time"]),datetime.fromisoformat(r["end_time"]),
                      r["start_file"],r["end_file"]))
         for year in range(a.start_year,a.end_year+1):
-            name=f"e12_{year}"
-            start=f"{year}0101"
-            end=f"{year}1231" if year!=2026 else "20261128"
-            cfg=deepcopy(base)
-            cfg["experiment"]={"name":name,"source":"local","start_date":start,"end_date":end}
-            cfg["input"]={"e12_archive_csv":str(archive),"e12_phase_csv":str(phase),
-                          "calibration_method":"secchi_idl_e12","warmup_days":2}
-            cfg["recovery"]={"method":"identity"}
-            cfg["visualization"]={"default":"off"}
-            config=root/"configs"/f"{name}_{a.tag}.yaml"
-            immutable_text(config,yaml.safe_dump(cfg,sort_keys=False))
-            identity=repo/"runs"/f"{name}_identity_{a.tag}"
-            r1=repo/"runs"/f"{name}_r1_{a.tag}"
-            print(f"========== {year} ==========",flush=True)
-            if not identity.exists():
-                launch([sys.executable,"-u","-m","cme_pipeline","run-standard",
-                        "--config",config,"--until","catalog","--visualize","off",
-                        "--run-name",identity.name],root/"logs"/f"{identity.name}.log")
-            report,roots=verify_run(identity)
-            if report.get("source_revision")!=revision:
-                raise ValueError("Identity run revision differs")
-            if (report["evaluation_start_date"],report["evaluation_end_date"])!=(start,end):
-                raise ValueError("Identity run period differs")
-            # Exact evaluation pair equality; warmup pairs are not counted.
-            acq=roots["preprocessing"]/"01_preprocessing/data/acquisition/input_manifest.json"
-            m=json.loads(acq.read_text())
-            if m["archive_sha256"]!=provenance["archive_sha256"] or m["phase_sha256"]!=provenance["phase_sha256"]:
-                raise ValueError("Run input provenance differs")
-            actual=[(datetime.fromisoformat(r["start_time"]),datetime.fromisoformat(r["end_time"]),
-                     r["start_file"],r["end_file"]) for r in m["cadence_selection"]["pairs"]
-                    if r["end_time"][:4]==str(year)]
-            if actual!=expected_by_year[str(year)]:
-                raise ValueError(f"Annual evaluation RD pair mismatch: {year}: {len(actual)} vs {len(expected_by_year[str(year)])}")
-            if not r1.exists():
-                launch([sys.executable,"-u","-m","scripts.run_e12_r1_ablation",
-                        "--baseline",identity,"--out",r1,
-                        "--inner-radius-px","16.326","--optimized"],
-                       root/"logs"/f"{r1.name}.log")
-            rr,_=verify_run(r1,r1=True)
-            if Path(rr["baseline"]).resolve()!=identity.resolve():
-                raise ValueError("R1 baseline lineage differs")
-            record=dict(year=year,status="COMPLETED",evaluation_pairs=len(actual),
-                        identity=str(identity),r1=str(r1),revision=revision,
-                        identity_seconds=report.get("elapsed_seconds"),
-                        r1_stage_seconds=sum(x["seconds"] for x in rr["steps"]),
-                        recovery=rr.get("recovery"),segmentation=rr.get("segmentation"))
-            immutable_text(root/"reports"/f"{name}_{a.tag}_completed.json",
-                           json.dumps(record,indent=2)+"\n")
-            print(json.dumps(record),flush=True)
+            with (root/"reports"/f"e12_year_{year}.lock").open("a") as year_lock:
+                fcntl.flock(year_lock, fcntl.LOCK_EX|fcntl.LOCK_NB)
+                name=f"e12_{year}"
+                start=f"{year}0101"
+                end=f"{year}1231" if year!=2026 else "20261128"
+                cfg=deepcopy(base)
+                cfg["experiment"]={"name":name,"source":"local","start_date":start,"end_date":end}
+                cfg["input"]={"e12_archive_csv":str(archive),"e12_phase_csv":str(phase),
+                              "calibration_method":"secchi_idl_e12","warmup_days":2}
+                cfg["recovery"]={"method":"identity"}
+                cfg["visualization"]={"default":"off"}
+                config=root/"configs"/f"{name}_{a.tag}.yaml"
+                immutable_text(config,yaml.safe_dump(cfg,sort_keys=False))
+                identity=repo/"runs"/f"{name}_identity_{a.tag}"
+                r1=repo/"runs"/f"{name}_r1_{a.tag}"
+                print(f"========== {year} ==========",flush=True)
+                if not identity.exists():
+                    launch([sys.executable,"-u","-m","cme_pipeline","run-standard",
+                            "--config",config,"--until","catalog","--visualize","off",
+                            "--run-name",identity.name],root/"logs"/f"{identity.name}.log")
+                report,roots=verify_run(identity)
+                if report.get("source_revision")!=revision:
+                    raise ValueError("Identity run revision differs")
+                if (report["evaluation_start_date"],report["evaluation_end_date"])!=(start,end):
+                    raise ValueError("Identity run period differs")
+                # Exact evaluation pair equality; warmup pairs are not counted.
+                acq=roots["preprocessing"]/"01_preprocessing/data/acquisition/input_manifest.json"
+                m=json.loads(acq.read_text())
+                if m["archive_sha256"]!=provenance["archive_sha256"] or m["phase_sha256"]!=provenance["phase_sha256"]:
+                    raise ValueError("Run input provenance differs")
+                actual=[(datetime.fromisoformat(r["start_time"]),datetime.fromisoformat(r["end_time"]),
+                         r["start_file"],r["end_file"]) for r in m["cadence_selection"]["pairs"]
+                        if r["end_time"][:4]==str(year)]
+                if actual!=expected_by_year[str(year)]:
+                    raise ValueError(f"Annual evaluation RD pair mismatch: {year}: {len(actual)} vs {len(expected_by_year[str(year)])}")
+                if not r1.exists():
+                    launch([sys.executable,"-u","-m","scripts.run_e12_r1_ablation",
+                            "--baseline",identity,"--out",r1,
+                            "--inner-radius-px","16.326","--optimized"],
+                           root/"logs"/f"{r1.name}.log")
+                rr,_=verify_run(r1,r1=True)
+                if Path(rr["baseline"]).resolve()!=identity.resolve():
+                    raise ValueError("R1 baseline lineage differs")
+                record=dict(year=year,status="COMPLETED",evaluation_pairs=len(actual),
+                            identity=str(identity),r1=str(r1),revision=revision,
+                            identity_seconds=report.get("elapsed_seconds"),
+                            r1_stage_seconds=sum(x["seconds"] for x in rr["steps"]),
+                            recovery=rr.get("recovery"),segmentation=rr.get("segmentation"))
+                immutable_text(root/"reports"/f"{name}_{a.tag}_completed.json",
+                               json.dumps(record,indent=2)+"\n")
+                print(json.dumps(record),flush=True)
     print("REQUESTED YEARS COMPLETED",flush=True)
 
 
