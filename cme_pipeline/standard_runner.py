@@ -104,7 +104,7 @@ def execute_to_gates(
     # from the existing dual-archive downloader. The historical preprocessed
     # import route is retained for already completed experiments.
     allowed_input = {"raw_dir", "preprocessed_dir", "spatial_metrics_csv",
-                     "warmup_days", "mask_path", "phase_sec", "raw_root"}
+                     "warmup_days", "mask_path", "phase_sec", "raw_root", "calibration_method"}
     if set(info) - allowed_input:
         raise ValueError(f"Unsupported standard input keys: {sorted(set(info) - allowed_input)}")
     if period_start is not None and not info.get("raw_dir"):
@@ -112,7 +112,7 @@ def execute_to_gates(
     if info.get("preprocessed_dir") and info.get("raw_dir"):
         raise ValueError("Choose either raw_dir or preprocessed_dir, not both")
     if info.get("preprocessed_dir") and set(info).intersection(
-        {"warmup_days", "mask_path", "phase_sec", "raw_root"}
+        {"warmup_days", "mask_path", "phase_sec", "raw_root", "calibration_method"}
     ):
         raise ValueError("Raw preparation options cannot accompany preprocessed_dir")
     source = (Path(info["preprocessed_dir"]).expanduser().resolve()
@@ -215,7 +215,8 @@ def execute_to_gates(
             raw_root=raw_root,
             **({"start_date": period_start} if period_start is not None else {}),
         )
-        pre = run_no_msb_north_up(manifest, mask_path=mask)
+        calibration_method = info.get("calibration_method", "legacy_no_msb")
+        pre = run_no_msb_north_up(manifest, mask_path=mask, calibration_method=calibration_method)
         pre_outputs = _stage_outputs(run, {
             key: pre / filename for key, filename in PREPROCESSING_FILES.items()
         })
@@ -223,6 +224,7 @@ def execute_to_gates(
                       "input_manifest": str(manifest.relative_to(run))}
         implementation = "dual_archive_rd:raw_local" if raw_dir is not None else "dual_archive_rd:raw_download"
         pre_settings = {"mode": mode, "warmup_days": warmup,
+                        "calibration_method": calibration_method,
                         "mask_path": str(mask) if mask else None,
                         "phase_sec": phase,
                         "shared_raw_root": str(Path(raw_root).resolve()) if raw_root is not None else None}
