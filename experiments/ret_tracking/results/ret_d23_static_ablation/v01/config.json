@@ -1,0 +1,13 @@
+{
+  "history_hours": 6,
+  "decay_tau_hours": 3,
+  "max_gap_minutes": 75,
+  "velocity_kms": {"start": 20, "stop_inclusive": 2000, "step": 20},
+  "polarities": {"P": "max(Z,0)", "N": "max(-Z,0)", "A": "abs(Z)"},
+  "methods": {"S0": "matched maximum static", "S1": "outward only", "S2": "current-radius common support", "S3": "half matched maximum static"},
+  "qc_history": "D22 finite legacy policy for every mode",
+  "publication": "current valid polar cell and original observation acceptance",
+  "Gaussian": {"projection": "PA-Time Sum", "model": "M1", "loss": "normalized SSE", "overlap_penalty": 0, "count_penalty": 0.01, "rule": "A2", "K_budget": 8, "initialization": "cold residual starts", "ownership": "O2", "timing": "retrospective archived D21 segments"},
+  "D22_checkpoint": "b1e22029066aad6d7208171020128de7d3c4ebbb",
+  "protected_main_HEAD": "91dc8df242f4e88c6c114acc287bc9d399324477"
+}

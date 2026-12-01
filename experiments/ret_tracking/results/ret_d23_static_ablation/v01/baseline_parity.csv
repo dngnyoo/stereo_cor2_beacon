@@ -1,0 +1,10 @@
+date,configuration,d22_configuration,frames,bit_exact_values_and_validity
+20101212,S0-P,E0,63,True
+20101212,S0-N,E1,63,True
+20101212,S0-A,E2,63,True
+20240503,S0-P,E0,138,True
+20240503,S0-N,E1,138,True
+20240503,S0-A,E2,138,True
+20240510,S0-P,E0,138,True
+20240510,S0-N,E1,138,True
+20240510,S0-A,E2,138,True

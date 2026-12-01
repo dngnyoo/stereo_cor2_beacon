@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, Optional, Tuple
 
+from time import perf_counter
+
 import numpy as np
 
 from experiments.ret_tracking.d1_score_volume_engine import get_trailing_window_indices
@@ -61,6 +63,7 @@ def _solve_weighted_best_static_group(
     n_r: int,
     tri: np.ndarray,
     k_grid: np.ndarray,
+    count_out: Optional[np.ndarray] = None,
 ) -> Tuple[np.ndarray, np.ndarray, float, float, float]:
     """Solves exact weighted trajectory-range best static for support mask I.
 
@@ -107,6 +110,14 @@ def _solve_weighted_best_static_group(
         elig_lo = np.all(((1.0 - w_lo[None, :]) * v_sub[:, i0_lo] + w_lo[None, :] * v_sub[:, i0_lo + 1]) >= 0.5, axis=0)
         elig_hi = np.all(((1.0 - w_hi[None, :]) * v_sub[:, i0_hi] + w_hi[None, :] * v_sub[:, i0_hi + 1]) >= 0.5, axis=0)
 
+    if count_out is not None:
+        prefix = np.r_[0, np.cumsum(elig_k)]
+        count_out[:] = np.where(has_grid, prefix[k_hi_c + 1] - prefix[k_lo_c], 0)
+        off_lo = (w_lo > 1e-9) & (w_lo < 1 - 1e-9)
+        off_hi = (w_hi > 1e-9) & (w_hi < 1 - 1e-9)
+        count_out[:] += elig_lo & off_lo
+        count_out[:] += elig_hi & off_hi & (np.abs(r_max_arr - r_min_arr) > 1e-9)
+
     best_s = grid_best_s
     best_rho = grid_best_rho
 
@@ -137,11 +148,16 @@ def compute_d1f_volumes_at_t(
     v_grid_kms: np.ndarray,
     rsun_px: float,
     tau_hours: Optional[float] = None,
+    *,
+    static_ablation: bool = False,
+    outward_only: bool = False,
 ) -> Dict[str, np.ndarray]:
     """Computes temporally weighted D1-E2 (F0 if tau_hours is None, else F1/F2) at t_idx.
 
     Supports arbitrary window length M (uses packed uint8 mask bytes, no 32-bit limit).
     """
+    if static_ablation and outward_only:
+        raise ValueError("static_ablation and outward_only cannot be combined")
     n_t, n_r, n_pa = vol_ev.shape
     n_v = len(v_grid_kms)
     n_m = len(win_indices)
@@ -219,7 +235,15 @@ def compute_d1f_volumes_at_t(
             groups.append((m_vec, sel, r_min_arr, r_max_arr, k_lo_c, k_hi_c, has_grid, i0_lo, w_lo, i0_hi, w_hi))
         return groups
 
-    fov_groups = _precompute_groups(in_fov)
+    extras = {}
+    timing = np.zeros(3)
+    if static_ablation:
+        for key in ("local_outward", "local_static", "local_diff", "local_n_eff",
+                    "local_n_valid", "local_sum_w", "half_diff", "radius_min",
+                    "radius_max", "candidate_count"):
+            extras[key] = np.full(shape_out, np.nan, np.float32)
+
+    fov_groups = [] if outward_only else _precompute_groups(in_fov)
     pa_groups_cache: Dict[bytes, Tuple[Any, np.ndarray]] = {}
 
     for pa in range(n_pa):
@@ -227,7 +251,8 @@ def compute_d1f_volumes_at_t(
         v_pa = v_win[:, :, pa]
         all_pa_valid = bool(np.all(v_pa >= 0.5))
 
-        if all_pa_valid and float(np.max(np.abs(h_pa))) <= 1e-6:
+        near_zero = all_pa_valid and float(np.max(np.abs(h_pa))) <= 1e-6
+        if near_zero and not static_ablation:
             nv_fov = np.sum(in_fov, axis=2, dtype=np.int16).T
             w_exp = w_t[None, None, :]
             w_val_fov = np.where(in_fov, w_exp, 0.0)
@@ -238,12 +263,14 @@ def compute_d1f_volumes_at_t(
             d_neff[pa] = np.where(has_v, 0.0, np.nan).astype(np.float32)
             d_wsum[pa] = np.where(has_v, 0.0, np.nan).astype(np.float32)
             s_out_neff[pa] = np.where(has_v, 0.0, np.nan).astype(np.float32)
-            s_stat_neff[pa] = np.where(has_v, 0.0, np.nan).astype(np.float32)
+            if not outward_only:
+                s_stat_neff[pa] = np.where(has_v, 0.0, np.nan).astype(np.float32)
             n_valid_out[pa] = nv_fov
             n_eff_out[pa] = ne_fov.astype(np.float32)
             sum_w_out[pa] = sw_fov.astype(np.float32)
             continue
 
+        tick = perf_counter() if static_ablation else 0.
         ev_move = (1.0 - w) * h_pa[m_idx, i0] + w * h_pa[m_idx, i0 + 1]
         if all_pa_valid:
             valid_move = in_fov
@@ -255,7 +282,7 @@ def compute_d1f_volumes_at_t(
             else:
                 val_move_i = ((1.0 - w) * v_pa[m_idx, i0] + w * v_pa[m_idx, i0 + 1]) >= 0.5
                 valid_move = in_fov & val_move_i
-                groups = _precompute_groups(valid_move)
+                groups = [] if outward_only else _precompute_groups(valid_move)
                 pa_groups_cache[v_key] = (groups, valid_move)
 
         nv = np.sum(valid_move, axis=2, dtype=np.int16)
@@ -269,18 +296,62 @@ def compute_d1f_volumes_at_t(
         s_out_neff_map = np.where(n_eff_map > 0.0, w_sum_e / np.sqrt(np.maximum(n_eff_map, 1e-30)), np.nan)
         s_out_wsum_map = np.where(sum_w_map > 0.0, w_sum_e / np.maximum(sum_w_map, 1e-30), np.nan)
 
+        if static_ablation:
+            timing[0] += perf_counter() - tick
+            tick = perf_counter()
+            common = valid_move & (v_pa.T[None, :, :] >= .5)
+            lw = np.where(common, w_exp, 0.)
+            lsum = lw.sum(axis=2)
+            lw2 = (lw ** 2).sum(axis=2)
+            leff = np.divide(lsum ** 2, lw2, out=np.zeros_like(lsum), where=lw2 > 0)
+            denom = np.where(leff > 0, np.sqrt(leff), np.nan)
+            lo = (lw * ev_move).sum(axis=2) / denom
+            lb = (lw * h_pa.T[None, :, :]).sum(axis=2) / denom
+            for key, x in (("local_outward", lo), ("local_static", lb),
+                           ("local_diff", lo-lb), ("local_n_valid", common.sum(axis=2)),
+                           ("local_n_eff", leff), ("local_sum_w", lsum)):
+                extras[key][pa] = x.T
+            timing[1] += perf_counter() - tick
+            tick = perf_counter()
+
+        if outward_only:
+            s_out_neff[pa] = s_out_neff_map.T
+            d_neff[pa] = s_out_neff_map.T
+            d_wsum[pa] = s_out_wsum_map.T
+            n_valid_out[pa] = nv.T
+            n_eff_out[pa] = n_eff_map.T
+            sum_w_out[pa] = sum_w_map.T
+            continue
+
         stat_neff_map = np.full((n_v, n_r), np.nan, dtype=np.float64)
         stat_wsum_map = np.full((n_v, n_r), np.nan, dtype=np.float64)
         rho_map = np.full((n_v, n_r), np.nan, dtype=np.float64)
 
         for mask_vec, sel, r_min_arr, r_max_arr, k_lo_c, k_hi_c, has_grid, i0_lo, w_lo, i0_hi, w_hi in groups:
+            counts = np.empty(len(r_min_arr), dtype=np.int16) if static_ablation else None
             r_sneff, r_swsum, r_rho, _, _ = _solve_weighted_best_static_group(
                 h_pa, v_pa, w_t, mask_vec, r_bins_px, r_min_arr, r_max_arr,
-                k_lo_c, k_hi_c, has_grid, i0_lo, w_lo, i0_hi, w_hi, all_pa_valid, n_r, tri, k_grid
+                k_lo_c, k_hi_c, has_grid, i0_lo, w_lo, i0_hi, w_hi, all_pa_valid, n_r, tri, k_grid, counts
             )
             stat_neff_map[sel] = r_sneff
             stat_wsum_map[sel] = r_swsum
             rho_map[sel] = r_rho
+            if static_ablation:
+                extras["radius_min"][pa].T[sel] = r_min_arr
+                extras["radius_max"][pa].T[sel] = r_max_arr
+                extras["candidate_count"][pa].T[sel] = counts
+
+        if static_ablation:
+            timing[2] += perf_counter() - tick
+            if near_zero:
+                s_out_neff_map = np.where(nv > 0, 0., np.nan)
+                s_out_wsum_map = s_out_neff_map
+                stat_neff_map = s_out_neff_map
+                stat_wsum_map = s_out_neff_map
+                rho_map.fill(np.nan)
+                for key in ("local_outward", "local_static", "local_diff"):
+                    extras[key][pa] = s_out_neff_map.T
+            extras["half_diff"][pa] = (s_out_neff_map - .5 * stat_neff_map).T
 
         d_neff[pa] = (s_out_neff_map - stat_neff_map).T.astype(np.float32)
         d_wsum[pa] = (s_out_wsum_map - stat_wsum_map).T.astype(np.float32)
@@ -300,6 +371,8 @@ def compute_d1f_volumes_at_t(
         "n_valid": n_valid_out,
         "n_eff": n_eff_out,
         "sum_w": sum_w_out,
+        **extras,
+        **({"ablation_timing": timing} if static_ablation else {}),
         "current_ev": vol_ev[t_idx].T.copy(),
         "current_val": vol_val[t_idx].T.copy(),
     }
