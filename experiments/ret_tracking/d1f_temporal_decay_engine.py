@@ -151,6 +151,7 @@ def compute_d1f_volumes_at_t(
     *,
     static_ablation: bool = False,
     outward_only: bool = False,
+    _shared_geometry: Optional[dict] = None,
 ) -> Dict[str, np.ndarray]:
     """Computes temporally weighted D1-E2 (F0 if tau_hours is None, else F1/F2) at t_idx.
 
@@ -165,24 +166,29 @@ def compute_d1f_volumes_at_t(
     r1 = float(r_bins_px[-1])
     dr = (r1 - r0) / float(n_r - 1)
 
-    t_cur = float(ts_unix_utc[t_idx])
-    dt_sec = (ts_unix_utc[win_indices] - t_cur).astype(np.float64)  # <= 0
-    if tau_hours is None:
-        w_t = np.ones(n_m, dtype=np.float64)
+    if _shared_geometry is not None and "trajectory" in _shared_geometry:
+        w_t, r_traj, in_fov, i0, w, m_idx = _shared_geometry["trajectory"]
     else:
-        tau_sec = float(tau_hours) * 3600.0
-        w_t = np.exp(dt_sec / tau_sec)  # exp(-(t_cur - t_i) / tau)
+        t_cur = float(ts_unix_utc[t_idx])
+        dt_sec = (ts_unix_utc[win_indices] - t_cur).astype(np.float64)  # <= 0
+        if tau_hours is None:
+            w_t = np.ones(n_m, dtype=np.float64)
+        else:
+            tau_sec = float(tau_hours) * 3600.0
+            w_t = np.exp(dt_sec / tau_sec)  # exp(-(t_cur - t_i) / tau)
 
-    v_px_s = kms_to_px_per_sec(v_grid_kms.astype(np.float64), rsun_px)
-    r_traj = (
-        r_bins_px[None, :, None].astype(np.float64)
-        + v_px_s[:, None, None] * dt_sec[None, None, :]
-    )  # (V, n_r, M)
-    in_fov = (r_traj >= r0) & (r_traj <= r1)
-    idx_f = (r_traj - r0) / dr
-    i0 = np.clip(np.floor(idx_f).astype(np.int32), 0, n_r - 2)
-    w = np.clip((idx_f - i0).astype(np.float32), 0.0, 1.0)
-    m_idx = np.arange(n_m, dtype=np.int32)[None, None, :]
+        v_px_s = kms_to_px_per_sec(v_grid_kms.astype(np.float64), rsun_px)
+        r_traj = (
+            r_bins_px[None, :, None].astype(np.float64)
+            + v_px_s[:, None, None] * dt_sec[None, None, :]
+        )  # (V, n_r, M)
+        in_fov = (r_traj >= r0) & (r_traj <= r1)
+        idx_f = (r_traj - r0) / dr
+        i0 = np.clip(np.floor(idx_f).astype(np.int32), 0, n_r - 2)
+        w = np.clip((idx_f - i0).astype(np.float32), 0.0, 1.0)
+        m_idx = np.arange(n_m, dtype=np.int32)[None, None, :]
+        if _shared_geometry is not None:
+            _shared_geometry["trajectory"] = (w_t, r_traj, in_fov, i0, w, m_idx)
 
     shape_out = (n_pa, n_r, n_v)
     d_neff = np.full(shape_out, np.nan, dtype=np.float32)
@@ -243,8 +249,13 @@ def compute_d1f_volumes_at_t(
                     "radius_max", "candidate_count"):
             extras[key] = np.full(shape_out, np.nan, np.float32)
 
-    fov_groups = [] if outward_only else _precompute_groups(in_fov)
-    pa_groups_cache: Dict[bytes, Tuple[Any, np.ndarray]] = {}
+    if _shared_geometry is not None and "groups" in _shared_geometry:
+        fov_groups, pa_groups_cache = _shared_geometry["groups"]
+    else:
+        fov_groups = [] if outward_only else _precompute_groups(in_fov)
+        pa_groups_cache: Dict[bytes, Tuple[Any, np.ndarray]] = {}
+        if _shared_geometry is not None:
+            _shared_geometry["groups"] = fov_groups, pa_groups_cache
 
     for pa in range(n_pa):
         h_pa = h_win[:, :, pa]
@@ -376,3 +387,15 @@ def compute_d1f_volumes_at_t(
         "current_ev": vol_ev[t_idx].T.copy(),
         "current_val": vol_val[t_idx].T.copy(),
     }
+
+
+def compute_d1f_polarity_pair(positive, negative, valid, radius, times, index,
+                              window, velocities, rsun_px, tau_hours=3.):
+    """Use identical trajectory geometry and eligibility groups for independent RET solves."""
+    if positive.shape != negative.shape or positive.shape != valid.shape:
+        raise ValueError("polarity inputs and validity must share a grid")
+    shared = {}
+    geometry = (valid, radius, times, index, window, velocities, rsun_px, tau_hours)
+    p = compute_d1f_volumes_at_t(positive, *geometry, _shared_geometry=shared)
+    n = compute_d1f_volumes_at_t(negative, *geometry, _shared_geometry=shared)
+    return p, n

@@ -1,0 +1,17 @@
+{
+  "checkpoint": "3b4967be15efe477ac03188f454d423ea46096d8",
+  "checkpoint_tag": "ret-d23-verified",
+  "fixed_RET": {"history_hours": 6, "tau_hours": 3, "gap_minutes": 75,
+     "velocity_kms": [20, 2000, 20], "qc_history": "D23 finite legacy",
+     "static": "independent matched maximum", "normalization": "original sqrt(N_eff)"},
+  "configurations": {"F0": "D23 S0-P", "F1": "D23 S0-N", "F2": "D23 S0-A",
+    "F3": "independent projection sum", "F4": "independent projection max", "F5": "joint-valid same-channel clipped sum"},
+  "projected_validity": "unchanged published mask; F3/F4 intersection; F5 joint channel support",
+  "weight_P": 1,
+  "weight_N": 1,
+  "inequality_absolute_tolerance": 0.000002,
+  "reporting": "no detection threshold; F3 has no scalar velocity; ambiguous F4 speed omitted",
+  "Gaussian": {"projection": "PA-Time Sum", "model": "M1", "loss": "normalized SSE",
+    "overlap_penalty": 0, "count_penalty": 0.01, "rule": "A2", "K_budget": 8,
+    "initialization": "cold residual starts", "ownership": "O2", "timing": "retrospective archived D21 segments"}
+}

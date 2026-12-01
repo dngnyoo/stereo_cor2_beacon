@@ -1,0 +1,13 @@
+date,topic,qc_excluded,frames,warmup_omitted,first_utc,last_utc,includes_unavailable_and_QC,background
+20101212,main_evidence,0,33,30,2010-12-12 00:24:24.018000+00:00,2010-12-12 23:54:24.005000+00:00,True,full-history retrospective
+20101212,main_ownership,0,33,30,2010-12-12 00:24:24.018000+00:00,2010-12-12 23:54:24.005000+00:00,True,full-history retrospective
+20101212,controls_evidence,0,33,30,2010-12-12 00:24:24.018000+00:00,2010-12-12 23:54:24.005000+00:00,True,full-history retrospective
+20101212,controls_ownership,0,33,30,2010-12-12 00:24:24.018000+00:00,2010-12-12 23:54:24.005000+00:00,True,full-history retrospective
+20240503,main_evidence,0,43,95,2024-05-03 00:23:54.009000+00:00,2024-05-03 23:53:54.020000+00:00,True,full-history retrospective
+20240503,main_ownership,0,43,95,2024-05-03 00:23:54.009000+00:00,2024-05-03 23:53:54.020000+00:00,True,full-history retrospective
+20240503,controls_evidence,0,43,95,2024-05-03 00:23:54.009000+00:00,2024-05-03 23:53:54.020000+00:00,True,full-history retrospective
+20240503,controls_ownership,0,43,95,2024-05-03 00:23:54.009000+00:00,2024-05-03 23:53:54.020000+00:00,True,full-history retrospective
+20240510,main_evidence,12,43,95,2024-05-10 00:23:54.004000+00:00,2024-05-10 23:53:54.017000+00:00,True,full-history retrospective
+20240510,main_ownership,12,43,95,2024-05-10 00:23:54.004000+00:00,2024-05-10 23:53:54.017000+00:00,True,full-history retrospective
+20240510,controls_evidence,12,43,95,2024-05-10 00:23:54.004000+00:00,2024-05-10 23:53:54.017000+00:00,True,full-history retrospective
+20240510,controls_ownership,12,43,95,2024-05-10 00:23:54.004000+00:00,2024-05-10 23:53:54.017000+00:00,True,full-history retrospective
