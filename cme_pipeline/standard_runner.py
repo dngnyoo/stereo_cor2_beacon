@@ -216,7 +216,10 @@ def execute_to_gates(
             **({"start_date": period_start} if period_start is not None else {}),
         )
         calibration_method = info.get("calibration_method", "legacy_no_msb")
-        pre = run_no_msb_north_up(manifest, mask_path=mask, calibration_method=calibration_method)
+        if calibration_method == "legacy_no_msb":
+            pre = run_no_msb_north_up(manifest, mask_path=mask)
+        else:
+            pre = run_no_msb_north_up(manifest, mask_path=mask, calibration_method=calibration_method)
         pre_outputs = _stage_outputs(run, {
             key: pre / filename for key, filename in PREPROCESSING_FILES.items()
         })
