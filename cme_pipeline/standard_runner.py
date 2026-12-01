@@ -104,10 +104,22 @@ def execute_to_gates(
     # from the existing dual-archive downloader. The historical preprocessed
     # import route is retained for already completed experiments.
     allowed_input = {"raw_dir", "preprocessed_dir", "spatial_metrics_csv",
-                     "warmup_days", "mask_path", "phase_sec", "raw_root", "calibration_method"}
+                     "warmup_days", "mask_path", "phase_sec", "raw_root", "calibration_method",
+                     "e12_archive_csv", "e12_phase_csv"}
     if set(info) - allowed_input:
         raise ValueError(f"Unsupported standard input keys: {sorted(set(info) - allowed_input)}")
-    if period_start is not None and not info.get("raw_dir"):
+    audited = bool(info.get("e12_archive_csv") or info.get("e12_phase_csv"))
+    if audited:
+        if not all(info.get(k) for k in ("e12_archive_csv", "e12_phase_csv")):
+            raise ValueError("E12 requires both audited CSVs")
+        if any(info.get(k) is not None for k in ("raw_dir", "preprocessed_dir", "phase_sec", "raw_root")):
+            raise ValueError("E12 audited input cannot accompany other acquisition options")
+        if info.get("calibration_method") != "secchi_idl_e12":
+            raise ValueError("E12 audited input requires secchi_idl_e12")
+        for k in ("e12_archive_csv", "e12_phase_csv"):
+            if not Path(info[k]).expanduser().is_file():
+                raise FileNotFoundError(info[k])
+    if period_start is not None and not (info.get("raw_dir") or audited):
         raise ValueError("CPE preprocessing currently requires explicit local input.raw_dir")
     if info.get("preprocessed_dir") and info.get("raw_dir"):
         raise ValueError("Choose either raw_dir or preprocessed_dir, not both")
@@ -178,6 +190,7 @@ def execute_to_gates(
     if run.exists():
         raise FileExistsError(f"Refusing to overwrite existing run: {run}")
     mode = ("explicit_preprocessed_import" if source is not None else
+            "audited_e12" if audited else
             "explicit_local_raw" if raw_dir is not None else "download_raw")
     provenance = {
         "explicit_preprocessed_dir": str(source) if source is not None else None,
@@ -206,15 +219,23 @@ def execute_to_gates(
         # Shared, repository-level RAW cache. Run-specific manifests and
         # processed arrays remain inside the immutable Run directory.
         # Explicit input.raw_root still takes priority.
-        if raw_dir is None and raw_root is None:
+        if not audited and raw_dir is None and raw_root is None:
             raw_root = Path(__file__).resolve().parents[1] / "data" / "raw" / "cor2"
-        manifest = prepare_source(
-            date=date, source="local" if raw_dir is not None else "download",
-            product="d7", input_dir=str(raw_dir) if raw_dir is not None else None,
-            output_dir=preparation_root, warmup_days=warmup, phase_sec=phase,
-            raw_root=raw_root,
-            **({"start_date": period_start} if period_start is not None else {}),
-        )
+        if audited:
+            from cme_pipeline.e12_manifest import prepare_audited_manifest
+            manifest = prepare_audited_manifest(
+                archive_csv=Path(info["e12_archive_csv"]).expanduser(),
+                phase_csv=Path(info["e12_phase_csv"]).expanduser(),
+                date=date, start_date=period_start, warmup_days=warmup,
+                output_dir=preparation_root)
+        else:
+            manifest = prepare_source(
+                date=date, source="local" if raw_dir is not None else "download",
+                product="d7", input_dir=str(raw_dir) if raw_dir is not None else None,
+                output_dir=preparation_root, warmup_days=warmup, phase_sec=phase,
+                raw_root=raw_root,
+                **({"start_date": period_start} if period_start is not None else {}),
+            )
         calibration_method = info.get("calibration_method", "legacy_no_msb")
         if calibration_method == "legacy_no_msb":
             pre = run_no_msb_north_up(manifest, mask_path=mask)
@@ -223,9 +244,10 @@ def execute_to_gates(
         pre_outputs = _stage_outputs(run, {
             key: pre / filename for key, filename in PREPROCESSING_FILES.items()
         })
-        pre_inputs = {"fits_sources": str(raw_dir) if raw_dir is not None else "official_dual_archive",
+        pre_inputs = {"fits_sources": str(info["e12_archive_csv"]) if audited else (str(raw_dir) if raw_dir is not None else "official_dual_archive"),
                       "input_manifest": str(manifest.relative_to(run))}
-        implementation = "dual_archive_rd:raw_local" if raw_dir is not None else "dual_archive_rd:raw_download"
+        implementation = ("dual_archive_rd:audited_e12" if audited else
+                          "dual_archive_rd:raw_local" if raw_dir is not None else "dual_archive_rd:raw_download")
         pre_settings = {"mode": mode, "warmup_days": warmup,
                         "calibration_method": calibration_method,
                         "mask_path": str(mask) if mask else None,
