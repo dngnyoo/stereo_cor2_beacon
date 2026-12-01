@@ -143,3 +143,53 @@ def block_reduce(image, factor, *, mode):
     if mode == "mean":
         return blocks.mean(axis=(1, 3))
     raise ValueError("Specify sum or mean")
+
+
+def reduce_to_256(image, header, detector_mask):
+    """E12 approved resolution policy; return image, header, valid mask.
+
+    1024 frames must be excluded in the input manifest, never silently
+    substituted here. Native metadata (IPSUM, SUMMED, BIASDN) describe
+    acquisition/calibration and are retained; BINFACT records resampling.
+    """
+    n = image.shape[0]
+    if image.shape != (n, n) or n not in (256, 512, 2048):
+        raise ValueError(f"E12 unsupported or excluded calibrated shape: {image.shape}")
+    from cme_pipeline.north_up_preprocessing import downsample_static_mask
+    k = n // 256
+    valid = downsample_static_mask(detector_mask, shape=(n,n))
+    if k == 1:
+        return image, header, valid & np.isfinite(image)
+    h = header.copy()
+    source = WCS(header).celestial
+    if source.has_distortion:
+        raise ValueError("Distorted WCS cannot use simple block reduction")
+    for suffix in ("", "A"):
+        if "CRPIX1"+suffix not in h:
+            continue
+        for axis in (1,2):
+            p = f"CRPIX{axis}{suffix}"
+            h[p] = .5 + (h[p]-.5)/k
+            d = f"CDELT{axis}{suffix}"
+            if d in h:
+                h[d] *= k
+        for i in (1,2):
+            for j in (1,2):
+                key = f"CD{i}_{j}{suffix}"
+                if key in h:
+                    h[key] *= k
+    h["NAXIS1"] = h["NAXIS2"] = 256
+    h["DSTART1"] = h["DSTART2"] = 1
+    h["DSTOP1"] = h["DSTOP2"] = 256
+    h["BINFACT"] = k
+    h.add_history(f"E12 calibrated DN/s block sum {k}x{k}; native acquisition metadata retained")
+    xy = np.array([[0,0],[127,127],[255,255],[0,255],[255,0]],float)
+    delta = source.all_pix2world(k*(xy+.5)-.5,0)-WCS(h).celestial.all_pix2world(xy,0)
+    delta[:,0] = (delta[:,0]+180)%360-180
+    if not np.isfinite(delta).all() or np.max(np.abs(delta)) > 1e-8:
+        raise ValueError("Block-sum WCS validation failed")
+    good = block_reduce((valid & np.isfinite(image)).astype(np.float32), k, mode="mean") == 1.
+    out = block_reduce(image,k,mode="sum")
+    good &= np.isfinite(out)
+    out[~good] = np.nan
+    return out,h,good
