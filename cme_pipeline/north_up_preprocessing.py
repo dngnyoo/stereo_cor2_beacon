@@ -229,14 +229,19 @@ def run_no_msb_north_up(manifest_path: str | Path, *,
     # any output writes, so broken observations cannot become empty detections.
     if calibration_method == "legacy_no_msb":
         calibrator = calibrate_no_msb
-    elif calibration_method == "secchi_idl_no_msb":
+    elif calibration_method in ("secchi_idl_no_msb", "secchi_idl_e12"):
         from cme_pipeline.secchi_idl import calibrate_no_msb as calibrator
     else:
         raise ValueError(f"Unknown calibration method: {calibration_method}")
     calibrated = {}
+    frame_masks = {}
     for frame in frames:
         source = str(frame["file"])
-        calibrated[source] = calibrator(Path(source))
+        image, hdr = calibrator(Path(source))
+        if calibration_method == "secchi_idl_e12":
+            from cme_pipeline.secchi_idl import reduce_to_256
+            image, hdr, frame_masks[source] = reduce_to_256(image, hdr, mask_data)
+        calibrated[source] = image, hdr
     target = target_north_up_wcs([h for _, h in calibrated.values()], shape=shape)
     native_mask = downsample_static_mask(mask_data, shape=shape, threshold=.95)
     native_occulter = historical_central_occulter(native_mask)
@@ -245,7 +250,7 @@ def run_no_msb_north_up(manifest_path: str | Path, *,
         source_wcs = WCS(hdr).celestial
         reproj, _ = reproject_historical(image, source_wcs, target, order="bilinear")
         valid_reproj, valid_footprint = reproject_historical(
-            native_mask.astype(float), source_wcs, target, order="nearest-neighbor"
+            frame_masks.get(source, native_mask).astype(float), source_wcs, target, order="nearest-neighbor"
         )
         occ_reproj, occ_footprint = reproject_historical(
             native_occulter.astype(float), source_wcs, target, order="nearest-neighbor"
@@ -301,6 +306,7 @@ def run_no_msb_north_up(manifest_path: str | Path, *,
         "unit": "DN/s",
         "msb_applied": False,
         "calibration_method": calibration_method,
+        "resolution_policy": ("E12_block_sum_exclude_1024" if calibration_method == "secchi_idl_e12" else "native_256"),
         "north_up": True,
         "cadence_tolerance_sec": 2.,
         "mask": str(mask_path),
