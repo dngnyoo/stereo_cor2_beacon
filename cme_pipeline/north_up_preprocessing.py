@@ -202,7 +202,7 @@ def load_cor2_mask(mask_path: str | Path | None = None) -> tuple[np.ndarray, Pat
 
 def run_no_msb_north_up(manifest_path: str | Path, *,
                          mask_path: str | Path | None = None,
-                         shape=(256, 256)) -> Path:
+                         shape=(256, 256), calibration_method="legacy_no_msb") -> Path:
     """Build science RD/mask arrays for previously selected strict d7 pairs."""
     try:
         from reproject import reproject_interp
@@ -227,10 +227,16 @@ def run_no_msb_north_up(manifest_path: str | Path, *,
     mask_data, mask_path, mask_sha256 = load_cor2_mask(mask_path)
     # Calibrate exactly once per selected image. Header/WCS are checked before
     # any output writes, so broken observations cannot become empty detections.
+    if calibration_method == "legacy_no_msb":
+        calibrator = calibrate_no_msb
+    elif calibration_method == "secchi_idl_no_msb":
+        from cme_pipeline.secchi_idl import calibrate_no_msb as calibrator
+    else:
+        raise ValueError(f"Unknown calibration method: {calibration_method}")
     calibrated = {}
     for frame in frames:
         source = str(frame["file"])
-        calibrated[source] = calibrate_no_msb(Path(source))
+        calibrated[source] = calibrator(Path(source))
     target = target_north_up_wcs([h for _, h in calibrated.values()], shape=shape)
     native_mask = downsample_static_mask(mask_data, shape=shape, threshold=.95)
     native_occulter = historical_central_occulter(native_mask)
@@ -294,6 +300,7 @@ def run_no_msb_north_up(manifest_path: str | Path, *,
         "shape": list(shape),
         "unit": "DN/s",
         "msb_applied": False,
+        "calibration_method": calibration_method,
         "north_up": True,
         "cadence_tolerance_sec": 2.,
         "mask": str(mask_path),
