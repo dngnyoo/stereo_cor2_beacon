@@ -85,10 +85,10 @@ def main():
     provenance = dict(revision=revision, archive_sha256=sha(archive),
                       phase_sha256=sha(phase), expected_pairs_sha256=sha(expected),
                       base_config_sha256=sha(a.base_config))
-    with (root/"reports/e12_annual.lock").open("a") as lock:
+    with (root/"reports/e12_annual.lock").open("a+") as lock:
         # Shared guard excludes the legacy exclusive-lock driver.
         fcntl.flock(lock, fcntl.LOCK_SH|fcntl.LOCK_NB)
-        with (root/"reports/e12_provenance.lock").open("a") as provenance_lock:
+        with (root/"reports/e12_provenance.lock").open("a+") as provenance_lock:
             fcntl.flock(provenance_lock, fcntl.LOCK_EX)
             immutable_text(root/"reports"/f"annual_provenance_{a.tag}.json",
                            json.dumps(provenance,indent=2)+"\n")
@@ -99,7 +99,7 @@ def main():
                     (datetime.fromisoformat(r["start_time"]),datetime.fromisoformat(r["end_time"]),
                      r["start_file"],r["end_file"]))
         for year in range(a.start_year,a.end_year+1):
-            with (root/"reports"/f"e12_year_{year}.lock").open("a") as year_lock:
+            with (root/"reports"/f"e12_year_{year}.lock").open("a+") as year_lock:
                 fcntl.flock(year_lock, fcntl.LOCK_EX|fcntl.LOCK_NB)
                 name=f"e12_{year}"
                 start=f"{year}0101"
