@@ -53,10 +53,10 @@ def load(day):
                   source["accepted"],source["subset"]=="EVALUATION",data.states,cache)
 
 
-def ownership(data,i,pars,ids,h):
-    pars=np.asarray(pars).reshape(-1,5)
+def ownership(data,i,pars,ids,h,*,weights_fn=allocation,nparams=5):
+    pars=np.asarray(pars).reshape(-1,nparams)
     active=(pars[:,2]>0)&(np.asarray(ids)>0)
-    weights,residual=allocation(pars[active],np.array([h]),data.pa,data.projection[i:i+1])
+    weights,residual=weights_fn(pars[active],np.array([h]),data.pa,data.projection[i:i+1])
     w,r=weights[:,0],residual[0]
     p=data.evidence[i]
     residual_mass=float((p*r[:,None]).sum())

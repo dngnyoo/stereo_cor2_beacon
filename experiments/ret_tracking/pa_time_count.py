@@ -37,6 +37,13 @@ def archive_steps(curve):
         yield None,dict(row)
 
 
+def residual_peak(residual):
+    peak=(residual>0)&(residual==maximum_filter(residual,size=(3,5),mode=("nearest","wrap")))
+    if not peak.any():
+        return None
+    return np.unravel_index(np.argmax(np.where(peak,residual,-np.inf)),residual.shape)
+
+
 def fit_steps(y,mask,h,pa,kind,lam,prior,neighbor,*,initial=None,diagnostics=False):
     """Fit one K per iteration, without an explicit Gaussian removal step."""
     y=np.where(mask,y,0).astype(float)
@@ -61,9 +68,9 @@ def fit_steps(y,mask,h,pa,kind,lam,prior,neighbor,*,initial=None,diagnostics=Fal
         method,success="exact_embedding",False
         candidates=[("embedded_start",embedded)]
         r=np.where(mask,y-fields(old,h,pa,"M1")[0].sum(0),-np.inf)
-        peak=(r>0)&(r==maximum_filter(r,size=(3,5),mode=("nearest","wrap")))
-        if peak.any():
-            q,a=np.unravel_index(np.argmax(np.where(peak,r,-np.inf)),r.shape)
+        peak=residual_peak(r)
+        if peak is not None:
+            q,a=peak
             seed=row.copy()
             seed[[0,2,3]]=pa[a],r[q,a],h[q]
             candidates.append(("residual",np.vstack((old,seed))))

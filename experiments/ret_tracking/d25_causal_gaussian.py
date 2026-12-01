@@ -71,13 +71,13 @@ class State:
                     params=self.params.tolist(),ids=self.ids.tolist(),pending_reset=self.pending_reset)
 
     @classmethod
-    def resume(cls,x):
-        return cls(**{**x,"params":np.asarray(x["params"],float).reshape(-1,5),
+    def resume(cls,x,nparams=5):
+        return cls(**{**x,"params":np.asarray(x["params"],float).reshape(-1,nparams),
                       "ids":np.asarray(x["ids"],np.int32),
                       "times":list(x["times"]),"indices":list(x["indices"]),"gaps":list(x["gaps"]),
                       "observations":[np.asarray(y,float) for y in x["observations"]]})
 
-    def append(self, index,utc,observation,accepted):
+    def append(self, index,utc,observation,accepted,*,current_only=False):
         gap = (utc-self.last_utc)/HOUR if self.last_utc is not None else None
         if gap is not None and gap<=0:
             raise ValueError("UTC must increase strictly")
@@ -99,6 +99,10 @@ class State:
             self.params=np.empty((0,5))
             self.ids=np.empty(0,np.int32)
             self.pending_reset=False
+        if current_only:
+            self.times.clear()
+            self.indices.clear()
+            self.observations.clear()
         self.times.append(int(utc))
         self.indices.append(int(index))
         self.observations.append(observation.copy())

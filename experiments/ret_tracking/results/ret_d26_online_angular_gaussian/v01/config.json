@@ -1,0 +1,18 @@
+{
+  "D25_checkpoint": "6f5d3654747030801b5560360529e243195bdcae",
+  "RET": "D24 F0 verified archive",
+  "G0": "D25/G2 immutable 2D warm-start",
+  "G1": "1D current-profile cold-start",
+  "G2": "1D unrestricted warm-start",
+  "G3": "NNLS amplitude-only, angular refit selected if normalized SSE improves by more than .01 and numerical tolerance",
+  "profile": "PA Sum at the current frame",
+  "count_penalty": 0.01,
+  "count_rule": "A2",
+  "tolerance": 1e-12,
+  "requested_budget": 8,
+  "targeted_K12_dates": ["20101212", "20240503"],
+  "pa_width_bounds_deg": [1, 180],
+  "optimizer_max_iter": 110,
+  "ownership": "O2 with existing P04 sampling",
+  "QC_and_segmentation": "unchanged F0 archive and D25 causal segmentation"
+}
