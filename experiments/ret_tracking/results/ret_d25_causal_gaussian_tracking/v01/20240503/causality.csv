@@ -1,0 +1,11 @@
+mode,cutoff,pair,test,compared,scientific_state_identical
+G1,95,96,independent_truncation,96,True
+G1,109,110,independent_truncation,110,True
+G1,123,124,independent_truncation,124,True
+G1,109,110,future_value_qc_and_timing_mutation,110,True
+G1,109,110,checkpoint_resume,28,True
+G2,95,96,independent_truncation,96,True
+G2,109,110,independent_truncation,110,True
+G2,123,124,independent_truncation,124,True
+G2,109,110,future_value_qc_and_timing_mutation,110,True
+G2,109,110,checkpoint_resume,28,True

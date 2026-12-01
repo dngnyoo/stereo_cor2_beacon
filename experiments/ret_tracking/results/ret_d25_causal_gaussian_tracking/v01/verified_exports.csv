@@ -1,0 +1,10 @@
+date,topic,qc_excluded,frames,warmup_omitted,first_utc,last_utc,includes_unavailable_and_QC,background
+20101212,tracking,0,33,30,2010-12-12 00:24:24.018000+00:00,2010-12-12 23:54:24.005000+00:00,True,"RD; G0 retrospective, G1/G2 causal"
+20101212,revision,0,33,30,2010-12-12 00:24:24.018000+00:00,2010-12-12 23:54:24.005000+00:00,True,RD; immutable online versus segment-final
+20101212,causal_prefix,0,33,30,2010-12-12 00:24:24.018000+00:00,2010-12-12 23:54:24.005000+00:00,True,prefix-only scales and axes
+20240503,tracking,0,43,95,2024-05-03 00:23:54.009000+00:00,2024-05-03 23:53:54.020000+00:00,True,"RD; G0 retrospective, G1/G2 causal"
+20240503,revision,0,43,95,2024-05-03 00:23:54.009000+00:00,2024-05-03 23:53:54.020000+00:00,True,RD; immutable online versus segment-final
+20240503,causal_prefix,0,43,95,2024-05-03 00:23:54.009000+00:00,2024-05-03 23:53:54.020000+00:00,True,prefix-only scales and axes
+20240510,tracking,12,43,95,2024-05-10 00:23:54.004000+00:00,2024-05-10 23:53:54.017000+00:00,True,"RD; G0 retrospective, G1/G2 causal"
+20240510,revision,12,43,95,2024-05-10 00:23:54.004000+00:00,2024-05-10 23:53:54.017000+00:00,True,RD; immutable online versus segment-final
+20240510,causal_prefix,12,43,95,2024-05-10 00:23:54.004000+00:00,2024-05-10 23:53:54.017000+00:00,True,prefix-only scales and axes

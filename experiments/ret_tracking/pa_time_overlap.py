@@ -109,13 +109,17 @@ def objective(q, y, mask, h, pa, model, kind, lam, scale, smooth):
     return value,ans.ravel()
 
 
-def optimize(p,y,mask,h,pa,model,kind,lam,budget=BUDGET,smooth=0.):
-    scale=max(y[mask].max(initial=0),1e-12)
-    scaled=y/scale
+def parameter_bounds(h, model="M1"):
     duration=max(float(h[-1]-h[0]),.5)
     cadence=np.median(np.diff(h)) if len(h)>1 else .5
     width=(max(cadence/4,.025),max(duration*2,1.))
-    bounds=[(None,None),(1.,180.),(0.,None),(h[0],h[-1]),width]+([width] if model=="M2" else [])
+    return [(None,None),(1.,180.),(0.,None),(h[0],h[-1]),width]+([width] if model=="M2" else [])
+
+
+def optimize(p,y,mask,h,pa,model,kind,lam,budget=BUDGET,smooth=0.):
+    scale=max(y[mask].max(initial=0),1e-12)
+    scaled=y/scale
+    bounds=parameter_bounds(h,model)
     enabled=(p[:,2]>0) if kind=="cos" and lam else np.ones(len(p),bool)
     if not enabled.any():
         return p.copy(),None

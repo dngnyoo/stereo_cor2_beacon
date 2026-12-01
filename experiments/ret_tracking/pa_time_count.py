@@ -37,15 +37,19 @@ def archive_steps(curve):
         yield None,dict(row)
 
 
-def fit_steps(y,mask,h,pa,kind,lam,prior,neighbor):
+def fit_steps(y,mask,h,pa,kind,lam,prior,neighbor,*,initial=None,diagnostics=False):
     """Fit one K per iteration, without an explicit Gaussian removal step."""
     y=np.where(mask,y,0).astype(float)
     valid=y[mask]
-    old=np.empty((0,5))
-    zero=measures(np.empty((0,len(valid))),valid,kind,lam)
-    yield old,dict(k=0,r=zero[0],p=zero[1],j=zero[2],active=0,converged=False,
-                   method="zero",seconds=0.,solver_calls=0,optimizer=[])
-    k=0
+    if initial is None:
+        old=np.empty((0,5))
+        zero=measures(np.empty((0,len(valid))),valid,kind,lam)
+        yield old,dict(k=0,r=zero[0],p=zero[1],j=zero[2],active=0,converged=False,
+                       method="zero",seconds=0.,solver_calls=0,optimizer=[])
+    else:
+        old,row=initial
+        yield old,row
+    k=len(old)
     while True:
         started=perf_counter()
         k+=1
@@ -79,7 +83,8 @@ def fit_steps(y,mask,h,pa,kind,lam,prior,neighbor):
                 trial=measures(fields(params,h,pa,"M1")[0][:,mask],valid,kind,lam)
                 if np.isfinite(trial[2]) and trial[2]<value[2]:
                     best,value,method,success=params,trial,key,ok
-            history.append(dict(initialization=name,final_j=trial[2],converged=bool(res and res.success),
+            detail=dict(initial_parameters=p.tolist(),final_parameters=pfit.tolist()) if diagnostics else {}
+            history.append(dict(**detail,initialization=name,final_j=trial[2],converged=bool(res and res.success),
                                 iterations=int(res.nit) if res is not None else 0,
                                 evaluations=int(res.nfev) if res is not None else 0,
                                 message=str(res.message) if res is not None else "empty active set"))

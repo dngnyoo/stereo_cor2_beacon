@@ -1,0 +1,15 @@
+{
+  "prior_checkpoint": "2c69e4fc35451c62dcf0207ef415bba48a4efb69",
+  "prior_tag": "ret-d24-verified",
+  "input": "verified D24 F0 / D23 S0-P evidence",
+  "primary": {"Gaussian": "D21 M1", "projection": "PA-Time Sum", "objective": "normalized SSE + .01 K",
+              "alpha": 0.01, "tolerance": 1e-12, "stopping": "D21 A2", "budget": 8,
+              "optimizer": "D21 L-BFGS-B analytic gradients", "optimizer_max_iter": 110,
+              "ownership": "D21 O2 with D2-I P04 sampler"},
+  "cadence": "D18 gap factor 1.5, median of earlier observed gaps, initial fallback 0.5 h",
+  "qc": "legacy F0 history unchanged; excluded frames unavailable to Gaussian and P04 allocation",
+  "G0": "archive only; retrospective reference",
+  "G1": "independent cold start each prefix; snapshot IDs",
+  "G2": "previous accepted slot lineage; monotonically increasing IDs; H0 fallbacks and A2 additions",
+  "sensitivity": {"budget": 12, "applied": "G2 independent full chronological replay of all dates"}
+}
