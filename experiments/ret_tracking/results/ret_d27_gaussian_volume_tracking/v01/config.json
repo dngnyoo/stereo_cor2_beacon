@@ -1,0 +1,16 @@
+{
+  "D26_checkpoint": "59b3c1592d8a2a63cf5c72898745469299f8743a",
+  "input": "D24 F0 / D23 S0-P verified evidence",
+  "T0": "D26 G2 immutable",
+  "detections": "D26 G1 verified positive-amplitude snapshots",
+  "T1": "circular unit-peak angular fuzzy Jaccard, immediate predecessor",
+  "T2": "maximum conservative full-mass Jaccard under direct and outward alignment, immediate predecessor",
+  "T3": "same voxel-field scores within causal 6-hour graph, requiring distinct time support for bridge",
+  "minimum_score": 0.25,
+  "synthetic_sensitivity": [0.15, 0.25, 0.35],
+  "aligned_velocity_kms": [20, 2000, 20],
+  "direct_velocity_kms": 0,
+  "reset": "QC unavailable or cadence gap >75 min",
+  "ambiguity": "unresolved conflicting identities or competing anchor claims; evidence remains residual",
+  "ownership": "O2 and D2-I P04"
+}
