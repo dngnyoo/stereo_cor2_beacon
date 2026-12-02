@@ -1,0 +1,15 @@
+{
+  "preserved_D33": "64593b870f32bc34c3302b336a6a4537929b528c",
+  "fixed_pipeline": "D32 B2/F3-100 and D33 P4-1sigma",
+  "main_modes":["C0","C0-F","C1","C2","C3"],
+  "robustness_inputs":["B0-100","B2-200"],
+  "robustness_modes":["C0","C1","C3"],
+  "angular_sensitivity":{"date":"20101212","sigma_multipliers":[0.5,2],"modes":["C0","C1"]},
+  "frozen_S2":{"angular_sigma_deg":18,"half_corridor_bins":2,"minimum_angular_fraction":0.1,"minimum_S2":0.025},
+  "score_tie_tolerance":1e-12,
+  "overlap_union":"original full masses minus valid transported intersection",
+  "confirmation_distinct_utc":3,
+  "expiry_minutes":75,
+  "null_gate":"diagnostic only",
+  "visualization_alpha":{"pending":0.4,"confirmed":0.55}
+}
