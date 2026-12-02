@@ -1,0 +1,17 @@
+{
+  "preserved_D32": "e0a8dae8ce9855251a9e8ce6723ce95bcfffd5df",
+  "D32_reference": "ret_d32_initial_evidence_preservation/v01",
+  "primary": "B2/F3-100",
+  "robustness": ["B0/F3-100","B2/F3-200"],
+  "primary_modes": ["P0","P1","P2","P3","P4-0.5","P4-1","P4-2","P5-0.5","P5-1","P5-2"],
+  "robustness_modes": ["P0","P1","P4-1"],
+  "angular_constraint_sigma_multipliers": [0.5,1,2],
+  "birth_and_recent_history_hours": 6,
+  "expiry_minutes": 75,
+  "birth_distinct_utc": 3,
+  "S2": {"kernel_sigma_deg":18,"corridor_half_bins":2,"angular_mass_fraction":0.1,"score_floor":0.025},
+  "native_outward_grid": {"pa":360,"radius":101,"velocity_kms":[20,2000,20]},
+  "score_tie_tolerance": 1e-12,
+  "stationary_ablation": "controlled synthetic P1-null only",
+  "visualization_opacity": {"pending":0.4,"confirmed":0.55}
+}
