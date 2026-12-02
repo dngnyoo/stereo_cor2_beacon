@@ -1,0 +1,18 @@
+{
+  "preservation": "bdbcd43109c2c39178d03c98387444e74fc8c386",
+  "d30_reference": "ret_d30_motion_ridge_tracking/v02",
+  "gaussians": {"G0":"F1-100","G1":"F3-100","G2":"F3-200"},
+  "global_grid": {"pa_bins":360,"radial_bins":101,"radial_first":22,"radial_last":122.5,"speed_first":20,"speed_last":2000,"speed_step":20},
+  "association_hours": 6,
+  "confirmed_expiry_minutes": 75,
+  "null_speeds": "stationary plus inward original speed grid",
+  "global_angular_sigma_deg": 18,
+  "global_modes":{"M3":{"score":"S0","half_width_bins":1},"M4":{"score":"S2","half_width_bins":2}},
+  "score_floor": 0.025,
+  "S2_conditioned_full_mass_fraction": 0.1,
+  "birth_min_utc": 3,
+  "continuation_min_utc": 2,
+  "birth_sensitivity": [2,3,4],
+  "support_sensitivity": ["S0","S1","S2","S3"],
+  "corridor_sensitivity": [0,1,2,4,8]
+}
