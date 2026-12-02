@@ -1,0 +1,17 @@
+{
+  "D29_checkpoint": "4d5824b90cc11b0d38de37090371f3005c9bb189",
+  "D29_source": "ret_d29_mass_constrained_gaussian/v01",
+  "inputs": {"G0":"F1-100","G1":"F3-100","G2":"F3-200"},
+  "association_window_hours": 6,
+  "reset_minutes": 75,
+  "angular_overlap": 0.25,
+  "tracking_pairwise_overlap": 0.25,
+  "velocities_kms": {"first":20,"last":2000,"step":20},
+  "confirmation_distinct_observations": [2,3,4],
+  "primary_observations": 3,
+  "corridor_half_width_radial_bins": 1,
+  "corridor_width_sensitivity": [0,1,2],
+  "normalized_support": 0.025,
+  "support_sensitivity": [0.0125,0.025,0.05],
+  "output_views": ["causal_online","delayed_history"]
+}
