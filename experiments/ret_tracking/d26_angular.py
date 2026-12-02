@@ -22,19 +22,34 @@ def loss(p,y,pa,energy):
     return float(np.sum((y-profiles(p,pa).sum(0))**2)/energy)
 
 
-def optimize(p,y,pa,energy):
-    def fun(x):
-        q=x.reshape(-1,3)
-        shape,dm,dw=angular(q[:,0],q[:,1],pa)
-        err=(q[:,2,None]*shape).sum(0)-y
-        g=(2./energy)*err
-        return float(np.dot(err,err)/energy),np.column_stack(((dm@g)*q[:,2],(dw@g)*q[:,2],shape@g)).ravel()
-    res=minimize(fun,p.ravel(),method="L-BFGS-B",jac=True,
-                 bounds=[(None,None),WIDTH,(0.,None)]*len(p),
-                 options=dict(maxiter=BUDGET,ftol=2e-8,gtol=1e-6))
+OPTIMIZER_OPTIONS = dict(maxiter=BUDGET, ftol=2e-8, gtol=1e-6)
+
+
+def angular_objective(x, y, pa, energy, background=False, timing=None):
+    q=x.reshape(-1,3)
+    shape,dm,dw=angular(q[:,0],q[:,1],pa)
+    err=(q[:,2,None]*shape).sum(0)-y
+    tick=perf_counter() if timing is not None else 0.
+    if background:
+        err=err+max(0.,float(-err.mean()))
+    if timing is not None:
+        timing["background_seconds"]+=perf_counter()-tick
+        tick=perf_counter()
+    g=(2./energy)*err
+    value=float(np.dot(err,err)/energy)
+    grad=np.column_stack(((dm@g)*q[:,2],(dw@g)*q[:,2],shape@g)).ravel()
+    if timing is not None:
+        timing["gradient_seconds"]+=perf_counter()-tick
+    return value,grad
+
+
+def optimize(p,y,pa,energy,*,background=False,details=False,callback=None,timing=None):
+    res=minimize(angular_objective,p.ravel(),args=(y,pa,energy,background,timing),
+                 method="L-BFGS-B",jac=True,callback=callback,
+                 bounds=[(None,None),WIDTH,(0.,None)]*len(p),options=OPTIMIZER_OPTIONS)
     q=res.x.reshape(-1,3)
     q[:,0]%=360
-    return q,bool(res.success)
+    return q,res if details else bool(res.success)
 
 
 def amplitudes(p,y,pa):
