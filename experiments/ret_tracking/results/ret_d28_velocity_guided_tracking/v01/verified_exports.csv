@@ -1,0 +1,13 @@
+date,group,qc,frames,warmup_omitted,first_utc,last_utc,includes_unavailable_and_QC,background
+20101212,qualification,0,33,30,2010-12-12 00:24:24.018000+00:00,2010-12-12 23:54:24.005000+00:00,True,immutable chronological D28
+20101212,qualified_methods,0,33,30,2010-12-12 00:24:24.018000+00:00,2010-12-12 23:54:24.005000+00:00,True,immutable chronological D28
+20101212,velocity,0,33,30,2010-12-12 00:24:24.018000+00:00,2010-12-12 23:54:24.005000+00:00,True,immutable chronological D28
+20101212,causal_volume,0,33,30,2010-12-12 00:24:24.018000+00:00,2010-12-12 23:54:24.005000+00:00,True,causal 6-hour qualified V2 graph
+20240503,qualification,0,43,95,2024-05-03 00:23:54.009000+00:00,2024-05-03 23:53:54.020000+00:00,True,immutable chronological D28
+20240503,qualified_methods,0,43,95,2024-05-03 00:23:54.009000+00:00,2024-05-03 23:53:54.020000+00:00,True,immutable chronological D28
+20240503,velocity,0,43,95,2024-05-03 00:23:54.009000+00:00,2024-05-03 23:53:54.020000+00:00,True,immutable chronological D28
+20240503,causal_volume,0,43,95,2024-05-03 00:23:54.009000+00:00,2024-05-03 23:53:54.020000+00:00,True,causal 6-hour qualified V2 graph
+20240510,qualification,12,43,95,2024-05-10 00:23:54.004000+00:00,2024-05-10 23:53:54.017000+00:00,True,immutable chronological D28
+20240510,qualified_methods,12,43,95,2024-05-10 00:23:54.004000+00:00,2024-05-10 23:53:54.017000+00:00,True,immutable chronological D28
+20240510,velocity,12,43,95,2024-05-10 00:23:54.004000+00:00,2024-05-10 23:53:54.017000+00:00,True,immutable chronological D28
+20240510,causal_volume,12,43,95,2024-05-10 00:23:54.004000+00:00,2024-05-10 23:53:54.017000+00:00,True,causal 6-hour qualified V2 graph

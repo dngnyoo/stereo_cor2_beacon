@@ -1,0 +1,11 @@
+{
+  "D27_checkpoint": "bad141f7ad44054eac52f73a5d9042680c1e949c",
+  "input": "D24 F0 / D23 S0-P with D22 E0 velocity parity; D26 G1 independent snapshots",
+  "qualification": {"cutoff": 0.1, "sensitivity": [0.001, 0.01, 0.1, 1.0], "units": "absolute positive RET O2 mass"},
+  "alignment": {"V0": "D27 T2 direct and 100 outward speeds", "V1": "weighted median, radial deposition",
+    "V2": "pixelwise original winner velocity, forward deposition", "V3": "min(forward, backward)"},
+  "association_cutoff": 0.25,
+  "synthetic_association_sensitivity": [0.15, 0.25, 0.35],
+  "T3": "D27 six-hour/two distinct prior times, original, qualified V0, and qualified V2",
+  "O2": "each original Gaussian contribution retained or transferred intact to residual"
+}

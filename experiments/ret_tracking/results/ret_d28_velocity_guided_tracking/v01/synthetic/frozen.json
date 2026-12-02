@@ -1,0 +1,13 @@
+{
+  "mass_cut": 0.1,
+  "association": 0.25,
+  "sensitivity": [
+    0.001,
+    0.01,
+    0.1,
+    1.0
+  ],
+  "graph_guidance": "V2",
+  "rule": "largest audited log candidate rejecting numerical objects and retaining every ideal weak fitted object",
+  "seconds": 29.856602450017817
+}

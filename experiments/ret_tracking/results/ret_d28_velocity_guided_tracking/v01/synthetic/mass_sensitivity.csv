@@ -1,0 +1,5 @@
+cut,near_rejected,near_total,weak_remaining,weak_total,background_remaining
+0.001,10,10,8,8,31
+0.01,10,10,8,8,31
+0.1,10,10,8,8,31
+1.0,10,10,0,8,24
