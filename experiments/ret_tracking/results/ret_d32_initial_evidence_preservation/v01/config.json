@@ -1,0 +1,15 @@
+{
+  "preserved_D31": "27d2fb7bb14d14880ba0be977ce9802b1279c6cc",
+  "D31_reference": "ret_d31_global_3d_ridge_tracking/v01",
+  "D23_reference": "ret_d23_static_ablation/v01",
+  "policies": {"B0":"S0-P always","B1":"S1-P first eligible, S0-P afterward","B2":"S3-P first eligible, S0-P afterward"},
+  "history_hours": 6,
+  "tau_hours": 3,
+  "reset_gap_minutes_strictly_greater": 75,
+  "cutoffs": [100,200],
+  "trackers": ["M3","M4"],
+  "confirmation_distinct_utc": 3,
+  "initial_velocity": "temporally unidentifiable",
+  "appearance_visualization": {"pending_alpha":0.4,"confirmed_alpha":0.55},
+  "target_counts": [33,43,43]
+}
