@@ -1,0 +1,12 @@
+{
+  "baseline_commit":"c303340961cb4ce26e7aa823f427521cd71029a5",
+  "baseline_tag":"ret-d39-verified",
+  "native_rd":"exposure-normalized DN/s difference",
+  "primary_bridge":"C1 = W_previous * min(P_previous,N_current)",
+  "scientific_modes":["B0","B5-A","B5-B","B5-best","B6-A","B6-B"],
+  "diagnostic_modes":{"B1":"direct","B2":"predicted","B3":"outward grid","B4":"matched null"},
+  "matrix":{"G0":"all three dates","G2":"20101212 full causal history for focused cases"},
+  "velocity_grid":"20:20:2000 km/s plus zero and matched negatives",
+  "birth_refinement_expiry":"unchanged C2",
+  "overlay_default":"O1 H0 L0 active-only, 60 min opacity, fixed date contrast"
+}
