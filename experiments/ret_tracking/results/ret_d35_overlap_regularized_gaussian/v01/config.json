@@ -1,0 +1,17 @@
+{
+  "preserved_D34":"07def48c9564289d902b8950f7b0151d401c8cb6",
+  "fixed_evidence":"D32 B2",
+  "fixed_downstream":"D34 C2 P4-1sigma",
+  "original_reference":"F3-100",
+  "experiments":["O0","O1-minimum","O2-cosine","O3-containment"],
+  "regularization_lambda":[0.003,0.01,0.03,0.1],
+  "tracking_representatives":["O0","O1-0.003","O1-0.01","O2-0.01","O3-0.01"],
+  "alpha":0.01,
+  "maximum_k":8,
+  "mass_cutoff":100,
+  "sigma_bounds_deg":[1,180],
+  "optimizer":{"method":"L-BFGS-B","maxiter":110,"ftol":2e-8,"gtol":1e-6},
+  "a2_misses":2,
+  "target_diagnostics":{"date":"20101212","pa":[20,80],"comparison_pa":[90,150],"pair_range":[30,50]},
+  "experimental_diagnostics_do_not_publish":["H1","H2","target-only ownership","D23 static variants"]
+}
