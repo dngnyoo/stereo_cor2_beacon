@@ -1,0 +1,23 @@
+{
+  "run_id": "v01",
+  "input": "Frozen D32 B2",
+  "dates": ["20101212", "20240503", "20240510"],
+  "internal_observations": [63, 138, 138],
+  "target_observations": [33, 43, 43],
+  "primary_min_owned_mass": 100,
+  "secondary_min_owned_mass": 200,
+  "count_budget": 8,
+  "seed_sigma_degrees": 22,
+  "width_bounds_degrees": [1, 180],
+  "alpha": {"E0": 0.01, "E1": 0.01, "E2": 0.01, "E3": 0.01, "E4": 0.005, "E5": 0.003, "E6": 0.001, "E7": 0},
+  "joint_alpha": [0.01, 0.005, 0.003, 0.001, 0],
+  "sequential_background": "B0",
+  "qualified_exclusion_controls": ["B1-M0", "B1-M1", "cap", "fallback", "reject_empty", "reciprocal", "disjoint", "first"],
+  "tracker": "Unchanged D34 C2",
+  "tracked": ["E0", "E1", "E2", "E3", "E5", "E7", "F3-0"],
+  "legacy_archive_label_E0": "O0",
+  "ownership": "Unchanged D29 O2",
+  "protected_main": "91dc8df242f4e88c6c114acc287bc9d399324477",
+  "d35_preservation": "4e50144773cccabd0e461c25cdd85a94433e624f",
+  "d35_tag": "ret-d35-verified"
+}
