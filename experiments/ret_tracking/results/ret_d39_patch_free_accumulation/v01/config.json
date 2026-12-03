@@ -1,0 +1,14 @@
+{
+  "baseline_commit":"55eea8fd8d83709d07fbdf9c61dcd4ae6dcfe4f3",
+  "baseline_tag":"ret-d38-verified",
+  "dates":["20101212","20240503","20240510"],
+  "input":"archived B2 positive RET and original F3",
+  "scientific_modes":{"T0":"M0/C2","T1":"M4/.50","T2":"M5/.25"},
+  "representations":["Q","positive","negative","absolute","signed","bridge"],
+  "cartesian_rd":"direct per-pixel circular angular weight",
+  "online_and_backfill":"changed snapshots stored with actual publication frames",
+  "lifetime":["complete","target-only"],
+  "P04":"optional comparison only",
+  "signed_units":"see RD_units.json",
+  "bridge":"diagnostic only"
+}

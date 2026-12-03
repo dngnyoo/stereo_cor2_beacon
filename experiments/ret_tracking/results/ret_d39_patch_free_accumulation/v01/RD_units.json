@@ -1,0 +1,11 @@
+{
+  "canonical_units": "DN/s difference of exposure-normalized registered images",
+  "source": "/home/aababc/stereo_cor2_clean/cme_pipeline/north_up_preprocessing.py",
+  "canonical_expression": "registered(exposure_calibrated_after) - registered(exposure_calibrated_before)",
+  "U0": "unweighted sum of sampled DN/s differences",
+  "U1_storage_key": "delta_dn_sum",
+  "U1": "cadence-weighted sum (DN dimensions); not a calibrated detector DN difference",
+  "U2": "interval-weighted mean of sampled differences, DN/s",
+  "shared_chain_telescopes": "U0 on a common valid domain for unweighted contiguous calibrated images",
+  "synthetic_reference": "The synthetic representation fixture uses intensity differences divided by interval as a distinct analytic control."
+}

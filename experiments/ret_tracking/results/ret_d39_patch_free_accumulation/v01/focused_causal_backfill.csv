@@ -1,0 +1,10 @@
+mode,prefix_to_pair,future_birth_witnesses,online_prefix_equal,future_signed_q_utc_equal,resume_equal
+M0,34,3,True,True,True
+M0,36,1,True,True,True
+M0,39,0,True,True,True
+M4,34,3,True,True,True
+M4,36,1,True,True,True
+M4,39,1,True,True,True
+M5,34,3,True,True,True
+M5,36,1,True,True,True
+M5,39,1,True,True,True
