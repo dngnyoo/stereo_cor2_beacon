@@ -1,0 +1,13 @@
+{
+  "baseline_commit":"688fa68a50f0f619a043bac146ab8f1e2280db96",
+  "baseline_tag":"ret-d37-verified",
+  "continued_modes":{"M0":"original C2 reference", "M1":"original D37 T1 reference", "M2":"within two native bins of any global maximizing center", "M3":0.75,"M4":0.50,"M5":0.25,"M6-A":"S2 adaptive fallback","M6-B":"M4 adaptive fallback"},
+  "input":{"G0":"Original F3/D36 E0","G1":"D36 E5","G2":"D36 E7"},
+  "matrix":{"G0":"all modes all dates", "G1":"M0–M5 all dates", "G2":"all modes 20101212"},
+  "kernel_sigma_degrees":18,
+  "radial_half_width_bins":2,
+  "angular_coverage":0.1,
+  "s2_refinement_and_birth":"original unchanged",
+  "numeric_tie_and_zero":1e-12,
+  "M7":"isolated signed canonical RD diagnostic, exact shared original only"
+}
