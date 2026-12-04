@@ -16,6 +16,7 @@ def main():
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--mvcc-partial",action="store_true")
     p.add_argument("--seeds-recovery",type=Path)
+    p.add_argument("--mvcc-recovery",type=Path)
     a=p.parse_args()
     if a.out.exists(): raise FileExistsError(a.out)
     audit=a.external/"normalized_audit_001"
@@ -26,8 +27,9 @@ def main():
         return pd.read_csv(path,low_memory=False,**kw)
     for name,expected in [("seeds",45987),("mvcc",3490)]:
         base=a.details/name
-        recovered=name=="seeds" and a.seeds_recovery is not None
-        if recovered: base=a.seeds_recovery
+        recovery=a.seeds_recovery if name=="seeds" else a.mvcc_recovery
+        recovered=recovery is not None
+        if recovered: base=recovery
         inv=read(base/f"inventory_{scope}.csv",dtype={"date":str})
         plan=read(base/f"plan_{scope}.csv",dtype={"date":str})
         source=read(audit/f"{name}_raw_rows.csv")
@@ -35,7 +37,7 @@ def main():
         if source.source_record_id.duplicated().any(): raise ValueError("Duplicate source record ID")
         links=plan.merge(source,on="source_record_id",validate="many_to_one")
         if len(links)!=len(plan): raise ValueError("Lost plan links")
-        if recovered and set(zip(inv.date,inv.asset))!=set(zip(plan.date,plan.asset)): raise ValueError("Recovered plan mismatch")
+        if recovered and set(zip(inv.date,inv.asset))!=set(zip(plan.loc[~plan.kind.eq("INVALID_SOURCE_FOLDER"),"date"],plan.loc[~plan.kind.eq("INVALID_SOURCE_FOLDER"),"asset"])): raise ValueError("Recovered plan mismatch")
         tables[name+"_source_links.csv"]=plan
         bykey=inv.set_index(["date","asset"])
         def raw(day,asset):
