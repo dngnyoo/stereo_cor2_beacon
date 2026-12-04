@@ -61,7 +61,7 @@ def detail_id(row):
     return safe_name(row["event_id"][:-1])
 
 
-def parse_morphology(path, row, *, rejected=None, angular_only=False, tolerate_zero_height=True):
+def parse_morphology(path, row, *, rejected=None, angular_only=False, tolerate_zero_height=True, allow_partial=False):
     lines = path.read_text().splitlines()
     ident = detail_id(row)
     if not any(re.fullmatch(r"\s*A id:\s*" + re.escape(ident) + r"\s*", line) for line in lines):
@@ -93,14 +93,19 @@ def parse_morphology(path, row, *, rejected=None, angular_only=False, tolerate_z
         out.append(dict(catalog_event_id=row["event_id"], timestamp_utc=stamp,
                         cpa_deg=cpa, angular_width_deg=width, front_rsun=height,
                         source_filename=path.name, source_line=i+1))
-    if not out or len({r["timestamp_utc"] for r in out}) != len(out):
+    if not out or (not allow_partial and len({r["timestamp_utc"] for r in out}) != len(out)):
         raise ValueError(f"Empty or duplicate STA morphology: {path}")
     expected = [int(m.group(1)) for line in lines
                 if (m := re.fullmatch(r"\s*Times for STA:\s*(\d+)\s*", line))]
-    if expected and expected != [len(out)]:
+    if expected and expected != [len(out)] and not (allow_partial and len(expected)==1 and expected[0]>len(out)):
         raise ValueError(f"STA frame count mismatch: {path}")
+    from collections import Counter
+    counts=Counter(r["timestamp_utc"] for r in out)
     valid=[]
     for frame in out:
+        if allow_partial and counts[frame["timestamp_utc"]]>1:
+            if rejected is not None: rejected.append(dict(frame,reason="AMBIGUOUS_DUPLICATE_TIMESTAMP"))
+            continue
         if frame["angular_width_deg"] == 0:
             if rejected is not None:rejected.append(dict(frame,reason="ZERO_ANGULAR_WIDTH"))
         elif frame["front_rsun"] == 0:
