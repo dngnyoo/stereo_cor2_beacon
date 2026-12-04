@@ -24,10 +24,10 @@ def manifest(run):
     return m
 
 def family_mask(run,fid,n):
-    files=list((run/"stage_runs").glob("07*/**/family_pixel_masks.npz"))
-    require(len(files)==1,f"Expected one family mask archive: {run}: {files}")
+    archive=run/"stage_runs/07_segmentation/07_segmentation/data/arrays/family_pixel_masks.npz"
+    require(archive.is_file(),f"Missing canonical family mask archive: {archive}")
     key="mask_"+fid
-    with np.load(files[0],allow_pickle=False) as z:
+    with np.load(archive,allow_pickle=False) as z:
         require("__sparse_frame_mask_v1__" in z.files and z["__sparse_frame_mask_v1__"].item()==1,f"Expected sparse masks {run}")
         require(key+"__shape" in z.files,f"Missing family {fid}: {run}")
         shape,idx,frames=(z[key+s] for s in ("__shape","__indices","__frames"))
