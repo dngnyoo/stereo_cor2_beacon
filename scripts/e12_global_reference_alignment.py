@@ -128,7 +128,7 @@ def main():
             x=x.drop(index=drop)
             print("SEEDS duplicate geometry rows removed:",len(drop),"ambiguous timestamps:",len(ambiguous),flush=True)
         if x.stamp.isna().any() or x.duplicated(["id","stamp"]).any(): raise ValueError("Duplicate or missing reference timestamp "+name)
-        avail=ad.isin(d.loc[d[name+"_available"],"date"]).to_numpy()
+        avail=ad.isin(d.loc[d[name+"_available"],"date"]).to_numpy(copy=True)
         if ambiguous:
             aa=ns(anchors.stamp)
             for t in ambiguous:
