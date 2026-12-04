@@ -1,0 +1,50 @@
+{
+  "experiment": "RET-D40-C",
+  "title": "Temporal Persistence Static and Local Onset Preservation",
+  "primary_modes": [
+    "C0",
+    "C1-A",
+    "C1-B",
+    "C1-C",
+    "C2-S",
+    "C3-A",
+    "C3-B"
+  ],
+  "mode_labels": {
+    "C0": "Baseline Maximum Static (B0)",
+    "C1-A": "Temporal Median Max Static (Btm)",
+    "C1-B": "Persistence-Weighted Max Static (Bpersist)",
+    "C1-C": "Matched Robust Outward & Static (Otm - Btm)",
+    "C2-S": "Max Static + Continuous Onset (1 - 0.5\u03b7)",
+    "C3-A": "Temporal Median + Continuous Onset",
+    "C3-B": "Persistence Static + Continuous Onset"
+  },
+  "paired_motion_baseline": {
+    "C0": "C0",
+    "C1-A": "C1-A",
+    "C1-B": "C1-B",
+    "C1-C": "C1-C",
+    "C2-S": "C0",
+    "C3-A": "C1-A",
+    "C3-B": "C1-B"
+  },
+  "dates": [
+    "20101212",
+    "20240503",
+    "20240510"
+  ],
+  "window_hours": 6.0,
+  "tau_hours": 3.0,
+  "velocity_grid_kms": [
+    20.0,
+    2000.0,
+    100
+  ],
+  "b2_segment_first_coeff": 0.5,
+  "local_onset_c2s": "1 - 0.5 * eta",
+  "local_onset_c2h_thresholds": [
+    0.25,
+    0.5,
+    0.75
+  ]
+}
