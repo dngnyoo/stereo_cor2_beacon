@@ -1,0 +1,13 @@
+{
+  "baseline_commit":"ce31e3190fe7042b93021af6a25f190f76a2e90b",
+  "baseline_tag":"ret-d40-verified",
+  "scientific_input":"Frozen G0/F3 B0/C2 and D32 B2",
+  "focus_pairs":[38,39,40],
+  "focus_sequence":[33,49],
+  "roi":"retrospective wedge PA20–80 deg, radius22–122.5 px; annotated screenshot unavailable",
+  "contour_relative_levels":[0.1,0.25,0.5,0.75],
+  "contour_fixed_levels":"same fractions of date-wide positive RET 99th percentile",
+  "historical_opacity":"exp(-actual_UTC_age/60min)",
+  "history":"confirmation-time backfill, unchanged observed coordinates",
+  "scientific_changes":"none"
+}
