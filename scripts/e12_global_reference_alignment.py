@@ -103,7 +103,7 @@ def main():
         d[name+"_available"]=coverage[name]&~d[name+"_partial"]
     d["eligible_rd"]=d.date.map(day(anchors.stamp).value_counts()).fillna(0).astype(int)
     ad=day(anchors.stamp)
-    aligned=[]; geometry=[]
+    aligned=[]; geometry=[]; duplicate_audit=[]
     for name in ("SEEDS","MVCC"):
         path=detail/("seeds_frames.csv" if name=="SEEDS" else "mvcc_frames.csv")
         if name=="SEEDS":
@@ -113,8 +113,28 @@ def main():
             x=read(path)
             x=x.assign(id=x.catalog_event_id.astype(str),stamp=times(x.timestamp_utc),cpa=x.cpa_deg,width=x.angular_width_deg,height=x.front_rsun)
         x=convert_height_origin(x,"center")
+        ambiguous=set()
+        if name=="SEEDS":
+            duplicate=x[x.duplicated(["id","stamp"],keep=False)]
+            drop=[]
+            for _, group in duplicate.groupby(["id","stamp"],sort=False):
+                if group.source_filename.nunique()!=1: raise ValueError("Cross-file SEEDS identity collision")
+                identical=len(group[["cpa","width","height"]].drop_duplicates())==1
+                removed=list(group.index[1:] if identical else group.index)
+                drop.extend(removed)
+                if not identical: ambiguous.add(group.stamp.iloc[0])
+                for idx,row in group.iterrows():
+                    duplicate_audit.append(dict(row,reason="IDENTICAL_EVALUATION_GEOMETRY" if identical else "AMBIGUOUS_GEOMETRY",removed=idx in removed))
+            x=x.drop(index=drop)
+            print("SEEDS duplicate geometry rows removed:",len(drop),"ambiguous timestamps:",len(ambiguous),flush=True)
         if x.stamp.isna().any() or x.duplicated(["id","stamp"]).any(): raise ValueError("Duplicate or missing reference timestamp "+name)
         avail=ad.isin(d.loc[d[name+"_available"],"date"]).to_numpy()
+        if ambiguous:
+            aa=ns(anchors.stamp)
+            for t in ambiguous:
+                lo=np.searchsorted(aa,t.value-TOL*NS,"left")
+                hi=np.searchsorted(aa,t.value+TOL*NS,"right")
+                avail[lo:hi]=False
         z=align_reports(anchors,x,avail)
         z["catalog"]=name
         g=z[z.policy.eq("ALIGNED")][["pair_index","reference_stamp"]].merge(x[["id","stamp","cpa","width","height"]],left_on="reference_stamp",right_on="stamp",validate="one_to_many")
@@ -144,9 +164,9 @@ def main():
     z["events"]=pd.MultiIndex.from_frame(z[["pair_index","catalog"]]).map(g.groupby(["pair_index","catalog"]).size()).fillna(0).astype(int)
     if z.loc[z.policy.eq("UNKNOWN"),"events"].ne(0).any(): raise ValueError("Unavailable anchor has geometry")
     a.out.mkdir(parents=True,exist_ok=False)
-    tables={"reference_availability.csv":d,"reference_coverage_issues.csv":issue,"reference_anchor_alignment.csv":z,"reference_anchor_geometry.csv":g,"alignment_summary.csv":z.groupby(["catalog","policy"]).agg(anchors=("pair_index","size"),geometry_rows=("events","sum")).reset_index()}
+    tables={"seeds_duplicate_geometry_audit.csv":pd.DataFrame(duplicate_audit),"reference_availability.csv":d,"reference_coverage_issues.csv":issue,"reference_anchor_alignment.csv":z,"reference_anchor_geometry.csv":g,"alignment_summary.csv":z.groupby(["catalog","policy"]).agg(anchors=("pair_index","size"),geometry_rows=("events","sum")).reset_index()}
     for name,t in tables.items(): t.to_csv(a.out/name,index=False)
-    (a.out/"provenance.json").write_text(json.dumps(dict(inputs=inputs,outputs={name:sha(a.out/name) for name in tables},settings=dict(tolerance_sec=TOL,absence_policy="report-union",rmin=2.7,rmax=15,height_origin="center"),limitations="Monthly CACTus/MVCC availability is a proxy; SEEDS requires positive daily image count. Known incomplete source dates excluded conservatively. CACTus closed liftoff interval padded by 60 s, not visibility. No source report reuse. Nonempty reported geometry retained without speed filters."),indent=2)+"\n")
+    (a.out/"provenance.json").write_text(json.dumps(dict(inputs=inputs,outputs={name:sha(a.out/name) for name in tables},settings=dict(tolerance_sec=TOL,absence_policy="report-union",rmin=2.7,rmax=15,height_origin="center"),limitations="Monthly CACTus/MVCC availability is a proxy; SEEDS requires positive daily image count. Known incomplete source dates excluded conservatively. Identical SEEDS evaluation geometry deduplicated; ambiguous duplicate geometry excluded and nearby anchors marked UNKNOWN. CACTus closed liftoff interval padded by 60 s, not visibility. No source report reuse. Nonempty reported geometry retained without speed filters."),indent=2)+"\n")
     print(tables["alignment_summary.csv"].to_string(index=False))
     print("P6-D2b COMPLETED",a.out)
 if __name__=="__main__": main()
