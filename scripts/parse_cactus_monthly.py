@@ -33,9 +33,9 @@ def parse_monthly(raw: str, catalog_month: str) -> pd.DataFrame:
         raise ValueError("Missing CACTus SECCHI COR2 instrument header")
     for line in raw.splitlines():
         if re.match(r"^\s*(first|last)\s+cor2:", line):
-            if not re.search(r"_04c2A\.fts\s*$", line):
+            if not re.search(r"_(?:04|d4)c2A\.fts\s*$", line):
                 raise ValueError("Reference is not verified COR2-A")
-    if not re.search(r"(?m)^\s*first\s+cor2:.*_04c2A\.fts\s*$", raw):
+    if not re.search(r"(?m)^\s*first\s+cor2:.*_(?:04|d4)c2A\.fts\s*$", raw):
         raise ValueError("Missing COR2-A observation header")
     rows, seen, sections = [], set(), set()
     section = None
