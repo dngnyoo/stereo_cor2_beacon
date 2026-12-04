@@ -80,7 +80,7 @@ def parse_detail(contents: bytes, filename: str) -> tuple[dict, list[dict]]:
                             "%Y/%m/%d %H:%M:%S")
     if (obs.strftime("%Y%m%d") != date or obs.strftime("%H%M%S") != time
         or int(headers["WIDTH"]) != int(width)
-        or int(headers["SPEED"]) != int(speed)
+        or (int(headers["SPEED"]) != int(speed) and not (int(speed) == 9999 and int(headers["SPEED"]) > 9999))
         or int(headers["CEN_PA"]) != int(pa)):
         raise ValueError(f"SEEDS filename and event header disagree: {filename}")
     if int(headers["NUM_FRAMES"]) != len(frames):
