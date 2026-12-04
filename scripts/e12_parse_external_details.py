@@ -15,29 +15,33 @@ def main():
     p.add_argument("--details",type=Path,required=True)
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--mvcc-partial",action="store_true")
+    p.add_argument("--seeds-recovery",type=Path)
     a=p.parse_args()
     if a.out.exists(): raise FileExistsError(a.out)
     audit=a.external/"normalized_audit_001"
     scope="20070101_20261128"
-    inputs={}; tables={}; statuses=[]
+    inputs={}; tables={}; statuses=[]; seed_links=[]
     def read(path,**kw):
         inputs[str(path)]=sha(path)
         return pd.read_csv(path,low_memory=False,**kw)
     for name,expected in [("seeds",45987),("mvcc",3490)]:
         base=a.details/name
+        recovered=name=="seeds" and a.seeds_recovery is not None
+        if recovered: base=a.seeds_recovery
         inv=read(base/f"inventory_{scope}.csv",dtype={"date":str})
         plan=read(base/f"plan_{scope}.csv",dtype={"date":str})
         source=read(audit/f"{name}_raw_rows.csv")
-        if len(inv)!=expected or inv.duplicated(["date","asset"]).any(): raise ValueError("Incomplete or duplicate inventory")
+        if (not recovered and len(inv)!=expected) or inv.duplicated(["date","asset"]).any(): raise ValueError("Incomplete or duplicate inventory")
         if source.source_record_id.duplicated().any(): raise ValueError("Duplicate source record ID")
         links=plan.merge(source,on="source_record_id",validate="many_to_one")
         if len(links)!=len(plan): raise ValueError("Lost plan links")
+        if recovered and set(zip(inv.date,inv.asset))!=set(zip(plan.date,plan.asset)): raise ValueError("Recovered plan mismatch")
         tables[name+"_source_links.csv"]=plan
         bykey=inv.set_index(["date","asset"])
         def raw(day,asset):
             item=bykey.loc[(day,asset)]
             if item.status!="RAW_ACQUIRED": raise ValueError("SOURCE_"+item.status)
-            path=base/"raw"/day/asset
+            path=Path(item.path) if recovered else base/"raw"/day/asset
             if sha(path)!=item.sha256: raise RuntimeError(f"Hash mismatch: {path}")
             return path,item.sha256
         events=[]; frames=[]; edges=[]; rejects=[]
@@ -51,6 +55,9 @@ def main():
                     events.append(ev)
                     frames.extend(dict(f,source_sha256=digest) for f in fr)
                     status.update(status="PARSED",frames=len(fr),detail_event_id=ev["event_id"])
+                    for source_row in g.to_dict("records"):
+                        speed_match=int(round(source_row["speed_km_s"]))==ev["SPEED"]
+                        seed_links.append(dict(source_record_id=source_row["source_record_id"],asset=asset,original_asset=source_row.get("original_asset",asset),monthly_speed_km_s=source_row["speed_km_s"],detail_speed_km_s=ev["SPEED"],detail_event_id=ev["event_id"],speed_matches_header=speed_match,source_sha256=digest))
                 except (ValueError,OSError,OverflowError) as exc: status.update(status="UNAVAILABLE_OR_PARSE_ERROR",error=str(exc))
                 statuses.append(status)
             tables["seeds_events.csv"]=pd.DataFrame(events,columns=["event_id",*EVENT_KEYS,"source_filename","provenance","source_sha256"])
@@ -88,6 +95,7 @@ def main():
             tables["mvcc_frames.csv"]=pd.DataFrame(frames,columns=FRAME_COLS+["source_sha256"])
             tables["mvcc_leading_edges.csv"]=pd.DataFrame(edges,columns=EDGE_COLS+["source_sha256"])
             tables["mvcc_rejected_frames.csv"]=pd.DataFrame(rejects,columns=FRAME_COLS+["reason","source_sha256"])
+    tables["seeds_detail_link_audit.csv"]=pd.DataFrame(seed_links)
     q=pd.DataFrame(statuses)
     q["year"]=q.date.astype(str).str[:4]
     tables["parse_status.csv"]=q
