@@ -25,7 +25,7 @@ import pandas as pd
 ROW = re.compile(
     r"^(\d{4}/\d{2}/\d{2})\s+(\d{2}:\d{2}:\d{2})\s+"
     r"(\d+)\s+(\d+)\s+(\d+)\s+([+-]?\d+(?:\.\d+)?)\s+"
-    r"([+-]?\d+(?:\.\d+)?|-+)$"
+    r"([+-]?\d+(?:\.\d+)?|-+|\*+)$"
 )
 COLUMNS = [
     "event_id", "timestamp_utc", "observation_count",
@@ -64,7 +64,7 @@ def parse_monthly(raw: str, date: str | None = None) -> pd.DataFrame:
             "angular_width_deg": width,
             "speed_km_s": speed,
             "auxiliary_raw": extra,
-            "auxiliary_numeric": float(extra) if not extra.startswith("--") else np.nan,
+            "auxiliary_numeric": float(extra) if not (extra.startswith("--") or extra.startswith("*")) else np.nan,
         })
     if not rows and date is None:
         raise ValueError("No SEEDS event records in monthly source")
