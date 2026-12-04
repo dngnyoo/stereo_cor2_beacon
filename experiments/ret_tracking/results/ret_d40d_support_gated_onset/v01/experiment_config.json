@@ -1,0 +1,41 @@
+{
+  "experiment": "RET-D40-D",
+  "title": "Support-Gated Local Onset Preservation",
+  "primary_modes": [
+    "D0",
+    "D1",
+    "D2",
+    "D3",
+    "D4"
+  ],
+  "evidence_modes": [
+    "D0",
+    "D1",
+    "D2",
+    "D3"
+  ],
+  "mode_labels": {
+    "D0": "Baseline Maximum Static (C0)",
+    "D1": "Ungated Local Onset (C2-S)",
+    "D2": "Two-Sample Gated Onset (N_valid >= 2)",
+    "D3": "Three-Sample Gated Onset (N_valid >= 3)",
+    "D4": "D2 Motion + Separate N_valid==1 Onset Field"
+  },
+  "d4_authoritative_mode": "D2",
+  "residual_eps": 0.0001,
+  "n_signal_zero_convention": "nan",
+  "dates": [
+    "20101212",
+    "20240503",
+    "20240510"
+  ],
+  "window_hours": 6.0,
+  "tau_hours": 3.0,
+  "velocity_grid_kms": [
+    20.0,
+    2000.0,
+    100
+  ],
+  "b2_segment_first_coeff": 0.5,
+  "local_onset_formula": "1 - 0.5 * eta"
+}
