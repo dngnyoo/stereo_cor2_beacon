@@ -97,7 +97,7 @@ def parse_detail(contents: bytes, filename: str) -> tuple[dict, list[dict]]:
     for key in ("NUM_FRAMES", "CEN_PA", "WIDTH", "SPEED"):
         event[key] = int(event[key])
     for key in ("ONSET2_RSUN", "ACCEL"):
-        event[key] = float(event[key]) if event[key] is not None else None
+        event[key] = (None if event[key] is None or (key == "ACCEL" and re.fullmatch(r"\*+", event[key])) else float(event[key]))
     event["source_filename"] = filename
     event["provenance"] = (
         f"gmu_seeds_cor2a_event_detail;sha256={hashlib.sha256(contents).hexdigest().upper()}"
