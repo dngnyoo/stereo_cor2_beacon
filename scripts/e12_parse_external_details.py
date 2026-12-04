@@ -14,6 +14,7 @@ def main():
     p.add_argument("--external",type=Path,required=True)
     p.add_argument("--details",type=Path,required=True)
     p.add_argument("--out",type=Path,required=True)
+    p.add_argument("--mvcc-partial",action="store_true")
     a=p.parse_args()
     if a.out.exists(): raise FileExistsError(a.out)
     audit=a.external/"normalized_audit_001"
@@ -68,10 +69,15 @@ def main():
                         path,digest=raw(day,asset)
                         if kind=="morphology":
                             rejected=[]
-                            fr=parse_morphology(path,row,rejected=rejected,angular_only=True)
+                            fr=parse_morphology(path,row,rejected=rejected,angular_only=True,allow_partial=a.mvcc_partial)
                             frames.extend(dict(f,source_sha256=digest) for f in fr)
                             rejects.extend(dict(f,source_sha256=digest) for f in rejected)
                             status.update(status="PARSED" if fr else "NO_VALID_FRAMES",frames=len(fr))
+                            if a.mvcc_partial:
+                                import re
+                                counts=re.findall(r"^\\s*Times for STA:\\s*(\\d+)\\s*$",path.read_text(),re.M)
+                                status["declared_frames"]=int(counts[0]) if len(counts)==1 else None
+                                status["partial_morphology"]=bool(any(f["reason"]=="AMBIGUOUS_DUPLICATE_TIMESTAMP" for f in rejected) or (len(counts)==1 and int(counts[0])>len(fr)+sum(f["reason"]!="ZERO_HEIGHT_ANGULAR_ONLY" for f in rejected)))
                         elif kind=="edges":
                             er=parse_edges(path,row)
                             edges.extend(dict(f,source_sha256=digest) for f in er)
