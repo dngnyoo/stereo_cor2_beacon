@@ -22,7 +22,7 @@ EVENT_KEYS = (
 FRAME_KEYS = ("DATE", "TIME", "HMLEAD", "HMHEIGHT", "HMFOLLOW",
               "TEL", "PASTART", "PAEND", "BPA")
 FILENAME = re.compile(
-    r"^(\d{8})\.(\d{6})\.w(\d{3})\.v(\d{4})\.p(\d{3})\.txt$"
+    r"^(\d{8})\.(\d{6})\.w(\d{3})\.v(\d{4,5})\.p(\d{3})\.txt$"
 )
 MISSING = {"", "-------", "------", "-----", "----", "---", "--", "-"}
 
