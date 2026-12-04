@@ -1,0 +1,8 @@
+{
+  "rd_dns": 711.7516479492188,
+  "pre_std": 4.939973831176758,
+  "outward_score": 10.731790542602539,
+  "ret_score": 6.986629486083984,
+  "q_scale": 2.789762258529663,
+  "d40a_outward_bug_note": "D40-A used comparable ret scale for polar_evidence; D40-B enforces common fixed RET score limits across outward, static, signed_ret, and positive_ret with explicit RET score labels (never DN/s)."
+}
