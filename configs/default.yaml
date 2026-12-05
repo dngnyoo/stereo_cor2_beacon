@@ -1,13 +1,13 @@
-# E12 science settings. Local archive example; automatic period acquisition
-# will be wired separately. Set raw_dir to your existing dual archive.
+# E12 canonical settings: download both archives and reuse verified raw cache.
+# For local input set source: local and replace raw_root with raw_dir.
 # For exact published E12 replay use the original audited CSV inputs instead.
 experiment:
   name: cor2_demo
-  source: local
+  source: download
   start_date: '20101212'
   end_date: '20101212'
 input:
-  raw_dir: ./data/raw/cor2
+  raw_root: ./data/raw/cor2
   calibration_method: secchi_idl_e12
   warmup_days: 2
 visualization:
