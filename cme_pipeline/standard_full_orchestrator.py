@@ -230,9 +230,10 @@ def run_full_continuous(config, *, until, run_dir, visualize=None, failed_p16_ch
         raise ValueError("Continuous full orchestration supports recovery through validation")
     info = config.data.get("input") or {}
     audited = bool(info.get("e12_archive_csv") and info.get("e12_phase_csv"))
-    if not (info.get("raw_dir") or audited):
-        raise ValueError("CPE requires local raw_dir or both E12 audited CSVs")
-    if audited and failed_p16_checkpoint is not None:
+    auto_e12 = info.get("calibration_method") == "secchi_idl_e12" and not audited
+    if not (info.get("raw_dir") or audited or auto_e12):
+        raise ValueError("CPE requires local raw_dir or E12 input")
+    if (audited or auto_e12) and failed_p16_checkpoint is not None:
         raise ValueError("E12 audited input does not support legacy P16 checkpoint recovery")
     if config.data.get("catalog", {}).get("rsun_px") is not None:
         raise ValueError("CPE requires per-observation geometry, not scalar rsun_px")
