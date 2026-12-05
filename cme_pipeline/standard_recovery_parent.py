@@ -151,7 +151,7 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
         if method in ("signed_dynamic_pa_a5b_ownership", "signed_dynamic_pa_a5b_ownership_optimized"):
             permitted.add("min_pa_width_deg")
             if not math.isfinite(float(settings.get("min_pa_width_deg", 8.0))) or float(settings.get("min_pa_width_deg", 8.0)) <= 0:
-                raise ValueError("Invalid minimum PA width")
+                raise ValueError("Invalid recovery.min_pa_width_deg")
         unknown = set(settings) - permitted
         if unknown:
             raise ValueError(f"Unsupported Recovery parameters: {sorted(unknown)}")

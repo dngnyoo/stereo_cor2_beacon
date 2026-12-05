@@ -233,7 +233,7 @@ In your LOCAL copy of configs/standard_baseline.example.yaml add:
 
 ~~~yaml
 recovery:
-  method: signed_dynamic_pa
+  method: signed_dynamic_pa_a5b_ownership
   inner_radius_px: 16.326  # Confirm instrument and selected data geometry
   radial_window_px: 13.35
   pa_margin_deg: 5.0

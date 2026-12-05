@@ -195,6 +195,8 @@ def parse_args() -> argparse.Namespace:
     recovery_parser.add_argument("--gates-run", required=True)
     recovery_parser.add_argument("--run-name", required=True)
     recovery_parser.add_argument("--recovery-inner-radius-px", required=True, type=float)
+    recovery_parser.add_argument("--recovery-method", choices=("signed_dynamic_pa_a5b_ownership", "signed_dynamic_pa"),
+                                 default="signed_dynamic_pa_a5b_ownership")
 
     compare_gates_parser = subparsers.add_parser(
         "compare-gates", help="Full-day baseline/outer P95 recovery and gates comparison."
@@ -546,6 +548,7 @@ def main() -> None:
         out = run_saved_recovery(
             args.gates_run, run_name=args.run_name,
             recovery_inner_radius_px=args.recovery_inner_radius_px,
+            recovery_method=args.recovery_method,
         )
         print(f"Recovery outputs: {out}")
         return

@@ -19,7 +19,7 @@ DEFAULT_METHODS = {
     "tracking": "a5b",
     "association": "identity",
     "gates": "consecutive_size_qualified",
-    "recovery": "signed_dynamic_pa",
+    "recovery": "signed_dynamic_pa_a5b_ownership",
     "segmentation": "island_first",
     "catalog": "event_kinematics",
     "validation": "external_catalogs",

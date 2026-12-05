@@ -109,6 +109,7 @@ class RecoveryOutput:
     recovered_patch_masks: Optional[np.ndarray] = None  # (N, 64, 64) bool if computed
     family_recovery_masks: Dict[str, np.ndarray] = field(default_factory=dict)
     total_recovered_patches: int = 0
+    recovered_track_ownership_masks: Optional[np.ndarray] = None  # (N, 64, 64) int32 if computed
 
 
 @dataclass
@@ -148,6 +149,9 @@ class SizeGateOutput:
     family_recovered_patch_masks: Dict[str, np.ndarray] = field(default_factory=dict)
     min_detected_patches: int = 5
     total_recovered_patches: int = 0
+    recovered_track_ownership_masks: Optional[np.ndarray] = None  # (N, 64, 64) int32 finalized Track ownership
+    recovered_track_masks: Dict[int, np.ndarray] = field(default_factory=dict)
+    recovery_diagnostics: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
