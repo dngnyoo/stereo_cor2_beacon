@@ -1,0 +1,50 @@
+{
+  "experiment": "RET-D40-E",
+  "title": "Signal Participation-Guided Local Static Relaxation",
+  "primary_modes": [
+    "E0",
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5"
+  ],
+  "authoritative_modes": [
+    "E0",
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "D4"
+  ],
+  "mode_labels": {
+    "E0": "Original Maximum Static (D0 / C0)",
+    "E1": "Geometric Support Gate N_valid>=2 (D2)",
+    "E2": "Continuous Relative Participation P_rel=(N_sig-1)/(N_valid-1)",
+    "E3": "Continuous Absolute Participation P_abs=clip(N_sig-1,0,1)",
+    "E4": "Hard Participation Gate N_valid>=2 & N_signal>=1.5",
+    "E5": "Hard Participation Gate N_valid>=2 & N_signal>=2.0",
+    "D4": "Separate N_valid==1 Onset Layer + Authoritative E1"
+  },
+  "d4_authoritative_mode": "E1",
+  "residual_eps": 0.0001,
+  "n_signal_formula": "(sum a_i)^2 / sum(a_i^2), a_i = w_i * I_i",
+  "n_signal_zero_convention": "nan",
+  "p_rel_formula": "clip((N_signal - 1) / (N_valid - 1), 0, 1)",
+  "p_abs_formula": "clip(N_signal - 1, 0, 1)",
+  "dates": [
+    "20101212",
+    "20240503",
+    "20240510"
+  ],
+  "window_hours": 6.0,
+  "tau_hours": 3.0,
+  "velocity_grid_kms": [
+    20.0,
+    2000.0,
+    100
+  ],
+  "b2_segment_first_coeff": 0.5,
+  "local_onset_formula": "1 - (1 - c_rel) * P_m"
+}

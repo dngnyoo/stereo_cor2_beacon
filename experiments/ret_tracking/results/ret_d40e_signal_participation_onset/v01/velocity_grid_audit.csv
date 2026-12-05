@@ -1,0 +1,5 @@
+stage,source,n_channels,v_min_kms,v_max_kms,dv_kms,archived_matches_100,note
+RET_evidence_D22_to_D40E,experiments/ret_tracking/run_d22_online_ret.py:VELOCITY,100,20.0,2000.0,20.0,True,Exact 100-channel grid used across D40-E evidence E0..E5.
+Global_tracking_ridge_D31,"experiments/ret_tracking/d40e_pipeline.py:discovery(..., VELOCITY)",100,20.0,2000.0,20.0,True,Discovery scans outward VELOCITY plus 0 and -VELOCITY.
+Persistent_model_refinement_D33_D34,"experiments/ret_tracking/d40e_pipeline.py:Competition(..., VELOCITY)",100,20.0,2000.0,20.0,True,Persistent fixed_grid refinement scans identical 100-channel VELOCITY grid.
+Plotting_only_subset_D31_review,experiments/ret_tracking/d31_review.py:247,6,20.0,1600.0,,False,"Plotting panel subset (20, 100, 240, 400, 800, 1600) only."
