@@ -52,7 +52,7 @@ def list_fits(directory: Path, *, recursive: bool = True) -> list[Path]:
 
 
 def download_cor2(date: str, product: str, output_dir: Path,
-                  *, session=None) -> list[Path]:
+                  *, session=None, allow_empty=False) -> list[Path]:
     """Download one explicit STEREO-A/COR2 product/date without remote code execution.
 
     URLs are constructed from a fixed allowlist, and filenames are filtered
@@ -123,8 +123,13 @@ def download_cor2(date: str, product: str, output_dir: Path,
                       f"({attempt + 1}/4): {url}", flush=True)
                 time.sleep(delay)
 
-    with request_with_retry(base_url) as response:
-        soup = BeautifulSoup(response.text, "html.parser")
+    try:
+        with request_with_retry(base_url) as response:
+            soup = BeautifulSoup(response.text, "html.parser")
+    except requests.HTTPError as exc:
+        if allow_empty and exc.response is not None and exc.response.status_code == 404:
+            return []
+        raise
     names = set()
     for link in soup.find_all("a", href=True):
         candidate = unquote(urlsplit(link["href"]).path).split("/")[-1]
@@ -134,6 +139,8 @@ def download_cor2(date: str, product: str, output_dir: Path,
             if candidate not in {".", ".."} and "/" not in candidate and "\\" not in candidate:
                 names.add(candidate)
     if not names:
+        if allow_empty:
+            return []
         raise ValueError(f"No COR2 FITS links found at {base_url}")
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
