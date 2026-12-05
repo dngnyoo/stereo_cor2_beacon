@@ -119,8 +119,19 @@ def execute_to_gates(
         for k in ("e12_archive_csv", "e12_phase_csv"):
             if not Path(info[k]).expanduser().is_file():
                 raise FileNotFoundError(info[k])
-    if period_start is not None and not (info.get("raw_dir") or audited):
-        raise ValueError("CPE preprocessing currently requires explicit local input.raw_dir")
+    auto_e12 = not audited and info.get("calibration_method") == "secchi_idl_e12"
+    if auto_e12:
+        if info.get("phase_sec") is not None:
+            raise ValueError("Automatic E12 input uses daily phases, not input.phase_sec")
+        requested_source = data["experiment"].get("source")
+        if requested_source not in (None, "local", "download"):
+            raise ValueError("E12 source must be local or download")
+        if requested_source == "local" and not info.get("raw_dir"):
+            raise ValueError("Local E12 requires input.raw_dir")
+        if requested_source == "download" and info.get("raw_dir"):
+            raise ValueError("Download E12 uses input.raw_root, not input.raw_dir")
+    if period_start is not None and not (info.get("raw_dir") or audited or auto_e12):
+        raise ValueError("CPE preprocessing requires local raw_dir or E12 input")
     if info.get("preprocessed_dir") and info.get("raw_dir"):
         raise ValueError("Choose either raw_dir or preprocessed_dir, not both")
     if info.get("preprocessed_dir") and set(info).intersection(
@@ -191,6 +202,7 @@ def execute_to_gates(
         raise FileExistsError(f"Refusing to overwrite existing run: {run}")
     mode = ("explicit_preprocessed_import" if source is not None else
             "audited_e12" if audited else
+            ("e12_auto_local" if raw_dir is not None else "e12_auto_download") if auto_e12 else
             "explicit_local_raw" if raw_dir is not None else "download_raw")
     provenance = {
         "explicit_preprocessed_dir": str(source) if source is not None else None,
@@ -228,6 +240,12 @@ def execute_to_gates(
                 phase_csv=Path(info["e12_phase_csv"]).expanduser(),
                 date=date, start_date=period_start, warmup_days=warmup,
                 output_dir=preparation_root)
+        elif auto_e12:
+            from cme_pipeline.e12_input import prepare_local_e12
+            manifest = prepare_local_e12(
+                raw_root=raw_dir if raw_dir is not None else raw_root,
+                date=date, start_date=period_start, warmup_days=warmup,
+                output_dir=preparation_root, download=raw_dir is None)
         else:
             manifest = prepare_source(
                 date=date, source="local" if raw_dir is not None else "download",
@@ -247,6 +265,7 @@ def execute_to_gates(
         pre_inputs = {"fits_sources": str(info["e12_archive_csv"]) if audited else (str(raw_dir) if raw_dir is not None else "official_dual_archive"),
                       "input_manifest": str(manifest.relative_to(run))}
         implementation = ("dual_archive_rd:audited_e12" if audited else
+                          ("dual_archive_rd:e12_auto_local" if raw_dir is not None else "dual_archive_rd:e12_auto_download") if auto_e12 else
                           "dual_archive_rd:raw_local" if raw_dir is not None else "dual_archive_rd:raw_download")
         pre_settings = {"mode": mode, "warmup_days": warmup,
                         "calibration_method": calibration_method,
