@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 import numpy as np
 from astropy.io import fits
 from cme_pipeline.e12_manifest import prepare_audited_manifest
-from cme_pipeline.data_preparation import validate_date
+from cme_pipeline.data_preparation import validate_date, download_cor2
 
 PATTERN = re.compile(
     r"^(\d{8})_(\d{6})_d7c2a\.(?:fts|fits)(?:\.gz)?$",
@@ -45,7 +45,7 @@ def discover(root, days):
                 continue
             for entry in sorted(directory.iterdir()):
                 if PATTERN.fullmatch(entry.name) and entry.is_file():
-                    yield source, day, str(entry.resolve())
+                    yield source, day, str(entry.absolute())
 
 
 def inspect(task):
@@ -275,7 +275,8 @@ def write_rows(path, rows, fields):
         writer.writerows(rows)
 
 
-def prepare_local_e12(*, raw_root, date, start_date, warmup_days, output_dir):
+def prepare_local_e12(*, raw_root, date, start_date, warmup_days, output_dir,
+                      download=False):
     first = datetime.strptime(validate_date(start_date or date), "%Y%m%d").date()
     last = datetime.strptime(validate_date(date), "%Y%m%d").date()
     if first > last or not 0 <= warmup_days <= 7:
@@ -284,11 +285,27 @@ def prepare_local_e12(*, raw_root, date, start_date, warmup_days, output_dir):
     days = [(begin + timedelta(days=i)).strftime("%Y%m%d")
             for i in range((last-begin).days+1)]
     root = Path(raw_root).expanduser().resolve()
-    if not root.is_dir():
+    if download:
+        root.mkdir(parents=True, exist_ok=True)
+    elif not root.is_dir():
         raise FileNotFoundError(root)
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
-    rows = [inspect(task) for task in discover(root, days)]
+    if download:
+        inventory = []
+        tasks = []
+        for day in days:
+            for source, product in (("science", "science_raw"), ("beacon", "beacon_raw")):
+                files = download_cor2(day, product, root / source / day, allow_empty=True)
+                inventory.append(dict(day=day, source=source, n_files=len(files),
+                                      status="available" if files else "empty"))
+                tasks.extend((source, day, str(p.absolute())) for p in files
+                             if PATTERN.fullmatch(p.name))
+        write_rows(out / "download_inventory.csv", inventory,
+                   ["day", "source", "n_files", "status"])
+    else:
+        tasks = discover(root, days)
+    rows = [inspect(task) for task in tasks]
     write_rows(out / "archive_audit.csv", rows, FIELDS)
     selected, rejected = select_observations(rows)
     if not selected:
