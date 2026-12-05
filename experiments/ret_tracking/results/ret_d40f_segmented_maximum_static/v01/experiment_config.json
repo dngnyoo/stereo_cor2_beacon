@@ -1,0 +1,39 @@
+{
+  "experiment": "RET-D40-F",
+  "title": "Segmented Maximum Static",
+  "selected_modes": [
+    "F0",
+    "F3-B",
+    "F6-A",
+    "F6-B"
+  ],
+  "mode_labels": {
+    "F0": "Original Global Maximum Static (E0 / D0)",
+    "F3-B": "5 Radial Intervals, Positive Aggregation",
+    "F6-A": "3-Obs Temporal Groups, Signed Aggregation",
+    "F6-B": "3-Obs Temporal Groups, Positive Aggregation"
+  },
+  "radial_intervals": {
+    "F1": "2 equal intervals over [22.0, 122.5] px (~50.25 px each)",
+    "F2": "3 equal intervals (~33.50 px each)",
+    "F3": "5 equal intervals (~20.10 px each)",
+    "F4": "10 equal intervals (~10.05 px each)"
+  },
+  "temporal_chunks": {
+    "F5": "2 observations per chunk backward from current endpoint",
+    "F6": "3 observations per chunk backward from current endpoint",
+    "F7": "4 observations per chunk backward from current endpoint"
+  },
+  "shared_baseline": {
+    "trailing_window_hours": 6.0,
+    "tau_hours": 3.0,
+    "first_frame_static_coeff": 0.5,
+    "later_frame_static_coeff": 1.0,
+    "velocity_grid_channels": 100,
+    "velocity_min_kms": 20.0,
+    "velocity_max_kms": 2000.0,
+    "f3_cut": 100,
+    "tracker": "C2/S2",
+    "residual_eps": 0.0001
+  }
+}
