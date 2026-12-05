@@ -23,7 +23,8 @@ def make_fits(root, source, stamp, *, shape=(256, 256), offset=0):
 
 def test_local_and_download_same_e12_selection(tmp_path, monkeypatch):
     raw = tmp_path / "raw"
-    start = datetime(2024, 1, 1, 23, 24, 24, 6000)
+    # One provisional observation on day one, then a strict midnight pair.
+    start = datetime(2024, 1, 1, 23, 54, 24, 6000)
     times = [start + timedelta(minutes=30*i) for i in range(6)]
     make_fits(raw, "science", times[0])
     make_fits(raw, "science", times[1], offset=10)
@@ -50,7 +51,7 @@ def test_local_and_download_same_e12_selection(tmp_path, monkeypatch):
     assert a["n_pairs"] == 3
     assert a["n_removed_pairs"] == 2
     assert a["pairs"][0]["start_time"].startswith("2024-01-01")
-    assert a["pairs"][0]["end_time"].startswith("2024-01-01") is False
+    assert a["pairs"][0]["end_time"].startswith("2024-01-02")
     assert len(calls) == 4
     with (local.parent/"combined_input_manifest.csv").open() as stream:
         rows = list(csv.DictReader(stream))
