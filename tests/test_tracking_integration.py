@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -146,23 +147,14 @@ class TestTrackingIntegrationAndRegression(unittest.TestCase):
         self.assertEqual(size_out.total_recovered_patches, 5174)
         self.assertEqual(seg_out.total_segmented_pixels, 50665)
 
-        exp07_e1 = self.repo_root / "runs/07_a5b_end_to_end_segmentation/baseline_e1/arrays"
-        hist_rec = np.load(exp07_e1 / "recovered_patch_masks.npy")
-        hist_seg = np.load(exp07_e1 / "final_pixel_segmentation_union.npy")
-        self.assertTrue(np.array_equal(size_out.recovered_patch_masks, hist_rec))
-        self.assertTrue(np.array_equal(seg_out.final_pixel_segmentation_union, hist_seg))
 
     def test_07_a3_fixed_regression(self):
         track_out = self.res_a3["stage_outputs"]["tracking"]
         self.assertEqual(track_out.total_tracks, 50)
-        ref_a3 = np.load(self.repo_root / "runs/pilot_adaptive_multicomponent_a4/arrays/a3_fixed_ownership_masks.npy")
-        self.assertTrue(np.array_equal(track_out.track_ownership_masks, ref_a3))
 
     def test_08_a4_regression_and_multicomponent(self):
         track_out = self.res_a4["stage_outputs"]["tracking"]
         self.assertEqual(track_out.total_tracks, 18)
-        ref_a4 = np.load(self.repo_root / "runs/pilot_adaptive_multicomponent_a4/arrays/a4_ownership_masks.npy")
-        self.assertTrue(np.array_equal(track_out.track_ownership_masks, ref_a4))
         t3_p34 = track_out.track_states_df[
             (track_out.track_states_df["track_id"] == 3)
             & (track_out.track_states_df["pair_index"] == 34)
@@ -178,12 +170,6 @@ class TestTrackingIntegrationAndRegression(unittest.TestCase):
         self.assertEqual(track_out.total_tracks, 20)
         self.assertEqual(size_out.total_recovered_patches, 6549)
         self.assertEqual(seg_out.total_segmented_pixels, 59899)
-
-        exp07_b2 = self.repo_root / "runs/07_a5b_end_to_end_segmentation/experimental_a5b_identity/arrays"
-        hist_rec = np.load(exp07_b2 / "recovered_patch_masks.npy")
-        hist_seg = np.load(exp07_b2 / "final_pixel_segmentation_union.npy")
-        self.assertTrue(np.array_equal(size_out.recovered_patch_masks, hist_rec))
-        self.assertTrue(np.array_equal(seg_out.final_pixel_segmentation_union, hist_seg))
 
         # Per-track extraction & 7,285 shared pixel overlap preservation check
         tl = build_track_level_masks(seg_out)
@@ -220,6 +206,42 @@ class TestTrackingIntegrationAndRegression(unittest.TestCase):
         self.assertEqual(prov["effective_tracking_parameters"]["ema_alpha"], 0.1)
         self.assertIn("git_commit", prov["code_revision"])
         self.assertEqual(prov["input_dataset"]["n_pairs"], 32)
+
+    @unittest.skipUnless(os.environ.get("COR2_RUN_HISTORICAL") == "1",
+                         "Historical arrays: set COR2_RUN_HISTORICAL=1 and supply reference artifacts")
+    def test_historical_e1_arrays(self):
+        seg_out = self.res_e1["final_output"].segmentation_output
+        size_out = seg_out.size_gate_output
+        exp07_e1 = self.repo_root / "runs/07_a5b_end_to_end_segmentation/baseline_e1/arrays"
+        hist_rec = np.load(exp07_e1 / "recovered_patch_masks.npy")
+        hist_seg = np.load(exp07_e1 / "final_pixel_segmentation_union.npy")
+        self.assertTrue(np.array_equal(size_out.recovered_patch_masks, hist_rec))
+        self.assertTrue(np.array_equal(seg_out.final_pixel_segmentation_union, hist_seg))
+
+    @unittest.skipUnless(os.environ.get("COR2_RUN_HISTORICAL") == "1",
+                         "Historical arrays: set COR2_RUN_HISTORICAL=1 and supply reference artifacts")
+    def test_historical_a3_arrays(self):
+        track_out = self.res_a3["stage_outputs"]["tracking"]
+        ref_a3 = np.load(self.repo_root / "runs/pilot_adaptive_multicomponent_a4/arrays/a3_fixed_ownership_masks.npy")
+        self.assertTrue(np.array_equal(track_out.track_ownership_masks, ref_a3))
+
+    @unittest.skipUnless(os.environ.get("COR2_RUN_HISTORICAL") == "1",
+                         "Historical arrays: set COR2_RUN_HISTORICAL=1 and supply reference artifacts")
+    def test_historical_a4_arrays(self):
+        track_out = self.res_a4["stage_outputs"]["tracking"]
+        ref_a4 = np.load(self.repo_root / "runs/pilot_adaptive_multicomponent_a4/arrays/a4_ownership_masks.npy")
+        self.assertTrue(np.array_equal(track_out.track_ownership_masks, ref_a4))
+
+    @unittest.skipUnless(os.environ.get("COR2_RUN_HISTORICAL") == "1",
+                         "Historical arrays: set COR2_RUN_HISTORICAL=1 and supply reference artifacts")
+    def test_historical_a5b_arrays(self):
+        seg_out = self.res_a5b_id["final_output"].segmentation_output
+        size_out = seg_out.size_gate_output
+        exp07_b2 = self.repo_root / "runs/07_a5b_end_to_end_segmentation/experimental_a5b_identity/arrays"
+        hist_rec = np.load(exp07_b2 / "recovered_patch_masks.npy")
+        hist_seg = np.load(exp07_b2 / "final_pixel_segmentation_union.npy")
+        self.assertTrue(np.array_equal(size_out.recovered_patch_masks, hist_rec))
+        self.assertTrue(np.array_equal(seg_out.final_pixel_segmentation_union, hist_seg))
 
 
 if __name__ == "__main__":
