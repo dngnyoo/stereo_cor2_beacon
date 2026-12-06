@@ -8,6 +8,8 @@
 | [Quick Start](../QUICK_START.md) | Installation, execution, visualization and explicit parent reuse |
 | [Configuration guide](E12_CONFIGURATION.md) | Canonical Identity and optimized R1 parameters |
 | [Run artifacts and reuse](E12_RUN_ARTIFACTS.md) | Nine-stage contracts, output formats and provenance |
+| [Mask observation linkage](E12_MASK_LINKAGE.md) | Mask, RD, FITS headers, WCS and downstream modeling |
+| [Release verification](E12_RELEASE_VERIFICATION.md) | Independent installation and reproducibility evidence |
 
 Use configs/default.yaml or configs/recovery_r1.yaml with run-standard. The canonical period workflow is distinct from the historical frozen benchmark and run-data adapters.
 
