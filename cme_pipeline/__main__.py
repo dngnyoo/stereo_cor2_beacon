@@ -319,50 +319,55 @@ def main() -> None:
                 from cme_pipeline.standard_seeds_validation_parent import execute_from_catalog
                 finished = execute_from_catalog(
                     cfg, input_run=args.input_run, until=args.until,
-                    run_dir=root, visualize=args.visualize)
+                    run_dir=root, visualize="off")
             elif parent_stages.get("segmentation") == "COMPLETED":
                 from cme_pipeline.standard_catalog_parent import execute_from_segmentation
                 finished = execute_from_segmentation(
                     cfg, input_run=args.input_run, until=args.until,
-                    run_dir=root, visualize=args.visualize)
+                    run_dir=root, visualize="off")
             elif parent_stages.get("recovery") == "COMPLETED":
                 from cme_pipeline.standard_segmentation_parent import execute_from_recovery
                 finished = execute_from_recovery(
                     cfg, input_run=args.input_run, until=args.until,
-                    run_dir=root, visualize=args.visualize)
+                    run_dir=root, visualize="off")
             elif parent_stages.get("gates") == "COMPLETED":
                 from cme_pipeline.standard_recovery_parent import execute_from_gates
                 finished = execute_from_gates(
                     cfg, input_run=args.input_run, until=args.until,
-                    run_dir=root, visualize=args.visualize)
+                    run_dir=root, visualize="off")
             elif parent_stages.get("association") == "COMPLETED":
                 from cme_pipeline.standard_association_parent import execute_from_association
                 finished = execute_from_association(
                     cfg, input_run=args.input_run, until=args.until,
-                    run_dir=root, visualize=args.visualize)
+                    run_dir=root, visualize="off")
             elif parent_stages.get("tracking") == "COMPLETED":
                 from cme_pipeline.standard_tracking_parent import execute_from_tracking
                 finished = execute_from_tracking(
                     cfg, input_run=args.input_run, until=args.until,
-                    run_dir=root, visualize=args.visualize)
+                    run_dir=root, visualize="off")
             elif parent_stages.get("detection") == "COMPLETED":
                 from cme_pipeline.standard_input_run import execute_from_detection
                 finished = execute_from_detection(
                     cfg, input_run=args.input_run, until=args.until,
-                    run_dir=root, visualize=args.visualize)
+                    run_dir=root, visualize="off")
             else:
                 raise ValueError("Input Run has no supported completed Tracking or Detection stage")
         else:
             if args.until in ("preprocessing", "detection", "tracking",
                               "association", "gates"):
                 finished = execute_to_gates(cfg, until=args.until, run_dir=root,
-                                           visualize=args.visualize)
+                                           visualize="off")
             else:
                 from cme_pipeline.standard_full_orchestrator import run_full_standard
                 finished = run_full_standard(
-                    cfg, until=args.until, run_dir=root, visualize=args.visualize
+                    cfg, until=args.until, run_dir=root, visualize="off"
                 )
+        from cme_pipeline.standard_full_visualization import render_completed_run
+        report = render_completed_run(cfg, finished, args.visualize)
         print(f"Standard run outputs: {finished}")
+        if any(item["status"] == "FAILED" for item in report.values()):
+            print("Science run completed; visualization failures are recorded in visualizations/render_report.json", file=sys.stderr)
+            raise SystemExit(2)
         return
 
     if args.command == "plan":
