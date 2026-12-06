@@ -50,6 +50,17 @@ def parse_args() -> argparse.Namespace:
     plan_parser.add_argument("--visualize", choices=("off", "diagnostic", "all"),
                              default=None)
 
+    # Unified read-only visualization of saved standard stage products.
+    saved_viz = subparsers.add_parser(
+        "visualize", help="Render completed standard stages from saved artifacts."
+    )
+    saved_viz.add_argument("--run-root", required=True)
+    saved_viz.add_argument("--stages", nargs="+", choices=(
+        "preprocessing", "detection", "tracking", "association", "gates",
+        "recovery", "segmentation", "catalog", "validation"))
+    saved_viz.add_argument("--mode", choices=("diagnostic", "all"), default="diagnostic")
+    saved_viz.add_argument("--output-dir", default=None)
+
     # Read-only replay of Family stage figures from an existing full Run.
     family_viz = subparsers.add_parser(
         "visualize-family-stages",
@@ -360,6 +371,12 @@ def main() -> None:
         import json
         cfg = StandardConfig.load(args.config)
         print(json.dumps(build_plan(cfg, args.until, args.visualize), indent=2))
+        return
+
+    if args.command == "visualize":
+        from cme_pipeline.standard_full_visualization import visualize_saved_run
+        visualize_saved_run(args.run_root, stages=args.stages, mode=args.mode,
+                            output_dir=args.output_dir)
         return
 
     if args.command == "visualize-family-stages":
