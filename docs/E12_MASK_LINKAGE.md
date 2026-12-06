@@ -121,5 +121,4 @@ observations. Identity: 62 active family-frame rows, 22,715 union pixels.
 R1: 67 rows, 51,175 union pixels. Union and independent family masks matched
 the previous verified results exactly; linked artifacts and source FITS
 hashes passed. Both new diagnostic render runs reported seven figures.
-The three initial synthetic linkage tests passed. Annual-scale export
-performance and visual inspection of representative PNGs are not yet certified.
+All three synthetic linkage tests and the synthetic three-panel alignment test passed. The updated full suite reported 383 passed, 7 skipped, 148 warnings and 12 subtests passed. Annual-scale export performance and visual inspection of representative PNGs are not yet certified.
