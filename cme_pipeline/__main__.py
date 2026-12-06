@@ -76,6 +76,12 @@ def parse_args() -> argparse.Namespace:
     saved_viz.add_argument("--output-dir", default=None,
                            help="Fresh stage output destination; default: <run-root>/visualizations.")
 
+    linkage = subparsers.add_parser("export-mask-linkage",
+        help="Export observation linkage from completed segmentation without recomputation.")
+    linkage.add_argument("--run-root", required=True)
+    linkage.add_argument("--output-dir", required=True,
+                         help="New directory for linkage files; never overwrite existing outputs.")
+
     # Read-only replay of Family stage figures from an existing full Run.
     family_viz = subparsers.add_parser(
         "visualize-family-stages",
@@ -391,6 +397,13 @@ def main() -> None:
         import json
         cfg = StandardConfig.load(args.config)
         print(json.dumps(build_plan(cfg, args.until, args.visualize), indent=2))
+        return
+
+    if args.command == "export-mask-linkage":
+        from cme_pipeline.mask_linkage import export_saved_linkage
+        paths = export_saved_linkage(args.run_root, args.output_dir)
+        for path in paths.values():
+            print(path)
         return
 
     if args.command == "visualize":
