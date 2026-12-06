@@ -14,6 +14,8 @@ import numpy as np
 import pandas as pd
 
 from cme_pipeline.core.run_layout import verify_stage
+from cme_pipeline.core.stage_lineage import resolve_stage_run
+from cme_pipeline.core.sparse_masks import load_family_masks
 from cme_pipeline.tracking_comparison import _frame_tracks
 from cme_pipeline.stages.segmentation.visualization import get_rd_cmap
 
@@ -33,14 +35,11 @@ def _palette(fid):
 
 
 def _load(run, stage):
-    runs = run.parent
-    first = runs / "01_02_preprocessing_detection"
-    pre = first / "01_preprocessing/data/acquisition/preprocessed"
-    if not pre.is_dir():
-        pre = first / "01_preprocessing/data"
-    track = runs / "03_tracking"
-    gates = runs / "05_gates"
-    recovery = runs / "06_recovery"
+    run = Path(run).resolve()
+    first = resolve_stage_run(run, "preprocessing")
+    pre = _saved(first, "preprocessing", "rd").parent
+    track = resolve_stage_run(run, "tracking")
+    gates = resolve_stage_run(run, "gates")
     manifest = pd.read_csv(pre / "01_rd_manifest.csv")
     rd = np.load(pre / "north_up_RD_DNs_per_second.npy", mmap_mode="r")
     valid = np.load(pre / "north_up_pair_valid_masks.npy", mmap_mode="r")
@@ -67,16 +66,15 @@ def _load(run, stage):
     rasters = compute_wcs_rasters(wcs=wcs, center_xy=(sx, sy), patch_size=4)
     family = {}
     if stage == "recovery":
-        with np.load(_saved(recovery, "recovery", "family_recovered_patch_masks"),
-                     allow_pickle=False) as npz:
-            family = {key.removeprefix("rec_"): np.asarray(npz[key])
-                      for key in npz.files if key.startswith("rec_")}
+        recovery = resolve_stage_run(run, "recovery")
+        family = {key.removeprefix("rec_"): mask for key, mask in
+                  load_family_masks(_saved(recovery, "recovery", "family_recovered_patch_masks")).items()
+                  if key.startswith("rec_")}
         target_shape = (len(rd), 64, 64)
     elif stage == "segmentation":
-        with np.load(_saved(run, "segmentation", "family_pixel_masks"),
-                     allow_pickle=False) as npz:
-            family = {key.removeprefix("mask_"): np.asarray(npz[key])
-                      for key in npz.files if key.startswith("mask_")}
+        family = {key.removeprefix("mask_"): mask for key, mask in
+                  load_family_masks(_saved(run, "segmentation", "family_pixel_masks")).items()
+                  if key.startswith("mask_")}
         target_shape = (len(rd), 256, 256)
     else:
         target_shape = None
@@ -214,6 +212,13 @@ def render_stage(config, stage, run, destination, mode):
     (destination / "family_palette.json").write_text(json.dumps({
         fid: _palette(fid) for fid in sorted(by_family.index.astype(str))}, indent=2) + "\n")
     output = []
+    recovery_support = None
+    if stage == "segmentation":
+        recovery_root = resolve_stage_run(run, "recovery")
+        recovery_support = np.load(
+            _saved(recovery_root, "recovery", "recovered_patch_masks"), mmap_mode="r")
+        if recovery_support.shape != (n, 64, 64):
+            raise ValueError("Saved Recovery support geometry disagrees")
     for idx in chosen:
         i = int(idx)
         pair = int(manifest.iloc[i]["pair_index"])
@@ -297,10 +302,7 @@ def render_stage(config, stage, run, destination, mode):
                 if panel == "families":
                     # Outline the saved Recovery union as a thin dotted
                     # comparison guide, never as a segmentation family mask.
-                    recovery_root = run.parent / "06_recovery"
-                    support = np.load(
-                        _saved(recovery_root, "recovery", "recovered_patch_masks"),
-                        mmap_mode="r")[i]
+                    support = recovery_support[i]
                     if support.shape != (64,64):
                         raise ValueError("Saved Recovery support must be 64x64")
                     _contour(ax, support, "#ffffff", lw=.65, ls="dotted")
