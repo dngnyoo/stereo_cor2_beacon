@@ -145,9 +145,9 @@ def _base(ax, rd, valid, title):
     return artist
 
 
-def _indices(manifest, date, mode, scores):
+def _indices(manifest, date, mode, scores, start_date=None):
     dates = pd.to_datetime(manifest["end_time"], utc=True).dt.strftime("%Y%m%d")
-    candidates = np.flatnonzero(dates.eq(str(date)).to_numpy())
+    candidates = np.flatnonzero(dates.between(str(start_date or date), str(date)).to_numpy())
     if not len(candidates):
         raise ValueError(f"No evaluation-date frames for {date}")
     if mode == "all":
@@ -203,7 +203,8 @@ def render_stage(config, stage, run, destination, mode):
             scores[i] = counts["active_admitted_families"] + counts["observed_patches"]/4096.
         rows.append({"pair_index": int(manifest.iloc[i]["pair_index"]),
                      "end_time": str(manifest.iloc[i]["end_time"]), **counts})
-    chosen = _indices(manifest, config.data["experiment"]["date"], mode, scores)
+    exp = config.data["experiment"]
+    chosen = _indices(manifest, exp["date"], mode, scores, exp.get("start_date"))
     destination.mkdir(parents=True, exist_ok=False)
     summary = pd.DataFrame(rows)
     summary.to_csv(destination / "frame_metrics.csv", index=False)
