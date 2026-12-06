@@ -13,6 +13,7 @@ from cme_pipeline.live_detection import _scores, _smooth_and_z
 def save_detection_diagnostics(
     detection_dir: str | Path, *,
     date: str | None = None,
+    start_date: str | None = None,
     all_frames: bool = False,
     max_frames: int = 6,
     output_dir: str | Path | None = None,
@@ -42,7 +43,7 @@ def save_detection_diagnostics(
     wanted = str(date or meta["requested_date"])
     if len(wanted) != 8 or not wanted.isdigit():
         raise ValueError("date must be YYYYMMDD")
-    candidates = np.flatnonzero(times.dt.strftime("%Y%m%d").eq(wanted).to_numpy())
+    candidates = np.flatnonzero(times.dt.strftime("%Y%m%d").between(str(start_date or wanted), wanted).to_numpy())
     if not len(candidates):
         raise ValueError(f"No frames on {wanted}")
     if not all_frames:
