@@ -176,6 +176,10 @@ def execute_from_recovery(config, *, input_run, until, run_dir, visualize=None):
         "framewise_pixel_summary": framewise,
         "family_pixel_statistics": familystats,
     })
+    from cme_pipeline.mask_linkage import write_linkage
+    linkage = write_linkage(root, ctx.run_dir / "observation_linkage", masks, family_file,
+                            tracking_manifest=assoc.tracking_output.manifest_df)
+    outputs.update(_stage_outputs(output, linkage))
     complete_stage(output, "segmentation",
                    {"parent_run": str(root),
                     "recovered_patch_masks": rec_meta["outputs"]["recovered_patch_masks"]["path"]},
