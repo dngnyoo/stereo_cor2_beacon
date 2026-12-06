@@ -143,6 +143,16 @@ runs/cor2_demo/
 
 A full run through validation additionally contains 09_validation. Intermediate and explicit-parent runs may have a different layout. Read the run summary and each stage's metadata.json to find registered artifact paths. Configuration snapshots, source revisions, parent references and registered output hashes are retained.
 
+Stage 07 also automatically writes `observation_linkage/` under its data directory, connecting every mask frame to the saved RD, both original FITS observations, primary headers and target WCS. For an existing completed standard run, export the linkage without recomputing science:
+
+```bash
+python -m cme_pipeline export-mask-linkage \
+    --run-root runs/cor2_demo \
+    --output-dir runs/cor2_demo_linkage
+```
+
+See [mask observation linkage](docs/E12_MASK_LINKAGE.md) for the schema, path conventions and modeling example. Segmentation visualization includes original RD, family masks and RD overlay panels.
+
 ## 8. Troubleshooting
 
 - Existing run or visualization directory: choose a fresh name or output directory; do not delete scientific results merely to regenerate plots.
