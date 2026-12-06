@@ -69,6 +69,10 @@ for key, mask in masks.items():
 
 The loader supports legacy dense masks and the versioned sparse representation. It loads nonempty stored frames into memory; it is not a lazy on-disk frame reader.
 
+## Mask observation linkage
+
+New Stage 07 executions register five additional artifacts under `data/observation_linkage/`: the frame and family manifests, serialized primary FITS headers, target WCS, and linkage metadata. Existing completed runs can generate these as a separate read-only export with `export-mask-linkage`. See [Mask observation linkage](E12_MASK_LINKAGE.md) for the schema and modeling example. Referenced source paths are relative to the linkage directory; preserve the source data and upstream runs.
+
 ## Explicit parent reuse
 
 The canonical period CLI accepts these parent/target combinations:
