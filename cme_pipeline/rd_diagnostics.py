@@ -18,6 +18,7 @@ def save_rd_diagnostics(
     preprocessed_dir: str | Path,
     *,
     date: str | None = None,
+    start_date: str | None = None,
     all_frames: bool = False,
     max_frames: int = 3,
     output_dir: str | Path | None = None,
@@ -42,7 +43,7 @@ def save_rd_diagnostics(
             rd.shape[1:] != (256, 256) or len(manifest) != len(rd)):
         raise ValueError("Inconsistent RD, valid mask or manifest dimensions")
     times = pd.to_datetime(manifest["end_time"], utc=True, errors="raise")
-    matching = np.flatnonzero(times.dt.strftime("%Y%m%d").eq(target_date).to_numpy())
+    matching = np.flatnonzero(times.dt.strftime("%Y%m%d").between(str(start_date or target_date), target_date).to_numpy())
     if not matching.size:
         raise ValueError(f"No RD pairs ending on {target_date}")
     if not all_frames:
