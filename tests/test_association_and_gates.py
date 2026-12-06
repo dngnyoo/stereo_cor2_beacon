@@ -1,6 +1,7 @@
 """Unit tests for Family Association and Gate rules."""
 
 import unittest
+import tempfile
 import pandas as pd
 from pathlib import Path
 
@@ -13,12 +14,17 @@ class TestAssociationAndGates(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.config = PipelineConfig.from_yaml("configs/baseline_rule_b.yaml")
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.config.output_base_dir = tmp.name
+        cls.config.run_name = "association_gates_test"
+        cls.config.force_rerun = True
         cls.pipeline = Pipeline(cls.config)
-        # Load from existing cached run
-        cls.track_out = cls.pipeline.context.cache.load_output("tracking")
-        cls.assoc_out = cls.pipeline.context.cache.load_output("association")
-        cls.birth_out = cls.pipeline.context.cache.load_output("birth_gate")
-        cls.size_out = cls.pipeline.context.cache.load_output("size_gate")
+        outputs = cls.pipeline.run()["stage_outputs"]
+        cls.track_out = outputs["tracking"]
+        cls.assoc_out = outputs["association"]
+        cls.birth_out = outputs["birth_gate"]
+        cls.size_out = outputs["size_gate"]
 
     def test_no_premature_anchor_filtering(self):
         # All 219 tracks must be present in association membership
