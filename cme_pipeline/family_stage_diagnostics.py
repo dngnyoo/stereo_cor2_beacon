@@ -98,7 +98,7 @@ def _contour(ax, mask, color, *, pixel=False, lw=1.35, ls="solid"):
         return
     if pixel:
         ax.contour(mask.astype(float), levels=[.5], origin="lower",
-                   extent=(0, 256, 0, 256), colors=[color], linewidths=lw,
+                   extent=(-.5, 255.5, -.5, 255.5), colors=[color], linewidths=lw,
                    linestyles=ls, zorder=8)
     else:
         ax.contour(np.arange(64)*4+1.5, np.arange(64)*4+1.5,
@@ -213,13 +213,6 @@ def render_stage(config, stage, run, destination, mode):
     (destination / "family_palette.json").write_text(json.dumps({
         fid: _palette(fid) for fid in sorted(by_family.index.astype(str))}, indent=2) + "\n")
     output = []
-    recovery_support = None
-    if stage == "segmentation":
-        recovery_root = resolve_stage_run(run, "recovery")
-        recovery_support = np.load(
-            _saved(recovery_root, "recovery", "recovered_patch_masks"), mmap_mode="r")
-        if recovery_support.shape != (n, 64, 64):
-            raise ValueError("Saved Recovery support geometry disagrees")
     for idx in chosen:
         i = int(idx)
         pair = int(manifest.iloc[i]["pair_index"])
@@ -229,13 +222,22 @@ def render_stage(config, stage, run, destination, mode):
         state_lookup = {int(r.track_id): r for _, r in observed_states.iterrows()}
         panels = ("candidates", "admitted") if stage == "gates" else (
             ("observed", "observed_plus_recovered") if stage == "recovery"
-            else ("families",))
+            else ("original_rd", "mask_only", "families"))
         fig, axes = plt.subplots(1, len(panels),
-                                 figsize=(16, 7) if len(panels) == 2 else (8.5, 8),
+                                 figsize=(19, 6.8) if stage == "segmentation" else (16, 7),
                                  constrained_layout=True)
         axes = np.atleast_1d(axes)
         for ax, panel in zip(axes, panels):
-            im = _base(ax, rd[i], valid[i], panel.replace("_", " ").title())
+            if panel == "mask_only":
+                ax.set_facecolor("black")
+                ax.set(xlim=(-.5, 255.5), ylim=(-.5, 255.5),
+                       xlabel="X (pixel)", ylabel="Y (pixel)",
+                       title="Segmentation — Family masks", aspect="equal")
+            else:
+                im = _base(ax, rd[i], valid[i],
+                           {"original_rd": "Original north-up RD",
+                            "families": "RD + segmentation overlay"}.get(
+                                panel, panel.replace("_", " ").title()))
             if stage == "gates":
                 for t in tracks:
                     fid = _family_id(t["track_id"])
@@ -287,26 +289,22 @@ def render_stage(config, stage, run, destination, mode):
                 for fid, stack in sorted(families.items()):
                     mask = stack[i]
                     overlaps += mask.astype(np.uint16)
-                    if panel == "families":
+                    if panel in ("mask_only", "families"):
                         color = _palette(fid)
                         if mask.any():
                             from matplotlib.colors import to_rgba
                             rgba = np.zeros((256,256,4))
-                            rgba[mask] = to_rgba(color, alpha=.32)
-                            ax.imshow(rgba, origin="lower", extent=(0,256,0,256),
+                            rgba[mask] = to_rgba(color, alpha=1. if panel == "mask_only" else .32)
+                            ax.imshow(rgba, origin="lower", extent=(-.5,255.5,-.5,255.5),
                                       interpolation="nearest", zorder=3)
                             _contour(ax, mask, color, pixel=True, lw=1.2)
                             yy, xx = np.nonzero(mask)
-                            ax.text(float(xx.mean())+.5,float(yy.mean())+.5,fid,
+                            ax.text(float(xx.mean()),float(yy.mean()),fid,
                                     color=color, fontsize=8, ha="center", va="center",
                                     bbox={"facecolor":"black","alpha":.5,"edgecolor":"none"})
                 if panel == "families":
-                    # Outline the saved Recovery union as a thin dotted
-                    # comparison guide, never as a segmentation family mask.
-                    support = recovery_support[i]
-                    if support.shape != (64,64):
-                        raise ValueError("Saved Recovery support must be 64x64")
-                    _contour(ax, support, "#ffffff", lw=.65, ls="dotted")
+                    _contour(ax, overlaps > 1, "#ff00ff", pixel=True, lw=1.3, ls="dashed")
+                elif panel == "mask_only":
                     _contour(ax, overlaps > 1, "#ff00ff", pixel=True, lw=1.3, ls="dashed")
             ax.set_aspect("equal")
         counts = rows[i]
@@ -315,7 +313,8 @@ def render_stage(config, stage, run, destination, mode):
                      f"Admitted families={len(admitted)} | " +
                      (f"Overlap={counts.get('overlap_pixels_or_patches',0)}" if stage != "gates"
                       else f"Active candidates={counts['active_families']}"), fontsize=12)
-        fig.colorbar(im, ax=axes, shrink=.68, label="RD (DN/s)")
+        fig.colorbar(im, ax=[axes[0], axes[2]] if stage == "segmentation" else axes,
+                     shrink=.68, label="RD (DN/s)")
         filename = destination / f"pair_{pair:03d}_{stage}.png"
         fig.savefig(filename, dpi=135)
         plt.close(fig)
