@@ -51,7 +51,21 @@ def write_linkage(parent, destination, union_path, family_path, *, tracking_mani
     provenance = json.loads(provenance_path.read_text())
     manifest = pd.read_csv(manifest_path)
     if tracking_manifest is None:
-        tracking_manifest = pd.read_csv(artifact(track, tm, "observation_manifest"))
+        # Historical runs did not register the observation CSV as an output.
+        # Recover authoritative status from the verified Detection QC table.
+        det = resolve_stage_run(parent, "detection")
+        dm = verify_stage(det, "detection")
+        qc = pd.read_csv(artifact(det, dm, "frame_qc"))
+        for key in ("pair_index", "end_time"):
+            if not np.array_equal(manifest[key].astype(str), qc[key].astype(str)):
+                raise ValueError("RD/QC alignment mismatch: " + key)
+        tracking_manifest = manifest.copy()
+        tracking_manifest["f_idx"] = np.arange(len(manifest))
+        tracking_manifest["observation_status"] = qc["status"]
+        tracking_manifest["usable_detection"] = qc["usable_detection"]
+        tracking_manifest["warmup_or_eval"] = np.where(
+            qc["in_requested_date"].astype(str).str.lower().eq("true"),
+            "EVALUATION", "WARMUP")
     track_df = tracking_manifest.reset_index(drop=True)
     n = len(manifest)
     if not n or manifest.pair_index.duplicated().any():
