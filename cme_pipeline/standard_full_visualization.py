@@ -19,12 +19,107 @@ def _artifact(run: Path, metadata: dict, key: str) -> Path:
     return run / metadata["outputs"][key]["path"]
 
 
-def _plot(stage: str, run: Path, destination: Path) -> list[Path]:
+def _plot_continuous_validation(run, meta, destination, mode):
+    """Plot saved period scores, without re-aligning or re-matching references."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    def read(key):
+        try:
+            return pd.read_csv(_artifact(run, meta, key))
+        except pd.errors.EmptyDataError:
+            return pd.DataFrame()
+
+    destination.mkdir(parents=True, exist_ok=True)
+    paths = []
+
+    def save(fig, name):
+        path = destination / name
+        try:
+            if path.exists():
+                raise FileExistsError(path)
+            fig.tight_layout()
+            fig.savefig(path, dpi=145)
+            paths.append(path)
+        finally:
+            plt.close(fig)
+
+    period = read("period_frame_summary")
+    if not period.empty:
+        for metric, group in period.groupby("metric", sort=True):
+            group = group.dropna(subset=["frame_weighted_mean"])
+            if group.empty:
+                continue
+            labels = [f"{a} / {b}" + (f" ({d:g} deg)" if d else "")
+                      for a, b, d in zip(group.catalog_a, group.catalog_b, group.bin_deg)]
+            y = np.arange(len(group))
+            fig, ax = plt.subplots(figsize=(11, max(3, .55*len(group)+1.5)))
+            ax.barh(y-.18, group.frame_weighted_mean, height=.34, label="Frame-weighted")
+            ax.barh(y+.18, group.day_weighted_mean, height=.34, label="Day-weighted")
+            ax.set_yticks(y, labels)
+            ax.invert_yaxis()
+            ax.set_title(f"Period validation — {metric}")
+            ax.set_xlabel(metric)
+            ax.legend()
+            for j, (_, row) in enumerate(group.iterrows()):
+                ax.text(1.02, j, f"n={int(row.scored_rows)}/{int(row.eligible_rows)}",
+                        transform=ax.get_yaxis_transform(), va="center", fontsize=8)
+            if "iou" in metric.lower():
+                ax.set_xlim(0, 1)
+            save(fig, f"period_{metric}.png")
+
+    events = read("event_time_pa_summary")
+    if not events.empty and "agreement_dice" in events:
+        for policy, group in events.groupby("pa_policy", sort=True):
+            group = group.dropna(subset=["agreement_dice"])
+            if group.empty:
+                continue
+            labels = group.catalog_a.astype(str) + " / " + group.catalog_b.astype(str)
+            fig, ax = plt.subplots(figsize=(11, max(3, .5*len(group)+1.5)))
+            ax.barh(labels, group.agreement_dice)
+            ax.set(xlim=(0,1), xlabel="Event agreement Dice",
+                   title=f"Event matching — {policy} (common coverage)")
+            ax.invert_yaxis()
+            save(fig, f"event_{policy}.png")
+
+    coverage = read("reference_availability")
+    if not coverage.empty:
+        counts = pd.crosstab(coverage.catalog, coverage.status)
+        fig, ax = plt.subplots(figsize=(10, 4.5))
+        counts.plot.bar(stacked=True, ax=ax, rot=0)
+        ax.set(ylabel="Reference dates", title="Reference acquisition coverage (includes context dates)")
+        save(fig, "reference_coverage.png")
+
+    if mode == "all":
+        daily = read("daily_frame_summary")
+        if not daily.empty:
+            for metric, group in daily.groupby("metric", sort=True):
+                group = group.dropna(subset=["frame_weighted_mean"])
+                if group.empty:
+                    continue
+                fig, ax = plt.subplots(figsize=(12, 5))
+                for (a,b,d), part in group.groupby(["catalog_a","catalog_b","bin_deg"]):
+                    part = part.sort_values("date")
+                    dates = pd.to_datetime(part.date.astype(str), format="%Y%m%d")
+                    ax.plot(dates, part.frame_weighted_mean, ".-", label=f"{a}/{b} ({d:g} deg)")
+                ax.set(title=f"Daily validation — {metric}", ylabel=metric, xlabel="UTC date")
+                if "iou" in metric.lower():
+                    ax.set_ylim(0,1)
+                ax.legend(fontsize=7)
+                fig.autofmt_xdate()
+                save(fig, f"daily_{metric}.png")
+    return paths
+
+
+def _plot(stage: str, run: Path, destination: Path, mode="diagnostic") -> list[Path]:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     meta = verify_stage(run, stage)
+    if stage == "validation" and meta["implementation"] == "external_catalogs:continuous_global":
+        return _plot_continuous_validation(run, meta, destination, mode)
     output = destination / f"{stage}_summary.png"
     fig, ax = plt.subplots(figsize=(11, 6))
     if stage == "association":
@@ -245,7 +340,7 @@ def render_full_stage(config, stage: str, run: Path, top_run: Path,
         )
         paths = list(destination.glob("*.png"))
     else:
-        paths = _plot(stage, run, destination)
+        paths = _plot(stage, run, destination, mode)
     if not paths:
         raise RuntimeError(f"Requested visualization for {stage} returned no PNG")
     record = {
