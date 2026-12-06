@@ -1,63 +1,10 @@
-# STEREO-A COR2 CME Tracking and Segmentation Pipeline
+# STEREO-A COR2 CME Detection, Tracking and Segmentation
 
-A reproducible research pipeline for tracking **coronal mass ejection (CME) candidates** in STEREO-A COR2 data, recovering candidate structures, building families, producing pixel-level segmentation masks, and comparing results with independent CME catalogs.
+A reproducible nine-stage research pipeline for automated detection and tracking of coronal mass ejection (CME) candidates in STEREO-A COR2 running-difference images. The canonical E12 workflow integrates Science and Beacon observations, produces family-resolved segmentation masks and candidate event catalogs, and compares them with external CME catalogs.
 
-**Start here:** [QUICK_START.md](QUICK_START.md) — clone, install dependencies, download/reuse NASA FITS, and run the complete COR2-A raw-to-catalog pipeline.
+## Quick start
 
-## Current release and reproducibility
-
-The integrated `run-data` command supports downloaded or local raw COR2 d7
-FITS, North-up RD, and previously computed C0 detections. It independently
-recomputes E1 tracks and executes Recovery, Association, Birth/Size Gates,
-Segmentation, and CME Products. The original Frozen benchmark is retained.
-
-**Verified on November 12, 2026:** a fresh local checkout reprocessed the
-same December 2010 source FITS into 63 RD pairs, 201 E1 tracks, 15 admitted
-families, and 45,504 segmented pixels. Its final 31×256×256 mask was
-bitwise identical to the prior general 63-pair run (0 changed pixels).
-The original Frozen 60-pair regression also passed separately.
-External catalog validation remains specific to explicit Frozen regression.
-Uninterrupted remote-download-to-final execution and generalization to other
-dates are not yet certified.
-
-### Official COR2-A calibration
-
-The repository includes the verified `Calibration/cor2A_mask.fts`
-(2048×2048, 16,781,760 bytes). No manual mask installation is needed.
-The pipeline checks its SHA-256 before calibration:
-
-`7cde9474fa9d1fe93d9a6ff08464598d5d2250b423b00be449ca24b2ec7ca606`
-
-Previously generated results using `cor2_mask.fts` are archived historical
-comparisons, **not** the official COR2-A baseline. All new raw-FITS
-preprocessing defaults to COR2-A. Other packaged calibration FITS are
-retained for archival/legacy preprocessing compatibility. Explicit
-`--mask-path` is available for deliberate controlled comparisons.
-
-See [Integrated C0/E1 pipeline](docs/INTEGRATED_C0_E1_PIPELINE.md)
-for complete CLI usage and limitations.
-
-### Shared raw FITS and one directory per run
-
-`run-data --source download` now saves each NASA archive/date under
-`data/raw/cor2/{science,beacon}/YYYYMMDD/` and reuses each completed,
-SHA-256-verified date automatically. New dates accumulate alongside existing
-dates. No manual `--input-dir` is required for downloaded raw data.
-
-Each new run writes acquisition metadata, North-up RD, C0 detection, E1 tracking,
-and final CME products inside **one** `runs/<run-name>/` tree. Results from
-previous layouts are not moved or deleted automatically. See
-[Raw data and run layout](docs/RUN_DATA_LAYOUT.md) for exact paths, safe
-legacy raw migration, and cleanup guidance. Interrupted v2 runs support
-`--resume` with the same arguments and unchanged config/mask, reusing
-completed stages while rejecting partial artifacts. This new resume path
-still requires an execution regression on MELONHOUSE.
-
-
-## Quick start: raw FITS to CME catalog
-
-General E2E processing uses the new `run-data` CLI and the separately installed
-official `Calibration/cor2A_mask.fts` (SHA-256 above):
+Requirements: Linux or WSL, Python 3.12, sufficient disk space for raw FITS and derived arrays, and network access for automatic acquisition.
 
 ```bash
 git clone https://github.com/dngnyoo/stereo_cor2_beacon.git
@@ -66,122 +13,112 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 
-# Install the real COR2-A static mask from your verified calibration source.
-cp ~/stereo_cor2/handover/calibration/cor2A_mask.fts Calibration/cor2A_mask.fts
-sha256sum Calibration/cor2A_mask.fts
-
-python -m cme_pipeline run-data \
-  --config configs/baseline_rule_b.yaml \
-  --date 20101212 --run-name 20101212_cor2a_e2e_v1 \
-  --source download --warmup-days 1
+python -m cme_pipeline run-standard \
+    --config configs/default.yaml \
+    --until catalog \
+    --run-name cor2_demo
 ```
 
-Raw archive files accumulate in `data/raw/cor2/{science,beacon}/YYYYMMDD/`.
-When the experimenter selects a previously downloaded day, its verified files
-are reused instead of downloaded again; new days are added to the same tree.
-An individual experiment's metadata, RD, C0, E1 and final masks/catalogs
-are stored together under `runs/<run-name>/`. The run name must be unique.
+The default configuration evaluates 2010-12-12, acquiring the preceding two warmup days as well. Edit `experiment.start_date` and `experiment.end_date` (inclusive UTC dates in YYYYMMDD format) to change the evaluation period. Downloads are shared between runs in `data/raw/cor2/{science,beacon}/YYYYMMDD/`. Each run requires a new name and writes to `runs/<run-name>/`.
 
-For the historical frozen-detection benchmark (no raw download):
-`python -m cme_pipeline run --config configs/baseline_rule_b.yaml --force`.
-The old-mask Frozen and official COR2-A general runs are **different scientific
-conditions**; don't expect matching pixel totals.
+## Canonical configurations
 
-See [QUICK_START.md](QUICK_START.md) for the complete commands, local tests,
-`--resume`, migration, mask comparison and troubleshooting.
+| Configuration | Recovery method |
+| --- | --- |
+| [configs/default.yaml](configs/default.yaml) | Identity: preserve admitted observed support |
+| [configs/recovery_r1.yaml](configs/recovery_r1.yaml) | Optimized R1: ownership-aware signed dynamic-PA recovery |
 
-## Pipeline overview
+The remaining scientific settings are shared. Recovery is optional; neither configuration should be interpreted as universally superior.
 
-```text
-Shared NASA STEREO-A COR2 Science/Beacon FITS (data/raw/cor2)
-  -> d7 30-minute cadence selection (DATE-OBS; gaps not bridged)
-  -> No-MSB calibration + COR2-A mask + North-up RD
-  -> C0 detection (24h causal threshold warmup)
-  -> independent E1 component-first tracking
-  -> Signed-PA recovery / family association / birth & size gates
-  -> pixel segmentation / candidate CME catalog and visualizations
-  -> run manifest + reproducibility summary
+## Pipeline
+
+| Stage | Canonical method |
+| --- | --- |
+| 01 Preprocessing | Dual Science/Beacon archive selection; E12 SECCHI/IDL-derived calibration; north-up 30-minute running differences |
+| 02 Detection | D4, Gaussian denoising, absolute standardized patch scores, causal T24 threshold, P16 spatial QC |
+| 03 Tracking | A5b-NR2 normalized ownership-aware tracking |
+| 04 Association | Identity track-to-family assignment |
+| 05 Gates | Birth radius and consecutive size-qualified persistence |
+| 06 Recovery | Identity or optimized R1 |
+| 07 Segmentation | Island-first pixel segmentation |
+| 08 Catalog | Event and frame kinematics |
+| 09 Validation | External catalog agreement: SEEDS, CACTus, MVCC; optional local Göttingen reference |
+
+Science is preferred when a valid matched observation is available; Beacon is the fallback. Cadence phase is selected separately for each UTC day using the available daily observations. Adjacent pairs must satisfy the cadence tolerance; missing observations are not bridged. The E12 path excludes unsupported 1024-by-1024 observations from pairing without creating replacement pairs.
+
+Daily phase selection uses full-day information, so this workflow is not a certified real-time detector even though its detection threshold is causal.
+
+## Run, reuse and visualize
+
+Stop after any supported stage using `--until`. For a complete run including external comparison:
+
+```bash
+python -m cme_pipeline run-standard \
+    --config configs/default.yaml \
+    --until validation \
+    --run-name cor2_validated
 ```
 
-General runs omit the historical external catalog validator because it
-assumes a fixed 32-frame Frozen sequence; the legacy benchmark retains
-that validation path.
+External references are acquired and cached when supported; missing reference coverage is recorded separately from measured disagreement. Göttingen uses an optional local CSV configured in the YAML.
 
-## Reproduced baseline results
+Render figures from saved results without rerunning the scientific stages:
 
-The following metrics were obtained in a fresh clone of the original seven-stage baseline on **2026-11-11**, using an existing Python virtual environment. They are expected to remain unchanged by the new Products stage:
+```bash
+python -m cme_pipeline visualize \
+    --run-root runs/cor2_demo \
+    --mode diagnostic
+```
 
-| Quantity | Result |
-| --- | ---: |
-| Observation pairs | 32 |
-| E1 tracks | 219 |
-| Candidate families | 185 |
-| Admitted families | 15 |
-| Admitted member tracks | 37 |
-| Cumulative recovered patches | 5,174 |
-| Cumulative union-mask pixels | 50,665 |
-| SEEDS angular IoU | 0.5242 |
-| CACTus (all CME entries) angular IoU | 0.2715 |
-| CACTus (CME 0024) angular IoU | 0.7414 |
-| MVCC/CORSET angular IoU | 0.4032 |
-| Göttingen angular IoU | 0.5547 |
+Use `--stages` to select specific stages and `--output-dir` for a fresh destination. Automatic rendering can also be requested with `run-standard --visualize diagnostic`. Modes are `off`, `diagnostic` (representative frames and summaries), and `all` (all evaluation frames for frame-oriented plots; expanded summaries for validation). Stage-specific configuration overrides the global default; an explicit CLI mode overrides both. Visualization failures are reported separately from completed science outputs.
 
-These are **angular reference-catalog comparison metrics**, not general pixelwise IoUs. The separately validated general 63-pair pipeline used a different input sequence and is not directly comparable on pixel counts.
+Reuse a completed Gates run to test R1 without repeating preprocessing, detection or tracking:
 
-## Principal outputs
+```bash
+python -m cme_pipeline run-standard \
+    --config configs/recovery_r1.yaml \
+    --input-run runs/cor2_demo/stage_runs/03_05_tracking_association_gates \
+    --until recovery \
+    --run-name cor2_r1_recovery
+```
 
-The current **`main`** baseline produces:
+Continue explicitly from that Recovery run to Segmentation, then from Segmentation to Catalog. The evaluation period and compatible upstream science settings must match. This is explicit parent reuse, not an automatic resume of an interrupted run.
 
-- `runs/baseline_rule_b/arrays/final_pixel_segmentation_union.npy` — benchmark union pixel masks, shape `(32, 256, 256)`.
-- `runs/baseline_rule_b/arrays/family_pixel_masks.npz` — candidate Family-specific masks (possible overlap).
-- `runs/baseline_rule_b/stages/segmentation/` — frame-level and Family-level segmentation statistics.
-- `runs/baseline_rule_b/report.md` — run summary and validation comparison.
-- `runs/baseline_rule_b/manifest.json` and `pipeline.log` — run provenance and execution messages.
+Inspect the available configuration and command options:
 
-The **CME Products Stage** additionally generates:
+```bash
+python -m cme_pipeline plan --config configs/default.yaml --until catalog
+python -m cme_pipeline run-standard --help
+python -m cme_pipeline visualize --help
+```
 
-- `tables/cme_event_catalog.csv` and `tables/cme_frame_measurements.csv`
-- `visualizations/segmentation_overlays/pair_XXX_YYYYMMDDTHHMMSSZ_families.png`
-- `visualizations/family_tracking/` — per-Family peak observation images
-- `visualizations/height_time/` — exploratory height-versus-time graphs
-- `visualizations/cme_animation.gif`
+## Outputs and provenance
 
-For the 2010 benchmark, the scientific overlays use north-up COR2 coordinates, fixed RD display `[-600, +600]` DN with `coolwarm`, black invalid pixels, solar reference geometry, **admitted Family labels** (`F19` for `FAM_T19`), and actual Pair/UTC annotations.
+Full period runs contain child runs under `stage_runs/`, a `full_run_summary.json`, and optional `visualizations/`. Each child records its configuration snapshot, source revision, stage status, input provenance and SHA-256 hashes of registered outputs. The per-stage `metadata.json` identifies the authoritative artifact paths. Explicit parent branches retain references to their input runs; do not move or delete those parents independently.
 
-**Catalog interpretation:** an admitted candidate Family is not necessarily one independently confirmed physical CME. Angular extent, leading-front proxy, and plane-of-sky speed are exploratory mask-based measurements and should be inspected against per-frame observations before scientific use.
+The scientific outputs include north-up RD arrays, detection states, track ownership, family membership, gate decisions, recovered patch masks, family-resolved pixel masks, union pixel masks, event and frame catalogs, and external agreement tables. Period family masks use versioned sparse-frame storage; the union masks and family masks have different meanings because families can overlap.
 
-## Documentation and configuration
+## Verification and limitations
 
-- [QUICK_START.md](QUICK_START.md) — installation, complete output paths, verification and troubleshooting
-- [`cme_pipeline/README.md`](cme_pipeline/README.md) — modular eight-stage architecture and extension guide
-- [Tracking architecture](cme_pipeline/TRACKING_ARCHITECTURE.md) — tracking contracts and variants
-- [Baseline configuration](configs/baseline_rule_b.yaml)
-- [A5b + identity comparison configuration](configs/tracking_a5b_identity.yaml)
+The integration workflow has been exercised on 2010-12-12 using actual automatic NASA acquisition, both recovery configurations, explicit parent reuse, and external catalog validation. The E12 input selection was also checked against the original 2011 audited observation and daily-phase tables.
 
-To see cache status: `python -m cme_pipeline status --config configs/baseline_rule_b.yaml`.
+- The 2010-12-12 experiment with two warmup days reproduced the original 97 RD pair timestamps exactly (SHA-256 of the ordered timestamp pairs: `e58a31ebea4f702e640a3ea16738452fd9bef99fb3d21deba28b158f212a37e7`).
+- Saved-run diagnostic and full-frame visualization were exercised on Identity and R1 branches; all 33 evaluation frames were rendered in the six frame-oriented stages of the Identity run.
+- A two-day test rendered all 64 evaluation RD frames and verified stage-specific visualization settings.
+- The external validation test produced 14 registered scientific artifacts and 24 visualization figures. Registered artifacts passed post-render integrity checks.
 
-To rerun the segmentation and later stages: `python -m cme_pipeline run --config configs/baseline_rule_b.yaml --from-stage segmentation`.
+These checks do not establish cross-machine bitwise equivalence of every scientific output or certify all dates. A fresh-install release regression is a separate check.
 
-CME Products can be regenerated on `main` using `--from-stage products` while reusing preceding stage caches.
+The packaged COR2-A calibration mask is `Calibration/cor2A_mask.fts`. The E12 calibration is an IDL-derived implementation, not a claim of full SECCHI_PREP equivalence.
 
-## Additional research scripts
+Admitted families are candidate CME structures, not independently confirmed physical eruptions. Reported angular extents, leading-front measurements and plane-of-sky speeds are exploratory. Catalog agreement is not pixel-level ground truth. CACTus liftoff-window comparison, angular and sector-region IoU, profile metrics, and time–PA event agreement are distinct measures. The report-union absence policy is a proxy, and unavailable coverage must not be counted as confirmed absence.
 
-The repository retains historical Beacon/science preprocessing and experimental research scripts (including `download.py` and the four standalone preprocessing styles). These are **separate workflows** from the frozen benchmark CLI described above. Do not run `download.py` as a prerequisite for reproducing the included benchmark.
+Large-period runs and all-frame rendering can consume substantial disk space and memory. Absolute source and parent paths limit relocation of saved runs. Historical research algorithms remain available through their original workflows but are not part of the canonical E12 configuration.
 
-## Current limitations
+## Documentation
 
-- The general raw FITS → CME catalog pipeline has reproduced the old-mask
-  2010-12-12 63-pair result at the pixel level in a fresh checkout.
-  The new shared-data/run-layout, resume and official COR2-A baseline still
-  require local execution/regression verification.
-- The official COR2-A 17MB binary must be installed separately until a
-  verified asset distribution is published; the tracked empty placeholder
-  must not be interpreted as a valid mask.
-- Historical external validation applies to the explicit Frozen
-  2010-12-12 sequence only.
-- Other dates and physical CME interpretations require scientific validation:
-  candidate families need not be unique physical eruptions, and general
-  E1 geometry still retains historical radial/occulter scale assumptions.
-- Full cross-machine portability of manifests containing absolute FITS
-  source paths has not yet been certified; keep old acquisition paths while
-  migrating, or regenerate manifests from shared raw sources.
+- [Quick start](QUICK_START.md)
+- [Tracking architecture](cme_pipeline/TRACKING_ARCHITECTURE.md)
+- [Historical C0/E1 README](docs/LEGACY_C0_E1_README.md)
+- [Integrated legacy C0/E1 pipeline](docs/INTEGRATED_C0_E1_PIPELINE.md)
+
+Legacy `run` and `run-data` workflows are retained for historical experiments; they are not the canonical E12 workflow.
