@@ -1,0 +1,39 @@
+{
+  "experiment": "RET-D40-G",
+  "days": [
+    "20101212",
+    "20240503",
+    "20240510"
+  ],
+  "velocity_grid_kms": [
+    20.0,
+    2000.0,
+    20.0,
+    100
+  ],
+  "window_hours": 6.0,
+  "tau_hours": 3.0,
+  "static_estimator": "global_maximum_static_b2_first_half",
+  "fit_method": "joint_F3_cut_100",
+  "ownership": "O2_partition",
+  "tracker": "C2_S2",
+  "stage3_modes": [
+    "G0",
+    "G1",
+    "G2",
+    "G6",
+    "J1_mean_fb",
+    "J1_min_fb",
+    "J2_mean_fb",
+    "J_zerolag_D24F5"
+  ],
+  "causality_modes": [
+    "G0",
+    "G1",
+    "G2",
+    "G6",
+    "J1_mean_fb",
+    "J1_min_fb",
+    "J2_mean_fb"
+  ]
+}
