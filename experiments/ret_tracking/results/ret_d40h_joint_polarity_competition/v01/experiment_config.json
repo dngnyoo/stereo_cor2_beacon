@@ -1,0 +1,26 @@
+{
+  "experiment": "RET-D40-H",
+  "days": [
+    "20101212",
+    "20240503",
+    "20240510"
+  ],
+  "velocity_grid_kms": [
+    20.0,
+    2000.0,
+    20.0,
+    100
+  ],
+  "window_hours": 6.0,
+  "tau_hours": 3.0,
+  "static_estimator": "joint_polarity_maximum_static_b2_first_half",
+  "fit_method": "joint_F3_cut_100",
+  "ownership": "O2_partition",
+  "tracker": "C2_S2",
+  "stage3_modes": [
+    "H0",
+    "PN_min_S2",
+    "PN_mean_S3sep",
+    "PC_min_S2"
+  ]
+}
