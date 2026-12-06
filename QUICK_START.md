@@ -152,3 +152,5 @@ A full run through validation additionally contains 09_validation. Intermediate 
 - Keep parent paths stable; saved runs are not yet guaranteed portable across machines.
 
 See [README.md](README.md) for the scientific scope and limitations. The original C0/E1 workflow is documented separately in [the historical quick start](docs/LEGACY_C0_E1_QUICK_START.md).
+
+Further reading: [E12 configuration guide](docs/E12_CONFIGURATION.md), [run artifacts and reuse](docs/E12_RUN_ARTIFACTS.md), and [documentation index](docs/README.md).
