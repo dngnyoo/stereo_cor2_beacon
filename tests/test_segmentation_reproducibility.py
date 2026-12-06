@@ -9,6 +9,8 @@ import numpy as np
 REFERENCE = Path("validation/frozen/20101212/full_day_pipeline_validation/01_full_day_pipeline/results/science_arrays")
 REPLAY = Path(os.environ.get("COR2_FROZEN_REPLAY_RUN", "runs/frozen_replay_e1_downstream"))
 
+@unittest.skipUnless(os.environ.get("COR2_RUN_HISTORICAL") == "1" or "COR2_FROZEN_REPLAY_RUN" in os.environ,
+                     "Historical replay: set COR2_RUN_HISTORICAL=1 and supply original reference artifacts")
 class TestSegmentationReproducibility(unittest.TestCase):
     def check_array(self, name, shape, count, sha256):
         self.assertNotEqual(REPLAY.resolve(), Path("runs/baseline_rule_b").resolve(),
