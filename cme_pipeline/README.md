@@ -1,4 +1,6 @@
-# CME Pipeline: Modular Architecture & Developer Guide
+# CME Pipeline: Modular Architecture & Developer Guide (Historical)
+
+> This guide describes the historical eight-stage class-based C0/E1 workflow, not the canonical E12 nine-stage runner. For current usage see [Quick Start](../QUICK_START.md), [E12 configuration](../docs/E12_CONFIGURATION.md), and [E12 stage contracts](../docs/E12_RUN_ARTIFACTS.md). The original historical discussion below is retained for research reference.
 
 `cme_pipeline`은 STEREO-A COR2 코로나 질량 방출(CME)의 검출, 추적, 미세 구조 복원, 패밀리 연관(Family Association), 세그멘테이션 및 외부 공인 카탈로그 검증을 클래스 기반 모듈형 구조로 실행하는 과학 파이프라인 패키지입니다.
 
