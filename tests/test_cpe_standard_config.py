@@ -33,8 +33,8 @@ def test_legacy_config(tmp_path):
     assert config.data["experiment"] == {"date": "20101212"}
 
 
-def test_period_requires_explicit_local_input(tmp_path):
+def test_period_requires_local_or_e12_input(tmp_path):
     config = load(tmp_path, {"start_date": "20101211", "end_date": "20101212"})
-    with pytest.raises(ValueError, match="explicit local"):
+    with pytest.raises(ValueError, match="CPE preprocessing requires local raw_dir or E12 input"):
         execute_to_gates(config, until="tracking", run_dir=tmp_path / "run", visualize="off")
     assert not (tmp_path / "run").exists()
