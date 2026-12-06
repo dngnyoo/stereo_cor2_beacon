@@ -168,21 +168,24 @@ def _render_mask_overlays(config, stage, run, destination, mode):
 
 
 def render_full_stage(config, stage: str, run: Path, top_run: Path,
-                      visualize: str | None = None) -> list[Path]:
+                      visualize: str | None = None, *, output_dir: Path | None = None) -> list[Path]:
     mode = config.vis_mode(stage, visualize)
     if mode == "off":
         return []
-    destination = top_run / "visualizations" / STAGE_BY_NAME[stage].folder
+    run = Path(run).resolve()
+    top_run = Path(top_run).resolve()
+    output_root = Path(output_dir).resolve() if output_dir is not None else top_run / "visualizations"
+    destination = output_root / STAGE_BY_NAME[stage].folder
     if destination.exists() and any(destination.iterdir()):
         raise FileExistsError(f"Visualization already exists: {destination}")
-    date = str(config.data["experiment"]["date"])
+    exp = config.data["experiment"]
+    date = str(exp["date"])
+    start_date = exp.get("start_date")
     if stage == "preprocessing":
         from cme_pipeline.rd_diagnostics import save_rd_diagnostics
         paths = save_rd_diagnostics(
-            (run / "01_preprocessing/data/acquisition/preprocessed"
-             if (run / "01_preprocessing/data/acquisition/preprocessed").is_dir()
-             else run / "01_preprocessing/data"),
-            date=date, all_frames=(mode == "all"),
+            _artifact(run, verify_stage(run, "preprocessing"), "rd").parent,
+            date=date, start_date=start_date, all_frames=(mode == "all"),
             output_dir=destination
         )
     elif stage == "detection":
@@ -190,7 +193,7 @@ def render_full_stage(config, stage: str, run: Path, top_run: Path,
         metadata = verify_stage(run, "detection")
         detector = _artifact(run, metadata, "patch_activation").parent
         paths = save_detection_diagnostics(
-            detector, date=date, all_frames=(mode == "all"),
+            detector, date=date, start_date=start_date, all_frames=(mode == "all"),
             output_dir=destination
         )
         # P16's per-frame values and QC decisions are computed within
@@ -236,9 +239,9 @@ def render_full_stage(config, stage: str, run: Path, top_run: Path,
         paths.extend(_plot(stage, run, destination))
     elif stage == "tracking":
         from cme_pipeline.tracking_diagnostics import save_tracking_diagnostics
-        data_root = run / "03_tracking/data"
+        data_root = _artifact(run, verify_stage(run, "tracking"), "tracking_provenance").parent
         save_tracking_diagnostics(
-            data_root, date=date, output_dir=destination
+            data_root, date=date, start_date=start_date, all_frames=(mode == "all"), output_dir=destination
         )
         paths = list(destination.glob("*.png"))
     else:
@@ -248,7 +251,9 @@ def render_full_stage(config, stage: str, run: Path, top_run: Path,
     record = {
         "stage": stage, "mode": mode,
         "read_only_saved_stage": True, "count": len(paths),
-        "files": [str(p.relative_to(top_run)) for p in paths],
+        "source_run": str(run),
+        "evaluation_start_date": start_date or date, "evaluation_end_date": date,
+        "files": [str(p.relative_to(output_root)) for p in paths],
     }
     (destination / "visualization_manifest.json").write_text(
         json.dumps(record, indent=2) + "\n"
