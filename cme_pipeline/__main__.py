@@ -1,9 +1,11 @@
-"""Command Line Interface for CME Pipeline.
+"""Command line interface for the canonical E12 and historical research workflows.
 
 Usage:
-  python -m cme_pipeline run --config configs/baseline_rule_b.yaml
-  python -m cme_pipeline run --config configs/baseline_rule_b.yaml --from-stage association
-  python -m cme_pipeline status --config configs/baseline_rule_b.yaml
+  python -m cme_pipeline plan --config configs/default.yaml --until catalog
+  python -m cme_pipeline run-standard --config configs/default.yaml --until catalog --run-name cor2_demo
+  python -m cme_pipeline visualize --run-root runs/cor2_demo --mode diagnostic
+
+Historical run, run-data and research subcommands remain available.
 """
 
 from __future__ import annotations
@@ -19,47 +21,60 @@ from cme_pipeline.core.pipeline import Pipeline
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="python -m cme_pipeline",
-        description="Modular, reproducible CME detection and tracking pipeline.",
+        description="STEREO-A COR2 CME detection, tracking and segmentation pipeline. "
+                    "Canonical E12 commands: plan, run-standard, visualize.",
+        epilog="See QUICK_START.md and docs/E12_CONFIGURATION.md. "
+               "Other commands retain historical research workflows.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # New isolated standard run. Legacy 'run' remains unchanged.
     standard_run_parser = subparsers.add_parser(
-        "run-standard", help="Execute isolated standard stages through SEEDS Validation; never overwrite old runs."
+        "run-standard", help="Canonical E12: execute standard stages through catalog or external validation.",
+        description="Run the nine-stage pipeline using a standard YAML, or branch from an explicit completed parent. Existing run directories are never overwritten."
     )
-    standard_run_parser.add_argument("--config", required=True)
+    standard_run_parser.add_argument("--config", required=True,
+                                     help="Standard YAML (configs/default.yaml or configs/recovery_r1.yaml).")
     standard_run_parser.add_argument("--until", required=True, choices=(
         "preprocessing", "detection", "tracking", "association", "gates", "recovery", "segmentation", "catalog", "validation",
     ))
     standard_run_parser.add_argument("--input-run", default=None,
-                                     help="Explicit completed Detection/Tracking/Association/Gates/Recovery/Segmentation/Catalog Run to branch from")
+                                     help="Completed parent stage run directory, not the enclosing full-run root. "
+                                          "For E12: detection -> tracking/association/gates; gates -> recovery; "
+                                          "recovery -> segmentation; segmentation -> catalog; catalog -> validation.")
     standard_run_parser.add_argument("--run-name", required=True,
                                      help="Unique name for one new folder under runs/")
     standard_run_parser.add_argument("--visualize", choices=("off", "diagnostic", "all"),
-                                     default=None)
+                                     default=None, help="Automatic post-run figures; overrides stage and global YAML modes. "
+                                                        "Default: use YAML (off in canonical configs).")
 
     # Read-only preflight for the new nine-stage runner (legacy run unchanged).
     plan_parser = subparsers.add_parser(
         "plan", help="Validate standard YAML and print stage plan; performs no execution."
     )
-    plan_parser.add_argument("--config", required=True)
+    plan_parser.add_argument("--config", required=True, help="Standard YAML to inspect.")
     plan_parser.add_argument("--until", required=True, choices=(
         "preprocessing", "detection", "tracking", "association", "gates",
         "recovery", "segmentation", "catalog", "validation",
     ))
     plan_parser.add_argument("--visualize", choices=("off", "diagnostic", "all"),
-                             default=None)
+                             default=None, help="Preview a CLI visualization override without executing.")
 
     # Unified read-only visualization of saved standard stage products.
     saved_viz = subparsers.add_parser(
-        "visualize", help="Render completed standard stages from saved artifacts."
+        "visualize", help="Render completed standard stages from saved artifacts.",
+        description="Render a full-run root or an explicit-parent run without rerunning science stages. Use a fresh output destination."
     )
-    saved_viz.add_argument("--run-root", required=True)
+    saved_viz.add_argument("--run-root", required=True,
+                           help="Full-run directory or explicit-parent stage run directory.")
     saved_viz.add_argument("--stages", nargs="+", choices=(
         "preprocessing", "detection", "tracking", "association", "gates",
-        "recovery", "segmentation", "catalog", "validation"))
-    saved_viz.add_argument("--mode", choices=("diagnostic", "all"), default="diagnostic")
-    saved_viz.add_argument("--output-dir", default=None)
+        "recovery", "segmentation", "catalog", "validation"),
+                            help="Selected stages; default: all available completed stages, including ancestors.")
+    saved_viz.add_argument("--mode", choices=("diagnostic", "all"), default="diagnostic",
+                           help="Representative frames and summaries, or all evaluation frames and expanded summaries.")
+    saved_viz.add_argument("--output-dir", default=None,
+                           help="Fresh stage output destination; default: <run-root>/visualizations.")
 
     # Read-only replay of Family stage figures from an existing full Run.
     family_viz = subparsers.add_parser(
@@ -72,10 +87,10 @@ def parse_args() -> argparse.Namespace:
                             default=("gates", "recovery", "segmentation"))
     family_viz.add_argument("--mode", choices=("diagnostic", "all"), default="diagnostic")
     family_viz.add_argument("--output-dir", default=None,
-                            help="Fresh directory; default <run-root>/visualizations_family_v2")
+                            help="Fresh directory; default <run-root>/visualizations")
 
     # 'run' subcommand
-    run_parser = subparsers.add_parser("run", help="Execute the pipeline or resume from a stage.")
+    run_parser = subparsers.add_parser("run", help="Legacy research workflow: execute or resume from a stage.")
     run_parser.add_argument(
         "--config",
         "-c",
