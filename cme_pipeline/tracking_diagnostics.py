@@ -15,14 +15,17 @@ from cme_pipeline.tracking_comparison import _frame_tracks
 
 def save_tracking_diagnostics(
     tracking_run: str | Path, *, date: str | None = None,
+    start_date: str | None = None,
     output_dir: str | Path | None = None,
+    all_frames: bool = True,
+    max_frames: int = 6,
     included_track_ids: set[int] | None = None,
     track_family_ids: dict[int, str] | None = None,
     allowed_family_pairs: dict[str, set[int]] | None = None,
 ) -> Path:
     root = Path(tracking_run).resolve()
     meta = json.loads((root / "tracking_metadata.json").read_text())
-    if meta["method"] != "a5b":
+    if meta["method"] not in ("a5b", "a5b_nr2"):
         raise ValueError("Canonical tracking visualization currently supports A5b")
     wanted = str(date or meta["requested_date"])
     det = Path(meta["detection_dir"]).resolve()
@@ -40,9 +43,13 @@ def save_tracking_diagnostics(
     if not np.array_equal(summary["pair_index"].astype(int), manifest["pair_index"].astype(int)):
         raise ValueError("Detection/manifest ordering mismatch")
     times = pd.to_datetime(manifest["end_time"], utc=True)
-    indices = np.flatnonzero(times.dt.strftime("%Y%m%d").eq(wanted).to_numpy())
+    indices = np.flatnonzero(times.dt.strftime("%Y%m%d").between(str(start_date or wanted), wanted).to_numpy())
     if not len(indices):
         raise ValueError(f"No evaluation frames for {wanted}")
+    if not all_frames:
+        if max_frames < 1:
+            raise ValueError("max_frames must be positive")
+        indices = indices[np.unique(np.linspace(0, len(indices)-1, min(max_frames,len(indices)), dtype=int))]
     from astropy.io import fits
     from astropy.wcs import WCS
     from cme_pipeline.utils.geometry import compute_wcs_rasters
