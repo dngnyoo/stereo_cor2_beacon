@@ -306,3 +306,40 @@ def visualize_saved_run(root, *, stages=None, mode="diagnostic", output_dir=None
                                           output_dir=destination)
         print(f"{stage}: {len(result[stage])} figures", flush=True)
     return result
+
+
+def render_completed_run(config, root, visualize=None):
+    """Render only stages produced by this execution; record failures separately.
+
+    Science completion and artifact manifests are never modified here.
+    """
+    import traceback
+    root = Path(root).resolve()
+    if (root / "full_run_summary.json").is_file():
+        summary = json.loads((root / "full_run_summary.json").read_text())
+        available = {row["stage"]: Path(row["run"]).resolve()
+                     for row in summary["steps"] if row["status"] == "COMPLETED"}
+    else:
+        manifest = json.loads((root / "run_manifest.json").read_text())
+        available = {stage: root for stage, status in manifest["stages"].items()
+                     if status == "COMPLETED"}
+    report = {}
+    for stage in STAGE_BY_NAME:
+        if stage not in available:
+            continue
+        mode = config.vis_mode(stage, visualize)
+        if mode == "off":
+            continue
+        try:
+            paths = render_full_stage(config, stage, available[stage], root, mode)
+            report[stage] = dict(status="COMPLETED", mode=mode, count=len(paths))
+        except Exception as exc:
+            report[stage] = dict(status="FAILED", mode=mode,
+                                 error=f"{type(exc).__name__}: {exc}",
+                                 traceback=traceback.format_exc())
+            print(f"Visualization failed for {stage}: {exc}", flush=True)
+    if report:
+        destination = root / "visualizations"
+        destination.mkdir(parents=True, exist_ok=True)
+        (destination / "render_report.json").write_text(json.dumps(report, indent=2)+"\n")
+    return report
