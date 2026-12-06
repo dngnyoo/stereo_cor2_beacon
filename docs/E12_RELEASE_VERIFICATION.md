@@ -78,3 +78,11 @@ python -m pytest -q -rs --tb=short
 For execution examples see [Quick Start](../QUICK_START.md). Historical tests require the original reference files, not replacement outputs generated from the candidate code.
 
 The main branch and historical branch cleanup are separate release operations; this report records verification before those operations.
+
+## Addendum: mask observation linkage and aligned segmentation plots
+
+Tested code revision: `b98bca922fcbfd7071f8b41dec7ff59e0d79998f`. Operator-provided WSL logs dated 2026-12-06 show 383 passed, 7 skipped, 148 warnings, 12 subtests passed in 522.88 seconds, with no failures or errors. The four added tests cover synthetic linkage (three tests) and three-panel pixel alignment (one test). The skip and warning counts are unchanged.
+
+Both existing-run exports and new automatic Stage 07 exports were exercised on Identity and R1. Each linked 97 frames and 107 original FITS observations. Identity: 62 active family-frame rows and 22,715 union pixels; R1: 67 rows and 51,175 pixels. Union and per-family masks matched earlier outputs exactly. All registered new segmentation artifacts, linkage export hashes, and referenced FITS hashes passed verification. The saved target WCS yielded zero-based solar center (126.618032207, 127.50265795697987). Both automatic diagnostic runs reported seven figures. The synthetic overlay regression verifies integer-centered rendering and panel alignment; visual inspection of actual PNGs and annual-scale linkage performance remain outside the verified scope.
+
+See [mask observation linkage](E12_MASK_LINKAGE.md). This addendum supersedes the original regression count for the updated candidate; the earlier end-to-end evidence remains tied to its original code revision.
