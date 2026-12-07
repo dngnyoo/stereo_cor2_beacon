@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 from cme_pipeline.core.config import PipelineConfig
-from cme_pipeline.core.run_layout import initialize_run, complete_stage, verify_stage
+from cme_pipeline.core.run_layout import initialize_run, complete_stage, verify_stage, stage_config, stage_provenance
 from cme_pipeline.core.stage import AssociationOutput
 from cme_pipeline.core.standard_stages import stages_until
 from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs
@@ -91,13 +91,13 @@ def resolve_association_parent(config, input_run):
     stage = verify_stage(parent, "association")
     if stage.get("implementation") != "identity" or config.method("association") != "identity":
         raise ValueError("Only saved Identity Association is currently supported")
-    old = json.loads((parent / "config_snapshot.json").read_text())
+    old = stage_config(parent, "association")
     if str(old["experiment"]["date"]) != str(config.data["experiment"]["date"]):
         raise ValueError("Association Run date mismatch")
     if (old.get("association") or {}) != _params(config, "association"):
         raise ValueError("Association configuration changed; create a new Association Run")
 
-    origin = manifest.get("input_provenance") or {}
+    origin = stage_provenance(parent, "association")
     if manifest["stages"].get("tracking") == "COMPLETED":
         tracking_parent = parent
     elif origin.get("input_stage") == "tracking" and origin.get("input_run"):

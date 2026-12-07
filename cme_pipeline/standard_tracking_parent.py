@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from cme_pipeline.core.config import PipelineConfig
-from cme_pipeline.core.run_layout import verify_stage, initialize_run, complete_stage
+from cme_pipeline.core.run_layout import verify_stage, initialize_run, complete_stage, stage_config, stage_provenance
 from cme_pipeline.core.stage import TrackingOutput
 from cme_pipeline.core.standard_stages import stages_until
 from cme_pipeline.standard_input_run import resolve_detection_parent
@@ -26,14 +26,14 @@ def resolve_tracking_parent(config, input_run):
     if manifest["stages"].get("tracking") != "COMPLETED":
         raise ValueError("Input Run has no completed Tracking stage")
     meta = verify_stage(parent, "tracking")
-    old = json.loads((parent / "config_snapshot.json").read_text())
+    old = stage_config(parent, "tracking")
     if str(old["experiment"]["date"]) != str(config.data["experiment"]["date"]):
         raise ValueError("Tracking input date mismatch")
     if (old.get("tracking") or {}) != _params(config, "tracking"):
         raise ValueError("Parent Tracking configuration differs from this experiment")
     if meta["implementation"] != config.method("tracking"):
         raise ValueError("Parent Tracking method mismatch")
-    origin = manifest.get("input_provenance") or {}
+    origin = stage_provenance(parent, "tracking")
     if manifest["stages"].get("detection") == "COMPLETED":
         detection_run = parent
     elif origin.get("input_stage") == "detection" and origin.get("input_run"):

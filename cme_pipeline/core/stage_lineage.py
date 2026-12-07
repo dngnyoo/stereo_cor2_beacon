@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from cme_pipeline.core.run_layout import verify_stage
+from cme_pipeline.core.run_layout import verify_stage, stage_config
 from cme_pipeline.core.standard_stages import STAGE_BY_NAME
 
 
@@ -389,6 +389,4 @@ class StageArtifacts:
         return path
 
     def config_snapshot(self):
-        return json.loads(
-            (self.root / "config_snapshot.json").read_text()
-        )
+        return stage_config(self.root, self.stage)

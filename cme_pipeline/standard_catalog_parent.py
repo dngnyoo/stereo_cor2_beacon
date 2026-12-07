@@ -14,7 +14,7 @@ import pandas as pd
 
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.sparse_masks import SparseFrameMask, active_items, load_family_masks
-from cme_pipeline.core.run_layout import verify_stage, initialize_run, complete_stage
+from cme_pipeline.core.run_layout import prepare_stage_run, check_stage_destination, verify_stage, initialize_run, complete_stage, stage_config, stage_provenance
 from cme_pipeline.core.stage import BirthGateOutput, SizeGateOutput, SegmentationOutput
 from cme_pipeline.standard_segmentation_parent import resolve_recovery_parent
 from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs
@@ -31,12 +31,12 @@ def resolve_segmentation_parent(config, input_run):
     metadata = verify_stage(parent, "segmentation")
     if metadata.get("implementation") != "island_first":
         raise ValueError("Only saved Island-First Segmentation is supported")
-    previous = json.loads((parent / "config_snapshot.json").read_text())
+    previous = stage_config(parent, "segmentation")
     if str(previous["experiment"]["date"]) != str(config.data["experiment"]["date"]):
         raise ValueError("Segmentation parent experiment date mismatch")
     if (previous.get("segmentation") or {}) != _params(config, "segmentation"):
         raise ValueError("Segmentation configuration changed; create a new Segmentation Run")
-    provenance = manifest.get("input_provenance") or {}
+    provenance = stage_provenance(parent, "segmentation")
     if provenance.get("input_stage") != "recovery" or not provenance.get("input_run"):
         raise ValueError("Segmentation Run lacks an explicit Recovery parent")
     recovery_root = Path(provenance["input_run"]).expanduser().resolve()
@@ -123,7 +123,8 @@ def resolve_segmentation_parent(config, input_run):
     return parent, metadata, recovery_root, gates, segmentation
 
 
-def execute_from_segmentation(config, *, input_run, until, run_dir, visualize=None):
+def execute_from_segmentation(config, *, input_run, until, run_dir,
+                              visualize=None, unified=False):
     if until != "catalog":
         raise ValueError("Segmentation input supports --until catalog only")
     if config.vis_mode("catalog", visualize) != "off":
@@ -145,9 +146,9 @@ def execute_from_segmentation(config, *, input_run, until, run_dir, visualize=No
         raise ValueError("Invalid positive solar radius or solar_radius_km")
     parent, parent_meta, recovery_root, gates_root, segmentation = resolve_segmentation_parent(
         config, input_run)
-    destination = Path(run_dir).expanduser().resolve()
-    if destination.exists():
-        raise FileExistsError(destination)
+    destination = check_stage_destination(
+        run_dir, "catalog", unified=unified
+    )
     track = segmentation.size_gate_output.birth_gate_output.association_output.tracking_output
     if period:
         from cme_pipeline.continuous_catalog import observation_geometry, evaluation_views
@@ -166,13 +167,13 @@ def execute_from_segmentation(config, *, input_run, until, run_dir, visualize=No
         "max_front_rsun",
     ]
     kinematics = events[kinematics_columns].copy()
-    initialize_run(destination, config.data, _revision(), {
+    prepare_stage_run(destination, "catalog", config.data, _revision(), {
         "mode": "explicit_input_run", "input_run": str(parent),
         "input_stage": "segmentation",
         "recovery_ancestor": str(recovery_root), "gates_ancestor": str(gates_root),
         "segmentation_outputs": parent_meta["outputs"],
         "solar_radius_px": rsun, "solar_radius_km": solar_km,
-    })
+    }, unified=unified)
     ctx = _context(destination, "catalog")
     event_path = ctx.tables_dir / "cme_event_catalog.csv"
     frame_path = ctx.tables_dir / "cme_frame_measurements.csv"

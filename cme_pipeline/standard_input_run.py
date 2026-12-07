@@ -14,7 +14,7 @@ import numpy as np
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.standard_stages import stages_until
-from cme_pipeline.core.run_layout import initialize_run, verify_stage, complete_stage
+from cme_pipeline.core.run_layout import initialize_run, verify_stage, complete_stage, stage_config
 from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs
 from cme_pipeline.live_tracking_input import load_live_tracking_input
 from cme_pipeline.stages.tracking.registry import get_tracking_spec, get_tracking_stage
@@ -40,7 +40,7 @@ def resolve_detection_parent(config: StandardConfig, parent: str | Path) -> tupl
     # scientific changes while reusing a result already computed elsewhere.
     if metadata["parameters"] != _params(config, "detection"):
         raise ValueError("Detection config differs from parent Run; create a new Detection Run")
-    parent_cfg = json.loads((root / "config_snapshot.json").read_text())
+    parent_cfg = stage_config(root, "detection")
     if str(parent_cfg["experiment"]["date"]) != str(config.data["experiment"]["date"]):
         raise ValueError("Parent Run and requested experiment date disagree")
     for key in ("start_date", "end_date"):

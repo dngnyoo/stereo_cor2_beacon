@@ -14,7 +14,7 @@ import pandas as pd
 
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.sparse_masks import SparseFrameMask, save_sparse_masks
-from cme_pipeline.core.run_layout import initialize_run, complete_stage, verify_stage
+from cme_pipeline.core.run_layout import prepare_stage_run, check_stage_destination, initialize_run, complete_stage, verify_stage, stage_config, stage_provenance
 from cme_pipeline.core.stage import BirthGateOutput, SizeGateOutput
 from cme_pipeline.standard_association_parent import resolve_association_parent
 from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs
@@ -54,14 +54,15 @@ def resolve_gates_parent(config, input_run):
     gate_stage = verify_stage(parent, "gates")
     if gate_stage["implementation"] != "birth+consecutive_size_qualified":
         raise ValueError("Only existing pure birth/consecutive-size Gates supported")
-    old = json.loads((parent / "config_snapshot.json").read_text())
+    old = stage_config(parent, "gates")
     if str(old["experiment"]["date"]) != str(config.data["experiment"]["date"]):
         raise ValueError("Gate parent date mismatch")
     if (old.get("gates") or {}) != _params(config, "gates"):
         raise ValueError("Gate parameters changed; create a new Gates Run first")
 
-    provenance = run_manifest.get("input_provenance") or {}
-    if ("start_date" in config.data["experiment"]
+    provenance = stage_provenance(parent, "gates")
+    if (run_manifest.get("schema_version", 1) == 1
+            and "start_date" in config.data["experiment"]
             and all(run_manifest["stages"].get(name) == "COMPLETED"
                     for name in ("tracking", "association", "gates"))
             and provenance.get("input_stage") == "detection"):
@@ -135,7 +136,8 @@ def identity_masks(association, admitted, *, sparse=False):
     return union, families
 
 
-def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
+def execute_from_gates(config, *, input_run, until, run_dir,
+                       visualize=None, unified=False):
     if until != "recovery":
         raise ValueError("Gates input supports --until recovery only")
     if config.vis_mode("recovery", visualize) != "off":
@@ -170,9 +172,9 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
     parent, stage, assoc, saved_summary, admitted, tracks, tracking_root, detector_root = (
         resolve_gates_parent(config, input_run)
     )
-    dest = Path(run_dir).expanduser().resolve()
-    if dest.exists():
-        raise FileExistsError(dest)
+    dest = check_stage_destination(
+        run_dir, "recovery", unified=unified
+    )
     cfg = PipelineConfig()
     cfg.date_str = int(config.data["experiment"]["date"])
     cfg.recovery.method = method
@@ -204,14 +206,14 @@ def execute_from_gates(config, *, input_run, until, run_dir, visualize=None):
         ].copy(),
         min_detected_patches=cfg.size_gate.min_detected_patches,
     )
-    initialize_run(dest, config.data, _revision(), {
+    prepare_stage_run(dest, "recovery", config.data, _revision(), {
         "mode": "explicit_input_run", "input_run": str(parent),
         "input_stage": "gates",
         "tracking_ancestor": str(tracking_root),
         "detection_ancestor": str(detector_root),
         "gate_outputs": stage["outputs"],
         "gate_decisions_recomputed": False,
-    })
+    }, unified=unified)
     ctx = _context(dest, "recovery")
     mask = ctx.arrays_dir / "recovered_patch_masks_pipeline_b_full_day.npy"
     family_file = ctx.arrays_dir / "family_recovered_patch_masks.npz"

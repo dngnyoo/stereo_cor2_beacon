@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from cme_pipeline.core.run_layout import initialize_run, complete_stage, verify_stage, _hash_file
+from cme_pipeline.core.run_layout import initialize_run, complete_stage, verify_stage, _hash_file, stage_config, stage_provenance
 from cme_pipeline.standard_catalog_parent import resolve_segmentation_parent
 from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs
 from scripts.validate_seeds import _read_seeds, _read_detection_frames, validate_seeds
@@ -64,12 +64,12 @@ def resolve_catalog_parent(config, input_run, *, include_observations=False, inc
     meta = verify_stage(parent, "catalog")
     if meta.get("implementation") != "event_kinematics:canonical_cme_catalog":
         raise ValueError("Catalog method is incompatible with SEEDS validation")
-    previous = json.loads((parent / "config_snapshot.json").read_text())
+    previous = stage_config(parent, "catalog")
     if str(previous["experiment"]["date"]) != str(config.data["experiment"]["date"]):
         raise ValueError("Catalog input date differs from validation date")
     if (previous.get("catalog") or {}) != _params(config, "catalog"):
         raise ValueError("Catalog configuration differs from parent Run")
-    ancestry = run_manifest.get("input_provenance") or {}
+    ancestry = stage_provenance(parent, "catalog")
     if ancestry.get("input_stage") != "segmentation" or not ancestry.get("input_run"):
         raise ValueError("Catalog lacks an explicit Segmentation parent")
     seg_parent = Path(ancestry["input_run"]).expanduser().resolve()

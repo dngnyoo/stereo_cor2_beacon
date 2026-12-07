@@ -9,7 +9,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from cme_pipeline.core.run_layout import initialize_run, complete_stage, _hash_file
+from cme_pipeline.core.run_layout import initialize_run, complete_stage, _hash_file, stage_config
 from cme_pipeline.standard_runner import _revision, _context, _stage_outputs
 from cme_pipeline.standard_seeds_validation_parent import resolve_catalog_parent
 from cme_pipeline.standard_external_validation_parent import parameters, references, KEYS
@@ -166,7 +166,7 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
     seg = resolved[7] if profile_enabled else None
     exp = config.data["experiment"]
     start, end = exp["start_date"], exp["end_date"]
-    parent_cfg = json.loads((parent / "config_snapshot.json").read_text())
+    parent_cfg = stage_config(parent, "catalog")
     if any(parent_cfg["experiment"].get(k) != exp[k] for k in ("start_date", "end_date")):
         raise ValueError("Catalog evaluation period mismatch")
     if not {"evaluation_events", "evaluation_frames", "observation_geometry"}.issubset(meta["outputs"]):

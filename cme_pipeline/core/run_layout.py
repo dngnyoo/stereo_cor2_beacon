@@ -186,3 +186,79 @@ def verify_stage(root: str | Path, stage: str) -> dict[str, Any]:
         if not file.is_relative_to(root) or not file.is_file() or _hash_file(file) != item["sha256"]:
             raise ValueError(f"Corrupt or missing artifact: {stage}/{name}")
     return metadata
+
+
+
+def check_stage_destination(root, stage, *, unified=False):
+    """Reject existing outputs unless explicitly extending a V2 Run."""
+    root = Path(root).resolve()
+
+    if not root.exists():
+        return root
+
+    if not unified:
+        raise FileExistsError(root)
+
+    manifest = json.loads(
+        (root / "run_manifest.json").read_text()
+    )
+
+    if manifest.get("schema_version") != 2:
+        raise ValueError("Cannot extend a non-V2 Run")
+
+    if manifest["stages"][stage] != "NOT_RUN":
+        raise ValueError(f"Stage already initialized: {stage}")
+
+    folder = root / STAGE_BY_NAME[stage].folder
+
+    if folder.exists():
+        raise FileExistsError(folder)
+
+    if "RUNNING" in manifest["stages"].values():
+        raise ValueError("Another Stage is already running")
+
+    if "FAILED" in manifest["stages"].values():
+        raise ValueError("Cannot extend a failed Run")
+
+    ordinal = STAGE_BY_NAME[stage].ordinal
+
+    for name, status in manifest["stages"].items():
+        if (STAGE_BY_NAME[name].ordinal > ordinal
+                and status != "NOT_RUN"):
+            raise ValueError(
+                f"Downstream Stage already initialized: {name}"
+            )
+
+    return root
+
+
+def prepare_stage_run(
+    root, stage, config, revision, provenance,
+    *, unified=False,
+):
+    """Initialize a legacy Run or explicitly begin a V2 Stage."""
+    root = check_stage_destination(
+        root, stage, unified=unified
+    )
+
+    if not unified:
+        return initialize_run(
+            root, config, revision, provenance
+        )
+
+    if not root.exists():
+        initialize_run(
+            root, config, revision,
+            {
+                "mode": "unified",
+                "input_run": provenance.get("input_run"),
+                "input_stage": provenance.get("input_stage"),
+            },
+            schema_version=2,
+        )
+
+    begin_stage(
+        root, stage, config, revision, provenance
+    )
+
+    return root
