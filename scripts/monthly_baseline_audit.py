@@ -45,71 +45,57 @@ def write_json(path, value):
 
 
 def worker(config_path, run, timing):
-    # Instrument actual completion of the combined Stage 01/02 runner and
-    # actual calls to later stage runners; no patch to numerical methods.
-    from cme_pipeline.core.standard_config import StandardConfig
-    from cme_pipeline import standard_runner as sr
-    from cme_pipeline import standard_full_orchestrator as orch
-    from cme_pipeline import standard_upstream_parent
-    from cme_pipeline import standard_recovery_parent
-    from cme_pipeline import standard_segmentation_parent, standard_catalog_parent
-    from cme_pipeline import standard_seeds_validation_parent
+    """Measure elapsed wall/CPU time between persisted stage completions."""
     from contextlib import ExitStack
+    from cme_pipeline.core.standard_config import StandardConfig
+    from cme_pipeline import standard_runner
+    from cme_pipeline import standard_recovery_parent, standard_segmentation_parent
+    from cme_pipeline import standard_catalog_parent, standard_seeds_validation_parent
+    from cme_pipeline import standard_external_validation_parent, standard_continuous_validation
+    from cme_pipeline.standard_unified_orchestrator import run_full_unified
+
     cfg = StandardConfig.load(config_path)
     rows = []
     start = time.perf_counter()
     cpu = time.process_time()
-    def mark():
-        return time.perf_counter(), time.process_time()
-    def record(stage, before, status):
-        end = mark()
-        rows.append(dict(stage=stage, status=status, wall_sec=end[0]-before[0],
-                         cpu_sec=end[1]-before[1]))
+    previous = (start, cpu)
+
+    def record(stage, status):
+        nonlocal previous
+        now = (time.perf_counter(), time.process_time())
+        rows.append(dict(stage=stage, status=status,
+                         wall_sec=now[0]-previous[0], cpu_sec=now[1]-previous[1]))
+        previous = now
         write_json(timing, rows)
         print(f"TIMING {stage} {status} {rows[-1]['wall_sec']:.3f}s", flush=True)
-    current = [mark(), "preprocessing"]
-    complete = sr.complete_stage
+
+    complete = standard_runner.complete_stage
+
     def boundary(root, stage, *args, **kwargs):
         result = complete(root, stage, *args, **kwargs)
-        if stage in ("preprocessing", "detection"):
-            record(stage, current[0], "COMPLETED")
-            current[:] = [mark(), "detection" if stage=="preprocessing" else None]
-            if current[1]:
-                print("START detection", flush=True)
+        record(stage, "COMPLETED")
+        if stage != STAGES[-1]:
+            print("START " + STAGES[STAGES.index(stage)+1], flush=True)
         return result
-    def timed(fn, stage):
-        def call(*args, **kwargs):
-            print("START "+stage, flush=True)
-            before = mark()
-            try:
-                result = fn(*args, **kwargs)
-            except Exception:
-                record(stage, before, "FAILED")
-                raise
-            record(stage, before, "COMPLETED")
-            return result
-        return call
-    targets = [
-        (standard_upstream_parent,"execute_from_detection","tracking"),
-        (standard_upstream_parent,"execute_from_tracking","association"),
-        (standard_upstream_parent,"execute_from_association","gates"),
-        (standard_recovery_parent,"execute_from_gates","recovery"),
-        (standard_segmentation_parent,"execute_from_recovery","segmentation"),
-        (standard_catalog_parent,"execute_from_segmentation","catalog"),
-        (standard_seeds_validation_parent,"execute_from_catalog","validation"),
-    ]
+
+    modules = (
+        standard_runner, standard_recovery_parent, standard_segmentation_parent,
+        standard_catalog_parent, standard_seeds_validation_parent,
+        standard_external_validation_parent, standard_continuous_validation,
+    )
     status = "COMPLETED"
     try:
         with ExitStack() as stack:
-            stack.enter_context(patch.object(sr,"complete_stage",boundary))
-            for module, attr, stage in targets:
-                stack.enter_context(patch.object(module,attr,timed(getattr(module,attr),stage)))
+            for module in modules:
+                stack.enter_context(patch.object(module, "complete_stage", boundary))
             print("START preprocessing", flush=True)
-            orch.run_full_standard(cfg, until="validation", run_dir=run, visualize="off")
+            run_full_unified(cfg, until="validation", run_dir=run, visualize="off")
+        if [row["stage"] for row in rows] != list(STAGES):
+            raise ValueError("Incomplete or unexpected stage timing records")
     except Exception:
         status = "FAILED"
-        if current[1]:
-            record(current[1],current[0],"FAILED")
+        if len(rows) < len(STAGES):
+            record(STAGES[len(rows)], "FAILED")
         traceback.print_exc()
     finally:
         usage = resource.getrusage(resource.RUSAGE_SELF)
@@ -228,7 +214,7 @@ def batch(args):
     out.mkdir(parents=True,exist_ok=False)
     write_json(out/"batch_manifest.json",dict(base=BASE,revision=revision,
         raw=str(raw),template=str(args.template.resolve()),start=args.start,end=args.end,
-        execution="sequential daily; two-day requested warmup; p16 PNG retained",
+        execution="unified daily; two-day requested warmup; visualization off; completion-to-completion stage timing",
         reference_cache=str(args.reference_cache.resolve())))
     daily, stages = [], []
     for day in days(args.start,args.end):
