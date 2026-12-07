@@ -55,8 +55,23 @@ def resolve_tracking_parent(config, input_run):
     owned = np.load(output("track_ownership"))
     detected = load_live_tracking_input(det_dir)
     saved_dir = output("track_ownership").parent
-    active_path = saved_dir / "tracking_input_activation_p04.npy"
-    labels_path = saved_dir / "tracking_input_component_labels.npy"
+    registered_inputs = {
+        "tracking_input_activation",
+        "tracking_input_component_labels",
+        "tracking_observation_manifest",
+    }
+    present_inputs = registered_inputs.intersection(meta["outputs"])
+
+    if present_inputs and present_inputs != registered_inputs:
+        raise ValueError("Incomplete registered Tracking input artifacts")
+
+    if present_inputs:
+        active_path = output("tracking_input_activation")
+        labels_path = output("tracking_input_component_labels")
+    else:
+        # Backward compatibility for original E12 runs.
+        active_path = saved_dir / "tracking_input_activation_p04.npy"
+        labels_path = saved_dir / "tracking_input_component_labels.npy"
     if not active_path.is_file() or not labels_path.is_file():
         raise ValueError("Parent missing original post-pre-size tracking inputs")
     active = np.load(active_path).astype(bool)

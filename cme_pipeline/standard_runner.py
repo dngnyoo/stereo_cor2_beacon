@@ -307,7 +307,10 @@ def execute_to_gates(
             raw_dir, metrics, target / "qc",
             date=date, cutoff=float(qc["normalized_weighted_tile_variance_min"])
         )
-    finalize_detection(run, pre_outputs, target, raw_dir, detector_dir, det, qc, metrics, computed_metrics, date)
+    det_outputs = finalize_detection(
+        run, pre_outputs, target, raw_dir, detector_dir,
+        det, qc, metrics, computed_metrics, date
+    )
     if len(order) == 2:
         return run
 
@@ -354,6 +357,12 @@ def execute_to_gates(
         "track_states": track_ctx.tables_dir / "live_tracking_states.csv",
         "track_ownership": track_ctx.arrays_dir / "track_ownership_masks.npy",
         "tracking_provenance": track_ctx.run_dir / "tracking_metadata.json",
+        "tracking_input_activation":
+            track_ctx.arrays_dir / "tracking_input_activation_p04.npy",
+        "tracking_input_component_labels":
+            track_ctx.arrays_dir / "tracking_input_component_labels.npy",
+        "tracking_observation_manifest":
+            track_ctx.tables_dir / "live_observation_manifest.csv",
     }
     if tracking_method == "a5b_nr2":
         diagnostic = getattr(tracked, "normalized_candidate_scores_df", None)
@@ -408,6 +417,8 @@ def finalize_detection(run, pre_outputs, target, raw_dir, detector_dir, det, qc,
         "component_labels": detector_dir / "patch_component_labels.npy",
         "frame_qc": detector_dir / "frame_detection_summary.csv",
         "detection_scores": raw_dir / "frame_detection_summary.csv",
+        "raw_patch_activation": raw_dir / "patch_state_p04.npy",
+        "raw_component_labels": raw_dir / "patch_component_labels.npy",
     })
     if metrics is not None:
         # The metrics source is part of Stage 02 provenance and must be
@@ -448,3 +459,4 @@ def finalize_detection(run, pre_outputs, target, raw_dir, detector_dir, det, qc,
         det_outputs["p16_qc_decisions"] = str(decisions_file.relative_to(run))
     complete_stage(run, "detection", {"rd": pre_outputs["rd"], "valid_mask": pre_outputs["valid_mask"]},
                    det_outputs, "d4", det)
+    return det_outputs
