@@ -16,12 +16,8 @@ from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.standard_stages import stages_until
 from cme_pipeline.core.run_layout import prepare_stage_run, check_stage_destination, begin_internal_stage
 from cme_pipeline.core.run_layout import initialize_run, verify_stage, complete_stage, stage_config
-from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs, execute_gates
-from cme_pipeline.live_tracking_input import load_live_tracking_input
-from cme_pipeline.stages.tracking.registry import get_tracking_spec, get_tracking_stage
-from cme_pipeline.stages.tracking.adapter import adapt_tracking_output
-from cme_pipeline.stages.gates.pre_tracking_component_size import filter_small_components
-from cme_pipeline.stages.association.v01_identity_association import IdentityAssociationStage
+from cme_pipeline.standard_runner import _revision, _context, _params, execute_gates, execute_tracking, execute_association
+from cme_pipeline.stages.tracking.registry import get_tracking_spec
 
 
 def resolve_detection_parent(config: StandardConfig, parent: str | Path) -> tuple[Path, Path, dict]:
@@ -119,10 +115,6 @@ def execute_from_detection(
         run, "tracking", config.data,
         revision, provenance, unified=unified,
     )
-    detected = load_live_tracking_input(detector_dir)
-    if pre.get("enabled", True):
-        detected = filter_small_components(detected,
-            min_component_patches=int(pre.get("min_component_patches", 8)))
     cfg = PipelineConfig()
     cfg.date_str = int(config.data["experiment"]["date"])
     cfg.detection.method = "d4"
@@ -136,47 +128,15 @@ def execute_from_detection(
     cfg.size_gate.size_qualified_persistence = True
     cfg.size_gate.consecutive_size_qualified = True
 
-    ctx = _context(run, "tracking")
-    result = get_tracking_stage(method).run(detected, cfg, ctx)
-    if result.track_ownership_masks is None:
-        raise RuntimeError("Tracker did not produce owned masks")
-    np.save(ctx.arrays_dir / "track_ownership_masks.npy", result.track_ownership_masks)
-    np.save(ctx.arrays_dir / "tracking_input_activation_p04.npy", detected.patch_activation_grid4)
-    np.save(ctx.arrays_dir / "tracking_input_component_labels.npy", detected.raw_component_labels)
-    result.track_states_df.to_csv(ctx.tables_dir / "live_tracking_states.csv", index=False)
-    result.manifest_df.to_csv(ctx.tables_dir / "live_observation_manifest.csv", index=False)
-    (ctx.run_dir / "tracking_metadata.json").write_text(json.dumps({
-        "requested_date": str(cfg.date_str), "method": method,
-        "detection_dir": str(detector_dir), "total_tracks": int(result.total_tracks),
-        "parameters": result.tracking_parameters, "pre_size": pre,
-        "parent_run": str(parent),
-        **({"evaluation_start_date": config.data["experiment"]["start_date"],
-            "evaluation_end_date": config.data["experiment"]["end_date"]}
-           if "start_date" in config.data["experiment"] else {}),
-    }, indent=2))
-    tracking_artifacts = {
-        "track_states": ctx.tables_dir / "live_tracking_states.csv",
-        "track_ownership": ctx.arrays_dir / "track_ownership_masks.npy",
-        "tracking_provenance": ctx.run_dir / "tracking_metadata.json",
-        "tracking_input_activation":
-            ctx.arrays_dir / "tracking_input_activation_p04.npy",
-        "tracking_input_component_labels":
-            ctx.arrays_dir / "tracking_input_component_labels.npy",
-        "tracking_observation_manifest":
-            ctx.tables_dir / "live_observation_manifest.csv",
-    }
-    if method == "a5b_nr2":
-        diagnostic = getattr(result, "normalized_candidate_scores_df", None)
-        if diagnostic is None:
-            raise RuntimeError("a5b_nr2 missing normalized candidate diagnostics")
-        diagnostic_path = ctx.tables_dir / "normalized_candidate_scores.csv"
-        diagnostic.to_csv(diagnostic_path, index=False)
-        tracking_artifacts["normalized_candidate_scores"] = diagnostic_path
-    track_files = _stage_outputs(run, tracking_artifacts)
-    complete_stage(run, "tracking", {
-        "patch_activation": parent_meta["outputs"]["patch_activation"]["path"],
-        "parent_run": str(parent),
-    }, track_files, method, tr)
+    result, track_files = execute_tracking(
+        run, config, cfg, detector_dir, pre,
+        {"patch_activation": parent_meta["outputs"]["patch_activation"]["path"],
+         "parent_run": str(parent)},
+        {"parent_run": str(parent),
+         **({"evaluation_start_date": config.data["experiment"]["start_date"],
+             "evaluation_end_date": config.data["experiment"]["end_date"]}
+            if "start_date" in config.data["experiment"] else {})},
+    )
     if len(selected) == 3:
         return run
 
@@ -185,16 +145,9 @@ def execute_from_detection(
         config.data, revision, unified=unified,
     )
 
-    result = adapt_tracking_output(result, max_birth_radius_px=cfg.birth_gate.max_birth_radius_px)
-    assoc_ctx = _context(run, "association")
-    associated = IdentityAssociationStage().run(result, cfg, assoc_ctx)
-    assoc_files = _stage_outputs(run, {
-        "family_membership": assoc_ctx.tables_dir / "02_full_day_e1_track_states.csv",
-        "association_decisions": assoc_ctx.tables_dir / "03_full_day_parent_child_edges.csv",
-    })
-    complete_stage(run, "association",
-                   {"track_states": track_files["track_states"]},
-                   assoc_files, "identity", _params(config, "association"))
+    associated, assoc_files = execute_association(
+        run, config, cfg, result, {"track_states": track_files["track_states"]},
+    )
     if len(selected) == 4:
         return run
 

@@ -11,10 +11,8 @@ from cme_pipeline.core.run_layout import verify_stage, initialize_run, complete_
 from cme_pipeline.core.stage import TrackingOutput
 from cme_pipeline.core.standard_stages import stages_until
 from cme_pipeline.standard_input_run import resolve_detection_parent
-from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs, execute_gates
+from cme_pipeline.standard_runner import _revision, _context, _params, execute_gates, execute_association
 from cme_pipeline.live_tracking_input import load_live_tracking_input
-from cme_pipeline.stages.tracking.adapter import adapt_tracking_output
-from cme_pipeline.stages.association.v01_identity_association import IdentityAssociationStage
 
 
 def resolve_tracking_parent(config, input_run):
@@ -144,15 +142,9 @@ def execute_from_tracking(config, *, input_run, until, run_dir,
         "input_stage": "tracking", "detection_ancestor": str(detection_run),
         "input_outputs": parent_meta["outputs"], "extra_inputs": extra_hashes,
     }, unified=unified)
-    tracking = adapt_tracking_output(tracking, max_birth_radius_px=cfg.birth_gate.max_birth_radius_px)
-    ctx = _context(target, "association")
-    assoc = IdentityAssociationStage().run(tracking, cfg, ctx)
-    outputs = _stage_outputs(target, {
-        "family_membership": ctx.tables_dir / "02_full_day_e1_track_states.csv",
-        "association_decisions": ctx.tables_dir / "03_full_day_parent_child_edges.csv",
-    })
-    complete_stage(target, "association", {"parent_run": str(parent)},
-                   outputs, "identity", _params(config, "association"))
+    assoc, outputs = execute_association(
+        target, config, cfg, tracking, {"parent_run": str(parent)},
+    )
     if len(order) == 4:
         return target
     begin_internal_stage(

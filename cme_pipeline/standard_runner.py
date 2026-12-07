@@ -355,11 +355,6 @@ def execute_to_gates(
 
     begin_next("tracking", "detection")
 
-    detected = load_live_tracking_input(detector_dir)
-    if pre_size.get("enabled", True):
-        detected = filter_small_components(
-            detected, min_component_patches=int(pre_size.get("min_component_patches", 8))
-        )
     cfg = PipelineConfig()
     cfg.date_str = int(date)
     cfg.detection.method = "d4"
@@ -376,6 +371,39 @@ def execute_to_gates(
     cfg.size_gate.min_observed_pairs = int(persistence.get("min_observed_pairs", 3))
     cfg.size_gate.size_qualified_persistence = True
     cfg.size_gate.consecutive_size_qualified = True
+    tracked, track_outputs = execute_tracking(
+        run, config, cfg, detector_dir, pre_size,
+        {"patch_activation": det_outputs["patch_activation"]},
+        {"evaluation_start_date": period_start, "evaluation_end_date": date}
+        if period_start is not None else {},
+    )
+    if len(order) == 3:
+        return run
+
+    begin_next("association", "tracking")
+
+    associated, assoc_outputs = execute_association(
+        run, config, cfg, tracked, {"track_states": track_outputs["track_states"]},
+    )
+    if len(order) == 4:
+        return run
+
+    begin_next("gates", "association")
+
+    execute_gates(run, config, cfg, associated, {"family_membership": assoc_outputs["family_membership"]})
+    return run
+
+
+def execute_tracking(run, config, cfg, detector_dir, pre_size, inputs, extra_provenance):
+    """Compute and register tracking products from the selected detection data."""
+    tracking_method = cfg.tracking.method
+    date = str(config.data["experiment"]["date"])
+    tr = _params(config, "tracking")
+    detected = load_live_tracking_input(detector_dir)
+    if pre_size.get("enabled", True):
+        detected = filter_small_components(
+            detected, min_component_patches=int(pre_size.get("min_component_patches", 8))
+        )
     track_ctx = _context(run, "tracking")
     tracker = get_tracking_stage(tracking_method)
     tracked = tracker.run(detected, cfg, track_ctx)
@@ -390,8 +418,7 @@ def execute_to_gates(
         "requested_date": date, "method": tracking_method, "detection_dir": str(detector_dir),
         "total_tracks": int(tracked.total_tracks), "parameters": tracked.tracking_parameters,
         "pre_size": pre_size,
-        **({"evaluation_start_date": period_start, "evaluation_end_date": date}
-           if period_start is not None else {}),
+        **extra_provenance,
     }
     (track_ctx.run_dir / "tracking_metadata.json").write_text(json.dumps(tracking_meta, indent=2))
     tracking_artifacts = {
@@ -413,30 +440,23 @@ def execute_to_gates(
         diagnostic.to_csv(diagnostic_path, index=False)
         tracking_artifacts["normalized_candidate_scores"] = diagnostic_path
     track_outputs = _stage_outputs(run, tracking_artifacts)
-    complete_stage(run, "tracking", {"patch_activation": det_outputs["patch_activation"]},
+    complete_stage(run, "tracking", inputs,
                    track_outputs, tracking_method, tr)
-    if len(order) == 3:
-        return run
+    return tracked, track_outputs
 
-    begin_next("association", "tracking")
 
+def execute_association(run, config, cfg, tracked, inputs):
+    """Apply identity association and register family membership."""
     tracked = adapt_tracking_output(tracked, max_birth_radius_px=cfg.birth_gate.max_birth_radius_px)
-    assoc_ctx = _context(run, "association")
-    associated = IdentityAssociationStage().run(tracked, cfg, assoc_ctx)
-    member_path = assoc_ctx.tables_dir / "02_full_day_e1_track_states.csv"
-    edges_path = assoc_ctx.tables_dir / "03_full_day_parent_child_edges.csv"
-    assoc_outputs = _stage_outputs(run, {
-        "family_membership": member_path, "association_decisions": edges_path
+    ctx = _context(run, "association")
+    associated = IdentityAssociationStage().run(tracked, cfg, ctx)
+    outputs = _stage_outputs(run, {
+        "family_membership": ctx.tables_dir / "02_full_day_e1_track_states.csv",
+        "association_decisions": ctx.tables_dir / "03_full_day_parent_child_edges.csv",
     })
-    complete_stage(run, "association", {"track_states": track_outputs["track_states"]},
-                   assoc_outputs, "identity", _params(config, "association"))
-    if len(order) == 4:
-        return run
-
-    begin_next("gates", "association")
-
-    execute_gates(run, config, cfg, associated, {"family_membership": assoc_outputs["family_membership"]})
-    return run
+    complete_stage(run, "association", inputs, outputs,
+                   "identity", _params(config, "association"))
+    return associated, outputs
 
 
 def execute_gates(run, config, cfg, associated, inputs):
