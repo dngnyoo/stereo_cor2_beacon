@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from cme_pipeline.core.config import PipelineConfig
+from cme_pipeline.core.run_layout import prepare_stage_run, check_stage_destination, begin_internal_stage
 from cme_pipeline.core.run_layout import initialize_run, complete_stage, verify_stage, stage_config, stage_provenance
 from cme_pipeline.core.stage import AssociationOutput
 from cme_pipeline.core.standard_stages import stages_until
@@ -137,7 +138,8 @@ def resolve_association_parent(config, input_run):
     return parent, stage, tracking_root, tracking_meta, detection_root, association
 
 
-def execute_from_association(config, *, input_run, until, run_dir, visualize=None):
+def execute_from_association(config, *, input_run, until, run_dir,
+                             visualize=None, unified=False):
     if len(stages_until(until)) != 5:
         raise ValueError("Association input currently supports --until gates only")
     if config.vis_mode("gates", visualize) != "off":
@@ -153,9 +155,9 @@ def execute_from_association(config, *, input_run, until, run_dir, visualize=Non
     parent, stage, tracking_root, tracking_meta, detection_root, assoc = resolve_association_parent(
         config, input_run
     )
-    output = Path(run_dir).expanduser().resolve()
-    if output.exists():
-        raise FileExistsError(output)
+    output = check_stage_destination(
+        run_dir, "gates", unified=unified
+    )
     cfg = PipelineConfig()
     cfg.date_str = int(config.data["experiment"]["date"])
     cfg.association.method = "identity"
@@ -166,7 +168,7 @@ def execute_from_association(config, *, input_run, until, run_dir, visualize=Non
     cfg.size_gate.consecutive_size_qualified = True
     if cfg.size_gate.min_detected_patches < 1 or cfg.size_gate.min_observed_pairs < 1:
         raise ValueError("Gate persistence thresholds must be >=1")
-    initialize_run(output, config.data, _revision(), {
+    prepare_stage_run(output, "gates", config.data, _revision(), {
         "mode": "explicit_input_run",
         "input_run": str(parent),
         "input_stage": "association",
@@ -174,7 +176,7 @@ def execute_from_association(config, *, input_run, until, run_dir, visualize=Non
         "detection_ancestor": str(detection_root),
         "input_outputs": stage["outputs"],
         "tracking_outputs": tracking_meta["outputs"],
-    })
+    }, unified=unified)
     ctx = _context(output, "gates")
     birth = FamilyBirthRadiusGateStage().run(assoc, cfg, ctx)
     size = FamilySizeGateStage().run(birth, cfg, ctx)

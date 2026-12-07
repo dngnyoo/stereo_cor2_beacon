@@ -15,6 +15,7 @@ import numpy as np
 
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.context import PipelineContext
+from cme_pipeline.core.run_layout import begin_stage, prepare_stage_run
 from cme_pipeline.core.run_layout import initialize_run, complete_stage
 from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.standard_stages import stages_until, STAGE_BY_NAME
@@ -82,6 +83,7 @@ def execute_to_gates(
     config: StandardConfig, *, until: str, run_dir: str | Path,
     visualize: str | None = None,
     p16_visualize: str | None = None,
+    unified: bool = False,
 ) -> Path:
     """Execute up to stage 05 (new runs only); fail closed on unsupported options."""
     order = stages_until(until)
@@ -210,7 +212,31 @@ def execute_to_gates(
         "explicit_spatial_metrics_csv": str(metrics) if metrics else None,
         "mode": mode,
     }
-    initialize_run(run, config.data, _revision(), provenance)
+    revision = _revision()
+
+    prepare_stage_run(
+        run, "preprocessing", config.data,
+        revision, provenance, unified=unified,
+    )
+
+    def begin_next(stage, parent_stage):
+        if not unified:
+            return
+
+        from cme_pipeline.core.run_layout import verify_stage
+
+        parent_meta = verify_stage(run, parent_stage)
+
+        begin_stage(
+            run, stage, config.data, revision,
+            {
+                "mode": "internal",
+                "input_run": str(run),
+                "input_stage": parent_stage,
+                "input_outputs": parent_meta["outputs"],
+            },
+        )
+
     if source is not None:
         pre, pre_outputs = _preprocess_import(run, source)
         pre_inputs = {"fits_sources": str(source)}
@@ -289,6 +315,8 @@ def execute_to_gates(
     if len(order) == 1:
         return run
 
+    begin_next("detection", "preprocessing")
+
     target = run / "02_detection" / "data"
     raw_dir = target / "raw"
     target.mkdir(parents=True, exist_ok=False)
@@ -324,6 +352,8 @@ def execute_to_gates(
     )
     if len(order) == 2:
         return run
+
+    begin_next("tracking", "detection")
 
     detected = load_live_tracking_input(detector_dir)
     if pre_size.get("enabled", True):
@@ -388,6 +418,8 @@ def execute_to_gates(
     if len(order) == 3:
         return run
 
+    begin_next("association", "tracking")
+
     tracked = adapt_tracking_output(tracked, max_birth_radius_px=cfg.birth_gate.max_birth_radius_px)
     assoc_ctx = _context(run, "association")
     associated = IdentityAssociationStage().run(tracked, cfg, assoc_ctx)
@@ -400,6 +432,8 @@ def execute_to_gates(
                    assoc_outputs, "identity", _params(config, "association"))
     if len(order) == 4:
         return run
+
+    begin_next("gates", "association")
 
     gate_ctx = _context(run, "gates")
     birth = FamilyBirthRadiusGateStage().run(associated, cfg, gate_ctx)

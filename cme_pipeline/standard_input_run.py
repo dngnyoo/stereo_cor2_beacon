@@ -14,6 +14,7 @@ import numpy as np
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.standard_stages import stages_until
+from cme_pipeline.core.run_layout import prepare_stage_run, check_stage_destination, begin_internal_stage
 from cme_pipeline.core.run_layout import initialize_run, verify_stage, complete_stage, stage_config
 from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs
 from cme_pipeline.live_tracking_input import load_live_tracking_input
@@ -65,6 +66,7 @@ def resolve_detection_parent(config: StandardConfig, parent: str | Path) -> tupl
 def execute_from_detection(
     config: StandardConfig, *, input_run: str | Path, until: str,
     run_dir: str | Path, visualize: str | None = None,
+    unified: bool = False,
 ) -> Path:
     selected = stages_until(until)
     if not 3 <= len(selected) <= 5:
@@ -73,10 +75,10 @@ def execute_from_detection(
         if config.vis_mode(stage.name.value, visualize) != "off":
             raise NotImplementedError("Non-off visualization is not yet integrated")
     parent, detector_dir, parent_meta = resolve_detection_parent(config, input_run)
-    run = Path(run_dir).expanduser().resolve()
-    if run.exists():
-        raise FileExistsError(run)
-    if run == parent:
+    run = check_stage_destination(
+        run_dir, "tracking", unified=unified
+    )
+    if run == parent and not unified:
         raise ValueError("Output must differ from parent input Run")
 
     tr = _params(config, "tracking")
@@ -114,7 +116,11 @@ def execute_from_detection(
         "input_outputs": parent_meta["outputs"],
         "input_source_revision": json.loads((parent / "run_manifest.json").read_text()).get("source_revision"),
     }
-    initialize_run(run, config.data, _revision(), provenance)
+    revision = _revision()
+    prepare_stage_run(
+        run, "tracking", config.data,
+        revision, provenance, unified=unified,
+    )
     detected = load_live_tracking_input(detector_dir)
     if pre.get("enabled", True):
         detected = filter_small_components(detected,
@@ -176,6 +182,11 @@ def execute_from_detection(
     if len(selected) == 3:
         return run
 
+    begin_internal_stage(
+        run, "association", "tracking",
+        config.data, revision, unified=unified,
+    )
+
     result = adapt_tracking_output(result, max_birth_radius_px=cfg.birth_gate.max_birth_radius_px)
     assoc_ctx = _context(run, "association")
     associated = IdentityAssociationStage().run(result, cfg, assoc_ctx)
@@ -188,6 +199,11 @@ def execute_from_detection(
                    assoc_files, "identity", _params(config, "association"))
     if len(selected) == 4:
         return run
+
+    begin_internal_stage(
+        run, "gates", "association",
+        config.data, revision, unified=unified,
+    )
 
     gate_ctx = _context(run, "gates")
     birth = FamilyBirthRadiusGateStage().run(associated, cfg, gate_ctx)

@@ -432,3 +432,65 @@ def test_v2_reader_legacy_fallback(tmp_path):
 
     assert stage_config(root, "preprocessing") == {}
     assert stage_provenance(root, "preprocessing") == {}
+
+
+@pytest.mark.parametrize(
+    "parent_stage",
+    ["detection", "tracking", "association", "gates"],
+)
+def test_v2_external_parent_scope(tmp_path, parent_stage):
+    from cme_pipeline.core.run_layout import (
+        prepare_stage_run,
+    )
+
+    stages = list(STAGE_BY_NAME)
+    ordinal = STAGE_BY_NAME[parent_stage].ordinal
+
+    parent = make_run(
+        tmp_path / "parent",
+        stages,
+    )
+
+    child = tmp_path / "child"
+    next_stage = stages[ordinal]
+
+    prepare_stage_run(
+        child, next_stage, {}, "test-revision",
+        {
+            "mode": "explicit_input_run",
+            "input_run": str(parent.resolve()),
+            "input_stage": parent_stage,
+        },
+        unified=True,
+    )
+
+    folder = child / STAGE_BY_NAME[next_stage].folder / "data"
+    folder.mkdir(parents=True)
+
+    outputs = {}
+
+    for key in STAGE_BY_NAME[next_stage].produces:
+        path = folder / f"{key}.txt"
+        path.write_text(f"child:{key}")
+        outputs[key] = str(path.relative_to(child))
+
+    complete_stage(
+        child, next_stage, {}, outputs, "test", {}
+    )
+
+    ancestry = completed_stage_runs(
+        child, include_ancestry=True
+    )
+
+    assert set(ancestry) == set(stages[:ordinal + 1])
+
+    for stage in stages[:ordinal]:
+        assert resolve_stage_run(child, stage) == parent.resolve()
+
+    assert resolve_stage_run(child, next_stage) == child.resolve()
+
+    for stage in stages[ordinal + 1:]:
+        assert stage not in ancestry
+
+        with pytest.raises(ValueError):
+            resolve_stage_run(child, stage)

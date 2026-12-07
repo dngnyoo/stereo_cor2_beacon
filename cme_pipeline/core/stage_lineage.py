@@ -63,6 +63,28 @@ def _summary_stage_root(root, stage):
     return child
 
 
+def _parent_scope(manifest, inherited_limit=None):
+    """Resolve external parent and its maximum inheritable Stage."""
+    provenance = manifest.get("input_provenance") or {}
+    parent = provenance.get("input_run")
+    limit = inherited_limit
+
+    if parent and manifest.get("schema_version") == 2:
+        stage = provenance.get("input_stage")
+
+        if stage not in STAGE_BY_NAME:
+            raise ValueError("V2 parent requires a valid input_stage")
+
+        ordinal = STAGE_BY_NAME[stage].ordinal
+
+        limit = (
+            ordinal if limit is None
+            else min(limit, ordinal)
+        )
+
+    return parent, limit
+
+
 def resolve_stage_run(root, stage):
     """Find the nearest verified stage in a Run or explicit ancestry."""
     if stage not in STAGE_BY_NAME:
@@ -70,8 +92,15 @@ def resolve_stage_run(root, stage):
 
     current = Path(root).expanduser().resolve()
     seen = set()
+    max_inherited_ordinal = None
 
     while True:
+        if (max_inherited_ordinal is not None
+                and STAGE_BY_NAME[stage].ordinal > max_inherited_ordinal):
+            raise ValueError(
+                f"Stage {stage} exceeds inherited parent scope"
+            )
+
         if current in seen:
             raise ValueError(
                 f"Cyclic input_run provenance: {current}"
@@ -116,9 +145,9 @@ def resolve_stage_run(root, stage):
             verify_stage(current, stage)
             return current
 
-        parent = (
-            manifest.get("input_provenance") or {}
-        ).get("input_run")
+        parent, max_inherited_ordinal = _parent_scope(
+            manifest, max_inherited_ordinal
+        )
 
         if not parent:
             raise ValueError(
@@ -189,9 +218,9 @@ def completed_stage_runs(root, *, include_ancestry=False):
             if not include_ancestry:
                 break
 
-            parent = (
-                manifest.get("input_provenance") or {}
-            ).get("input_run")
+            parent, max_inherited_ordinal = _parent_scope(
+                manifest, max_inherited_ordinal
+            )
 
             if not parent:
                 break

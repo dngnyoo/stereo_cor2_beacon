@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from cme_pipeline.core.config import PipelineConfig
+from cme_pipeline.core.run_layout import prepare_stage_run, check_stage_destination, begin_internal_stage
 from cme_pipeline.core.run_layout import verify_stage, initialize_run, complete_stage, stage_config, stage_provenance
 from cme_pipeline.core.stage import TrackingOutput
 from cme_pipeline.core.standard_stages import stages_until
@@ -107,7 +108,8 @@ def resolve_tracking_parent(config, input_run):
     return parent, tracking, meta, det_root, (active_path, labels_path)
 
 
-def execute_from_tracking(config, *, input_run, until, run_dir, visualize=None):
+def execute_from_tracking(config, *, input_run, until, run_dir,
+                          visualize=None, unified=False):
     order = stages_until(until)
     if len(order) not in (4, 5):
         raise ValueError("Tracking input supports association or gates only")
@@ -123,9 +125,9 @@ def execute_from_tracking(config, *, input_run, until, run_dir, visualize=None):
     if pers.get("method", "consecutive_size_qualified") != "consecutive_size_qualified":
         raise ValueError("Unsupported gate persistence method")
     parent, tracking, parent_meta, detection_run, extra = resolve_tracking_parent(config, input_run)
-    target = Path(run_dir).expanduser().resolve()
-    if target.exists():
-        raise FileExistsError(target)
+    target = check_stage_destination(
+        run_dir, "association", unified=unified
+    )
     from cme_pipeline.core.run_layout import _hash_file
     extra_hashes = {file.name: {"path": str(file.relative_to(parent)), "sha256": _hash_file(file)}
                     for file in extra}
@@ -138,11 +140,12 @@ def execute_from_tracking(config, *, input_run, until, run_dir, visualize=None):
     cfg.size_gate.min_observed_pairs = int(pers.get("min_observed_pairs", 3))
     cfg.size_gate.size_qualified_persistence = True
     cfg.size_gate.consecutive_size_qualified = True
-    initialize_run(target, config.data, _revision(), {
+    revision = _revision()
+    prepare_stage_run(target, "association", config.data, revision, {
         "mode": "explicit_input_run", "input_run": str(parent),
         "input_stage": "tracking", "detection_ancestor": str(detection_run),
         "input_outputs": parent_meta["outputs"], "extra_inputs": extra_hashes,
-    })
+    }, unified=unified)
     tracking = adapt_tracking_output(tracking, max_birth_radius_px=cfg.birth_gate.max_birth_radius_px)
     ctx = _context(target, "association")
     assoc = IdentityAssociationStage().run(tracking, cfg, ctx)
@@ -154,6 +157,11 @@ def execute_from_tracking(config, *, input_run, until, run_dir, visualize=None):
                    outputs, "identity", _params(config, "association"))
     if len(order) == 4:
         return target
+    begin_internal_stage(
+        target, "gates", "association",
+        config.data, revision, unified=unified,
+    )
+
     ctx = _context(target, "gates")
     birth = FamilyBirthRadiusGateStage().run(assoc, cfg, ctx)
     size = FamilySizeGateStage().run(birth, cfg, ctx)

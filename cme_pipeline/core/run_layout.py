@@ -262,3 +262,33 @@ def prepare_stage_run(
     )
 
     return root
+
+
+
+def begin_internal_stage(
+    root, stage, parent_stage, config, revision,
+    *, unified=False,
+):
+    """Register a Stage consuming a completed Stage in the same Run."""
+    if not unified:
+        return
+
+    root = check_stage_destination(
+        root, stage, unified=True
+    )
+
+    if (STAGE_BY_NAME[parent_stage].ordinal
+            != STAGE_BY_NAME[stage].ordinal - 1):
+        raise ValueError("Invalid internal Stage predecessor")
+
+    parent_meta = verify_stage(root, parent_stage)
+
+    begin_stage(
+        root, stage, config, revision,
+        {
+            "mode": "internal",
+            "input_run": str(root),
+            "input_stage": parent_stage,
+            "input_outputs": parent_meta["outputs"],
+        },
+    )
