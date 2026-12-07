@@ -39,9 +39,7 @@ def parse_args() -> argparse.Namespace:
         "preprocessing", "detection", "tracking", "association", "gates", "recovery", "segmentation", "catalog", "validation",
     ))
     standard_run_parser.add_argument("--input-run", default=None,
-                                     help="Completed parent stage run directory, not the enclosing full-run root. "
-                                          "For E12: detection -> tracking/association/gates; gates -> recovery; "
-                                          "recovery -> segmentation; segmentation -> catalog; catalog -> validation.")
+                                     help="Completed parent Run directory; select its stage with --input-stage.")
     standard_run_parser.add_argument("--run-name", default=None,
                                      help="Unique name for one new folder under runs/")
     standard_run_parser.add_argument(
@@ -49,10 +47,6 @@ def parse_args() -> argparse.Namespace:
         choices=("detection", "tracking", "association",
                  "gates", "recovery", "segmentation", "catalog"),
         help="Override execution.input_stage in the YAML."
-    )
-    standard_run_parser.add_argument(
-        "--layout", choices=("unified", "grouped"), default=None,
-        help="Override execution.layout; default is unified."
     )
     standard_run_parser.add_argument("--visualize", choices=("off", "diagnostic", "all"),
                                      default=None, help="Automatic post-run figures; overrides stage and global YAML modes. "
@@ -326,7 +320,6 @@ def main() -> None:
     if args.command in ("run", "run-standard"):
         from cme_pipeline.core.standard_config import StandardConfig
         from cme_pipeline.core.standard_config import resolve_execution
-        from cme_pipeline.standard_runner import execute_to_gates
         from cme_pipeline.standard_unified_orchestrator import (
             run_full_unified, run_from_parent_unified,
         )
@@ -339,7 +332,6 @@ def main() -> None:
             until=args.until,
             input_run=args.input_run,
             input_stage=args.input_stage,
-            layout=args.layout,
         )
 
         root = execution.run_dir
@@ -349,135 +341,65 @@ def main() -> None:
             if execution.input_run is not None else None
         )
 
-        if execution.layout == "unified":
-            if execution.input_run is None:
-                finished = run_full_unified(
-                    cfg, until=execution.until,
-                    run_dir=root, visualize="off",
-                )
-            else:
-                source = execution.input_stage
-
-                # Older CLI calls without --input-stage retain
-                # the original compatible parent selection policy.
-                if source is None:
-                    import json
-                    from cme_pipeline.core.stage_lineage import resolve_input_run
-                    from cme_pipeline.core.standard_stages import STAGE_BY_NAME
-
-                    parent = resolve_input_run(
-                        execution.input_run,
-                        execution.until,
-                        continuous="start_date" in cfg.data["experiment"],
-                    )
-
-                    manifest = json.loads(
-                        (parent / "run_manifest.json").read_text()
-                    )
-
-                    completed = [
-                        stage for stage in STAGE_BY_NAME
-                        if manifest["stages"].get(stage) == "COMPLETED"
-                    ]
-
-                    if not completed:
-                        raise ValueError("No completed parent Stage")
-
-                    source = completed[-1]
-
-                    if "start_date" in cfg.data["experiment"]:
-                        required = {
-                            "tracking": "detection",
-                            "association": "detection",
-                            "gates": "detection",
-                            "recovery": "gates",
-                            "segmentation": "recovery",
-                            "catalog": "segmentation",
-                            "validation": "catalog",
-                        }.get(execution.until)
-
-                        if source != required:
-                            raise ValueError(
-                                f"Specify input_stage explicitly; expected {required}"
-                            )
-
-                finished = run_from_parent_unified(
-                    cfg,
-                    input_run=execution.input_run,
-                    input_stage=source,
-                    until=execution.until,
-                    run_dir=root,
-                    visualize="off",
-                )
+        if execution.input_run is None:
+            finished = run_full_unified(
+                cfg, until=execution.until,
+                run_dir=root, visualize="off",
+            )
         else:
-            if args.input_run:
+            source = execution.input_stage
+
+            # Older CLI calls without --input-stage retain
+            # the original compatible parent selection policy.
+            if source is None:
                 import json
                 from cme_pipeline.core.stage_lineage import resolve_input_run
+                from cme_pipeline.core.standard_stages import STAGE_BY_NAME
 
-                args.input_run = str(resolve_input_run(
-                    args.input_run,
-                    args.until,
+                parent = resolve_input_run(
+                    execution.input_run,
+                    execution.until,
                     continuous="start_date" in cfg.data["experiment"],
-                ))
+                )
 
-                parent_manifest = json.loads((Path(args.input_run) / "run_manifest.json").read_text())
-                parent_stages = parent_manifest["stages"]
+                manifest = json.loads(
+                    (parent / "run_manifest.json").read_text()
+                )
+
+                completed = [
+                    stage for stage in STAGE_BY_NAME
+                    if manifest["stages"].get(stage) == "COMPLETED"
+                ]
+
+                if not completed:
+                    raise ValueError("No completed parent Stage")
+
+                source = completed[-1]
+
                 if "start_date" in cfg.data["experiment"]:
-                    required_parent = {"tracking": "detection", "association": "detection",
-                                       "gates": "detection", "recovery": "gates",
-                                       "segmentation": "recovery", "catalog": "segmentation", "validation": "catalog"}[args.until]
-                    ordered = ("preprocessing", "detection", "tracking", "association",
-                               "gates", "recovery", "segmentation", "catalog", "validation")
-                    completed = [stage for stage in ordered if parent_stages.get(stage) == "COMPLETED"]
-                    if not completed or completed[-1] != required_parent:
-                        raise ValueError(f"CPE requires a completed {required_parent} parent")
-                if parent_stages.get("catalog") == "COMPLETED":
-                    from cme_pipeline.standard_seeds_validation_parent import execute_from_catalog
-                    finished = execute_from_catalog(
-                        cfg, input_run=args.input_run, until=args.until,
-                        run_dir=root, visualize="off")
-                elif parent_stages.get("segmentation") == "COMPLETED":
-                    from cme_pipeline.standard_catalog_parent import execute_from_segmentation
-                    finished = execute_from_segmentation(
-                        cfg, input_run=args.input_run, until=args.until,
-                        run_dir=root, visualize="off")
-                elif parent_stages.get("recovery") == "COMPLETED":
-                    from cme_pipeline.standard_segmentation_parent import execute_from_recovery
-                    finished = execute_from_recovery(
-                        cfg, input_run=args.input_run, until=args.until,
-                        run_dir=root, visualize="off")
-                elif parent_stages.get("gates") == "COMPLETED":
-                    from cme_pipeline.standard_recovery_parent import execute_from_gates
-                    finished = execute_from_gates(
-                        cfg, input_run=args.input_run, until=args.until,
-                        run_dir=root, visualize="off")
-                elif parent_stages.get("association") == "COMPLETED":
-                    from cme_pipeline.standard_upstream_parent import execute_from_association
-                    finished = execute_from_association(
-                        cfg, input_run=args.input_run, until=args.until,
-                        run_dir=root, visualize="off")
-                elif parent_stages.get("tracking") == "COMPLETED":
-                    from cme_pipeline.standard_upstream_parent import execute_from_tracking
-                    finished = execute_from_tracking(
-                        cfg, input_run=args.input_run, until=args.until,
-                        run_dir=root, visualize="off")
-                elif parent_stages.get("detection") == "COMPLETED":
-                    from cme_pipeline.standard_upstream_parent import execute_from_detection
-                    finished = execute_from_detection(
-                        cfg, input_run=args.input_run, until=args.until,
-                        run_dir=root, visualize="off")
-                else:
-                    raise ValueError("Input Run has no supported completed Tracking or Detection stage")
-            else:
-                if args.until in ("preprocessing", "detection", "tracking",
-                                  "association", "gates"):
-                    finished = execute_to_gates(cfg, until=args.until, run_dir=root,
-                                               visualize="off")
-                else:
-                    from cme_pipeline.standard_full_orchestrator import run_full_standard
-                    finished = run_full_standard(
-                        cfg, until=args.until, run_dir=root, visualize="off"
-                    )
+                    required = {
+                        "tracking": "detection",
+                        "association": "detection",
+                        "gates": "detection",
+                        "recovery": "gates",
+                        "segmentation": "recovery",
+                        "catalog": "segmentation",
+                        "validation": "catalog",
+                    }.get(execution.until)
+
+                    if source != required:
+                        raise ValueError(
+                            f"Specify input_stage explicitly; expected {required}"
+                        )
+
+            finished = run_from_parent_unified(
+                cfg,
+                input_run=execution.input_run,
+                input_stage=source,
+                until=execution.until,
+                run_dir=root,
+                visualize="off",
+            )
         import json
         from cme_pipeline.core.standard_stages import STAGE_BY_NAME
         from cme_pipeline.core.run_layout import _write_json
@@ -491,7 +413,7 @@ def main() -> None:
                 "config_file": str(cfg.path),
                 "run_name": execution.run_name,
                 "until": execution.until,
-                "layout": execution.layout,
+                "layout": "unified",
                 "input_run": summary.get(
                     "input_run",
                     str(execution.input_run)

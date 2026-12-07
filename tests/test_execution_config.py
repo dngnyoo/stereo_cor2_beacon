@@ -25,7 +25,6 @@ def test_default_execution():
 
     assert result.run_name == "test_run"
     assert result.until == "validation"
-    assert result.layout == "unified"
     assert result.input_run is None
     assert result.input_stage is None
 
@@ -60,6 +59,7 @@ def test_cli_overrides():
     [
         {"until": "unknown"},
         {"layout": "unknown"},
+        {"layout": "grouped"},
         {"input_stage": "gates"},
         {"input_run": "runs/parent"},
         {

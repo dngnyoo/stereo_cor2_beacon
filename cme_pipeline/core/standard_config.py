@@ -91,7 +91,6 @@ class ExecutionConfig:
     until: str
     input_run: Path | None
     input_stage: str | None
-    layout: str
 
     @property
     def run_dir(self):
@@ -104,7 +103,6 @@ def resolve_execution(
     until=None,
     input_run=None,
     input_stage=None,
-    layout=None,
 ):
     section = config.data.get("execution", {})
 
@@ -150,13 +148,8 @@ def resolve_execution(
         else section.get("input_stage")
     )
 
-    selected_layout = (
-        layout if layout is not None
-        else section.get("layout", "unified")
-    )
-
-    if selected_layout not in ("unified", "grouped"):
-        raise ValueError("Unsupported execution.layout")
+    if section.get("layout", "unified") != "unified":
+        raise ValueError("Only unified execution is supported")
 
     if source is not None:
         if parent is None:
@@ -194,15 +187,9 @@ def resolve_execution(
                 "YAML execution.input_run requires input_stage"
             )
 
-    if selected_layout == "grouped" and source is not None:
-        raise ValueError(
-            "Explicit input_stage requires unified layout"
-        )
-
     return ExecutionConfig(
         run_name=name,
         until=target,
         input_run=parent,
         input_stage=source,
-        layout=selected_layout,
     )

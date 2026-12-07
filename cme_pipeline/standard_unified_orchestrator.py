@@ -173,6 +173,12 @@ def _run(config, *, until, run_dir, input_run=None, input_stage=None):
         if until == "validation" and config.method("validation") != "external_catalogs":
             raise ValueError("CPE requires external_catalogs validation")
 
+    if not branching and last >= 8 and not continuous:
+        if (config.data.get("input") or {}).get("preprocessed_dir") and (
+            config.data.get("catalog") or {}
+        ).get("rsun_px") is None:
+            raise ValueError("Imported RD requires explicit verified catalog.rsun_px")
+
     started = monotonic()
     summary = {
         "date": str(exp["date"]),

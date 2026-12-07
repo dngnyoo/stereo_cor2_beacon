@@ -34,7 +34,7 @@ def build_plan(config: StandardConfig, until: str, vis: str | None = None) -> di
 def build_execution_plan(
     config, *, until=None, vis=None,
     run_name=None, input_run=None,
-    input_stage=None, layout=None,
+    input_stage=None,
 ):
     """Preview resolved YAML execution without writing artifacts."""
     from cme_pipeline.core.standard_config import resolve_execution
@@ -46,7 +46,6 @@ def build_execution_plan(
         run_name=run_name,
         input_run=input_run,
         input_stage=input_stage,
-        layout=layout,
     )
 
     plan = build_plan(
@@ -86,7 +85,7 @@ def build_execution_plan(
     plan.update(
         run_name=execution.run_name,
         run_dir=str(execution.run_dir),
-        layout=execution.layout,
+        layout="unified",
         input_run=str(parent) if parent is not None else None,
         input_stage=source,
         output_exists=execution.run_dir.exists(),
