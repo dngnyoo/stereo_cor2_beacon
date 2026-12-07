@@ -278,3 +278,157 @@ def test_registered_tracking_preferred(tmp_path):
 
     with pytest.raises(ValueError):
         StageArtifacts(root, "tracking")
+
+
+
+def test_v2_stage_lifecycle(tmp_path):
+    from cme_pipeline.core.run_layout import (
+        begin_stage,
+        fail_stage,
+        verify_stage,
+        stage_config,
+        stage_provenance,
+    )
+
+    root = tmp_path / "unified"
+
+    cfg1 = {
+        "experiment": {"date": "20101212"},
+        "catalog": {},
+    }
+
+    cfg2 = {
+        "experiment": {"date": "20101212"},
+        "catalog": {"rsun_px": 16.326},
+    }
+
+    initialize_run(
+        root, cfg1, "test-revision",
+        {"mode": "unified"},
+        schema_version=2,
+    )
+
+    def finish(stage):
+        folder = root / STAGE_BY_NAME[stage].folder / "data"
+        folder.mkdir(parents=True)
+
+        outputs = {}
+
+        for key in STAGE_BY_NAME[stage].produces:
+            path = folder / f"{key}.txt"
+            path.write_text(f"{stage}:{key}")
+            outputs[key] = str(path.relative_to(root))
+
+        complete_stage(
+            root, stage, {}, outputs, "test", {}
+        )
+
+        manifest = json.loads(
+            (root / "run_manifest.json").read_text()
+        )
+
+        assert manifest["stages"][stage] == "COMPLETED"
+
+        metadata = verify_stage(root, stage)
+        assert metadata["status"] == "COMPLETED"
+
+        # Regression: manifest updates must never overwrite
+        # any of the registered scientific artifacts.
+        for key, relative in outputs.items():
+            assert (root / relative).read_text() == f"{stage}:{key}"
+
+        return outputs
+
+    begin_stage(
+        root, "preprocessing", cfg1,
+        "test-revision", {"mode": "raw"},
+    )
+
+    finish("preprocessing")
+
+    provenance = {
+        "mode": "internal",
+        "input_run": str(root),
+        "input_stage": "preprocessing",
+    }
+
+    begin_stage(
+        root, "detection", cfg2,
+        "test-revision", provenance,
+    )
+
+    outputs = finish("detection")
+
+    assert stage_config(root, "preprocessing") == cfg1
+    assert stage_config(root, "detection") == cfg2
+    assert stage_provenance(root, "detection") == provenance
+
+    assert json.loads(
+        (root / "config_snapshot.json").read_text()
+    ) == cfg1
+
+    assert resolve_stage_run(root, "preprocessing") == root
+    assert resolve_stage_run(root, "detection") == root
+
+    assert set(completed_stage_runs(root)) == {
+        "preprocessing", "detection"
+    }
+
+    with pytest.raises(ValueError):
+        begin_stage(
+            root, "detection", cfg2,
+            "test-revision", {},
+        )
+
+    with pytest.raises(ValueError):
+        complete_stage(
+            root, "detection", {},
+            outputs, "test", {},
+        )
+
+    # Confirm that the first Stage remains intact.
+    verify_stage(root, "preprocessing")
+    verify_stage(root, "detection")
+
+    begin_stage(
+        root, "tracking", cfg2,
+        "test-revision", {},
+    )
+
+    fail_stage(
+        root, "tracking",
+        RuntimeError("synthetic failure"),
+    )
+
+    manifest = json.loads(
+        (root / "run_manifest.json").read_text()
+    )
+
+    metadata = json.loads(
+        (root / "03_tracking/metadata.json").read_text()
+    )
+
+    assert manifest["stages"]["tracking"] == "FAILED"
+    assert metadata["status"] == "FAILED"
+    assert "tracking" not in completed_stage_runs(root)
+
+    with pytest.raises(ValueError):
+        verify_stage(root, "tracking")
+
+
+def test_v2_reader_legacy_fallback(tmp_path):
+    from cme_pipeline.core.run_layout import (
+        stage_config,
+        stage_provenance,
+        verify_stage,
+    )
+
+    root = make_run(
+        tmp_path / "legacy",
+        ["preprocessing"],
+    )
+
+    verify_stage(root, "preprocessing")
+
+    assert stage_config(root, "preprocessing") == {}
+    assert stage_provenance(root, "preprocessing") == {}
