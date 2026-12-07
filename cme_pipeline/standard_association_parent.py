@@ -17,10 +17,8 @@ from cme_pipeline.core.run_layout import prepare_stage_run, check_stage_destinat
 from cme_pipeline.core.run_layout import initialize_run, complete_stage, verify_stage, stage_config, stage_provenance
 from cme_pipeline.core.stage import AssociationOutput
 from cme_pipeline.core.standard_stages import stages_until
-from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs
+from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs, execute_gates
 from cme_pipeline.standard_tracking_parent import resolve_tracking_parent
-from cme_pipeline.stages.gates.v01_birth_radius_gate import FamilyBirthRadiusGateStage
-from cme_pipeline.stages.gates.v01_family_size_gate import FamilySizeGateStage
 
 
 def restore_association(membership: pd.DataFrame, edges: pd.DataFrame,
@@ -177,26 +175,8 @@ def execute_from_association(config, *, input_run, until, run_dir,
         "input_outputs": stage["outputs"],
         "tracking_outputs": tracking_meta["outputs"],
     }, unified=unified)
-    ctx = _context(output, "gates")
-    birth = FamilyBirthRadiusGateStage().run(assoc, cfg, ctx)
-    size = FamilySizeGateStage().run(birth, cfg, ctx)
-    admitted = ctx.run_dir / "admitted_families.json"
-    admitted.write_text(json.dumps({
-        "family_ids": sorted(size.admitted_family_ids),
-        "track_ids": sorted(size.admitted_track_ids),
-    }, indent=2))
-    qualified = ctx.run_dir / "qualified_pairs.csv"
-    size.family_summary_df[["family_id", "size_qualified_pairs",
-                            "longest_consecutive_size_qualified"]].to_csv(qualified, index=False)
-    output_files = _stage_outputs(output, {
-        "gate_decisions": ctx.tables_dir / "04_full_day_family_summary.csv",
-        "size_gate_decisions":
-            ctx.tables_dir / "05_full_day_size_gate_decisions.csv",
-        "admitted_family_ids": admitted,
-        "qualified_pair_ranges": qualified,
-    })
-    complete_stage(output, "gates", {
+    execute_gates(output, config, cfg, assoc, {
         "parent_run": str(parent),
         "family_membership": stage["outputs"]["family_membership"]["path"],
-    }, output_files, "birth+consecutive_size_qualified", gates)
+    })
     return output

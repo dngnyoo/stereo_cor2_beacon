@@ -435,26 +435,31 @@ def execute_to_gates(
 
     begin_next("gates", "association")
 
+    execute_gates(run, config, cfg, associated, {"family_membership": assoc_outputs["family_membership"]})
+    return run
+
+
+def execute_gates(run, config, cfg, associated, inputs):
+    """Apply birth and size gates and register their scientific products."""
     gate_ctx = _context(run, "gates")
     birth = FamilyBirthRadiusGateStage().run(associated, cfg, gate_ctx)
     size = FamilySizeGateStage().run(birth, cfg, gate_ctx)
     admitted = gate_ctx.run_dir / "admitted_families.json"
     admitted.write_text(json.dumps({
         "family_ids": sorted(size.admitted_family_ids),
-        "track_ids": sorted(size.admitted_track_ids)
+        "track_ids": sorted(size.admitted_track_ids),
     }, indent=2))
     qualified = gate_ctx.run_dir / "qualified_pairs.csv"
     size.family_summary_df[["family_id", "size_qualified_pairs",
                             "longest_consecutive_size_qualified"]].to_csv(qualified, index=False)
-    gate_outputs = _stage_outputs(run, {
+    outputs = _stage_outputs(run, {
         "gate_decisions": gate_ctx.tables_dir / "04_full_day_family_summary.csv",
-        "size_gate_decisions":
-            gate_ctx.tables_dir / "05_full_day_size_gate_decisions.csv",
-        "admitted_family_ids": admitted, "qualified_pair_ranges": qualified,
+        "size_gate_decisions": gate_ctx.tables_dir / "05_full_day_size_gate_decisions.csv",
+        "admitted_family_ids": admitted,
+        "qualified_pair_ranges": qualified,
     })
-    complete_stage(run, "gates", {"family_membership": assoc_outputs["family_membership"]},
-                   gate_outputs, "birth+consecutive_size_qualified", gates)
-    return run
+    complete_stage(run, "gates", inputs, outputs,
+                   "birth+consecutive_size_qualified", _params(config, "gates"))
 
 
 def finalize_detection(run, pre_outputs, target, raw_dir, detector_dir, det, qc, metrics, computed_metrics, date):

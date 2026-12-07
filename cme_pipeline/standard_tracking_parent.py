@@ -11,12 +11,10 @@ from cme_pipeline.core.run_layout import verify_stage, initialize_run, complete_
 from cme_pipeline.core.stage import TrackingOutput
 from cme_pipeline.core.standard_stages import stages_until
 from cme_pipeline.standard_input_run import resolve_detection_parent
-from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs
+from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs, execute_gates
 from cme_pipeline.live_tracking_input import load_live_tracking_input
 from cme_pipeline.stages.tracking.adapter import adapt_tracking_output
 from cme_pipeline.stages.association.v01_identity_association import IdentityAssociationStage
-from cme_pipeline.stages.gates.v01_birth_radius_gate import FamilyBirthRadiusGateStage
-from cme_pipeline.stages.gates.v01_family_size_gate import FamilySizeGateStage
 
 
 def resolve_tracking_parent(config, input_run):
@@ -162,21 +160,5 @@ def execute_from_tracking(config, *, input_run, until, run_dir,
         config.data, revision, unified=unified,
     )
 
-    ctx = _context(target, "gates")
-    birth = FamilyBirthRadiusGateStage().run(assoc, cfg, ctx)
-    size = FamilySizeGateStage().run(birth, cfg, ctx)
-    admitted = ctx.run_dir / "admitted_families.json"
-    admitted.write_text(json.dumps({"family_ids": sorted(size.admitted_family_ids),
-                                   "track_ids": sorted(size.admitted_track_ids)}, indent=2))
-    qualified = ctx.run_dir / "qualified_pairs.csv"
-    size.family_summary_df[["family_id", "size_qualified_pairs",
-                            "longest_consecutive_size_qualified"]].to_csv(qualified, index=False)
-    gate_outputs = _stage_outputs(target, {
-        "gate_decisions": ctx.tables_dir / "04_full_day_family_summary.csv",
-        "size_gate_decisions":
-            ctx.tables_dir / "05_full_day_size_gate_decisions.csv",
-        "admitted_family_ids": admitted, "qualified_pair_ranges": qualified,
-    })
-    complete_stage(target, "gates", {"family_membership": outputs["family_membership"]},
-                   gate_outputs, "birth+consecutive_size_qualified", gates)
+    execute_gates(target, config, cfg, assoc, {"family_membership": outputs["family_membership"]})
     return target

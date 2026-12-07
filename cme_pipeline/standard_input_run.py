@@ -16,14 +16,12 @@ from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.standard_stages import stages_until
 from cme_pipeline.core.run_layout import prepare_stage_run, check_stage_destination, begin_internal_stage
 from cme_pipeline.core.run_layout import initialize_run, verify_stage, complete_stage, stage_config
-from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs
+from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs, execute_gates
 from cme_pipeline.live_tracking_input import load_live_tracking_input
 from cme_pipeline.stages.tracking.registry import get_tracking_spec, get_tracking_stage
 from cme_pipeline.stages.tracking.adapter import adapt_tracking_output
 from cme_pipeline.stages.gates.pre_tracking_component_size import filter_small_components
 from cme_pipeline.stages.association.v01_identity_association import IdentityAssociationStage
-from cme_pipeline.stages.gates.v01_birth_radius_gate import FamilyBirthRadiusGateStage
-from cme_pipeline.stages.gates.v01_family_size_gate import FamilySizeGateStage
 
 
 def resolve_detection_parent(config: StandardConfig, parent: str | Path) -> tuple[Path, Path, dict]:
@@ -205,25 +203,5 @@ def execute_from_detection(
         config.data, revision, unified=unified,
     )
 
-    gate_ctx = _context(run, "gates")
-    birth = FamilyBirthRadiusGateStage().run(associated, cfg, gate_ctx)
-    finished = FamilySizeGateStage().run(birth, cfg, gate_ctx)
-    admitted = gate_ctx.run_dir / "admitted_families.json"
-    admitted.write_text(json.dumps({
-        "family_ids": sorted(finished.admitted_family_ids),
-        "track_ids": sorted(finished.admitted_track_ids),
-    }, indent=2))
-    qualified = gate_ctx.run_dir / "qualified_pairs.csv"
-    finished.family_summary_df[["family_id", "size_qualified_pairs",
-                               "longest_consecutive_size_qualified"]].to_csv(qualified, index=False)
-    gate_files = _stage_outputs(run, {
-        "gate_decisions": gate_ctx.tables_dir / "04_full_day_family_summary.csv",
-        "size_gate_decisions":
-            gate_ctx.tables_dir / "05_full_day_size_gate_decisions.csv",
-        "admitted_family_ids": admitted,
-        "qualified_pair_ranges": qualified,
-    })
-    complete_stage(run, "gates", {
-        "family_membership": assoc_files["family_membership"]},
-        gate_files, "birth+consecutive_size_qualified", gates)
+    execute_gates(run, config, cfg, associated, {"family_membership": assoc_files["family_membership"]})
     return run
