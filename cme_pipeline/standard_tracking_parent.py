@@ -165,6 +165,8 @@ def execute_from_tracking(config, *, input_run, until, run_dir, visualize=None):
                             "longest_consecutive_size_qualified"]].to_csv(qualified, index=False)
     gate_outputs = _stage_outputs(target, {
         "gate_decisions": ctx.tables_dir / "04_full_day_family_summary.csv",
+        "size_gate_decisions":
+            ctx.tables_dir / "05_full_day_size_gate_decisions.csv",
         "admitted_family_ids": admitted, "qualified_pair_ranges": qualified,
     })
     complete_stage(target, "gates", {"family_membership": outputs["family_membership"]},

@@ -188,6 +188,8 @@ def execute_from_association(config, *, input_run, until, run_dir, visualize=Non
                             "longest_consecutive_size_qualified"]].to_csv(qualified, index=False)
     output_files = _stage_outputs(output, {
         "gate_decisions": ctx.tables_dir / "04_full_day_family_summary.csv",
+        "size_gate_decisions":
+            ctx.tables_dir / "05_full_day_size_gate_decisions.csv",
         "admitted_family_ids": admitted,
         "qualified_pair_ranges": qualified,
     })

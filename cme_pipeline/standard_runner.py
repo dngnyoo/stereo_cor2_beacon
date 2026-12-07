@@ -273,6 +273,17 @@ def execute_to_gates(
                         "phase_sec": phase,
                         "shared_raw_root": str(Path(raw_root).resolve()) if raw_root is not None else None}
         pre_outputs["acquisition_manifest"] = str(manifest.relative_to(run))
+        acquisition_artifacts = {
+            "archive_audit": "archive_audit.csv",
+            "cadence_phase_details": "cadence_phase_details.csv",
+            "combined_input_manifest": "combined_input_manifest.csv",
+            "download_inventory": "download_inventory.csv",
+            "rejected_observations": "rejected_observations.csv",
+        }
+        for key, filename in acquisition_artifacts.items():
+            artifact = manifest.parent / filename
+            if artifact.is_file():
+                pre_outputs[key] = str(artifact.relative_to(run))
     complete_stage(run, "preprocessing", pre_inputs,
                    pre_outputs, implementation, pre_settings)
     if len(order) == 1:
@@ -403,6 +414,8 @@ def execute_to_gates(
                             "longest_consecutive_size_qualified"]].to_csv(qualified, index=False)
     gate_outputs = _stage_outputs(run, {
         "gate_decisions": gate_ctx.tables_dir / "04_full_day_family_summary.csv",
+        "size_gate_decisions":
+            gate_ctx.tables_dir / "05_full_day_size_gate_decisions.csv",
         "admitted_family_ids": admitted, "qualified_pair_ranges": qualified,
     })
     complete_stage(run, "gates", {"family_membership": assoc_outputs["family_membership"]},

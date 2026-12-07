@@ -154,6 +154,12 @@ def execute_from_detection(
         "track_states": ctx.tables_dir / "live_tracking_states.csv",
         "track_ownership": ctx.arrays_dir / "track_ownership_masks.npy",
         "tracking_provenance": ctx.run_dir / "tracking_metadata.json",
+        "tracking_input_activation":
+            ctx.arrays_dir / "tracking_input_activation_p04.npy",
+        "tracking_input_component_labels":
+            ctx.arrays_dir / "tracking_input_component_labels.npy",
+        "tracking_observation_manifest":
+            ctx.tables_dir / "live_observation_manifest.csv",
     }
     if method == "a5b_nr2":
         diagnostic = getattr(result, "normalized_candidate_scores_df", None)
@@ -196,6 +202,8 @@ def execute_from_detection(
                                "longest_consecutive_size_qualified"]].to_csv(qualified, index=False)
     gate_files = _stage_outputs(run, {
         "gate_decisions": gate_ctx.tables_dir / "04_full_day_family_summary.csv",
+        "size_gate_decisions":
+            gate_ctx.tables_dir / "05_full_day_size_gate_decisions.csv",
         "admitted_family_ids": admitted,
         "qualified_pair_ranges": qualified,
     })
