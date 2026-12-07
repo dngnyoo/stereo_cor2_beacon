@@ -9,6 +9,7 @@ import json
 import numpy as np
 import pandas as pd
 
+from cme_pipeline.core.run_layout import prepare_stage_run, check_stage_destination
 from cme_pipeline.core.run_layout import initialize_run, complete_stage, _hash_file, stage_config
 from cme_pipeline.standard_runner import _revision, _context, _stage_outputs
 from cme_pipeline.standard_seeds_validation_parent import resolve_catalog_parent
@@ -145,7 +146,8 @@ def collect_references(days, catalogs, settings):
     return merged, coverage, by_day, pd.DataFrame(source_rows), sources
 
 
-def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
+def execute_continuous(config, *, input_run, until, run_dir,
+                         visualize=None, unified=False):
     if until != "validation":
         raise ValueError("Catalog input supports --until validation only")
     mode = config.vis_mode("validation", visualize)
@@ -157,9 +159,9 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
         raise ValueError("CPE requires date-specific normalized references via acquisition auto/cache_root")
     if settings.get("acquisition", {}).get("mode") != "auto":
         raise ValueError("CPE requires acquisition.mode auto")
-    dest = Path(run_dir).resolve()
-    if dest.exists():
-        raise FileExistsError(dest)
+    dest = check_stage_destination(
+        run_dir, "validation", unified=unified
+    )
     resolved = resolve_catalog_parent(config, input_run, include_observations=True,
                                       include_segmentation=profile_enabled)
     parent, meta, seg_root, frames_file, events, frames, observations = resolved[:7]
@@ -237,9 +239,9 @@ def execute_continuous(config, *, input_run, until, run_dir, visualize=None):
         from scripts.catalog_subset_validation import supplemental
         ss, sp, sa = supplemental(by_day, sources, days, tp["tolerance_min"], tp["max_pa_deg"])
         supplemental_tables = dict(subset_event_summary=ss, subset_event_pairs=sp, mvcc_native_input_audit=sa)
-    initialize_run(dest, config.data, _revision(), dict(mode="explicit_input_run",
+    prepare_stage_run(dest, "validation", config.data, _revision(), dict(mode="explicit_input_run",
         input_run=str(parent), input_stage="catalog", segmentation_ancestor=str(seg_root),
-        catalog_outputs=meta["outputs"], external_references=sources, upstream_recomputed=False))
+        catalog_outputs=meta["outputs"], external_references=sources, upstream_recomputed=False), unified=unified)
     ctx = _context(dest, "validation")
     outputs = {}
     for key, table in dict(global_frame_scores=global_rows, frame_scores_long=long,

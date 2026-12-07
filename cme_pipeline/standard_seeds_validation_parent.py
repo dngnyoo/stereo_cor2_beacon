@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from cme_pipeline.core.run_layout import prepare_stage_run, check_stage_destination
 from cme_pipeline.core.run_layout import initialize_run, complete_stage, verify_stage, _hash_file, stage_config, stage_provenance
 from cme_pipeline.standard_catalog_parent import resolve_segmentation_parent
 from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs
@@ -106,16 +107,17 @@ def resolve_catalog_parent(config, input_run, *, include_observations=False, inc
     return result
 
 
-def execute_from_catalog(config, *, input_run, until, run_dir, visualize=None):
+def execute_from_catalog(config, *, input_run, until, run_dir,
+                         visualize=None, unified=False):
     if "start_date" in config.data["experiment"]:
         if config.method("validation") != "external_catalogs":
             raise ValueError("CPE requires external_catalogs validation")
         from cme_pipeline.standard_continuous_validation import execute_continuous
-        return execute_continuous(config, input_run=input_run, until=until, run_dir=run_dir, visualize=visualize)
+        return execute_continuous(config, input_run=input_run, until=until, run_dir=run_dir, visualize=visualize, unified=unified)
     if config.method("validation") == "external_catalogs":
         from cme_pipeline.standard_external_validation_parent import execute_external
         return execute_external(config, input_run=input_run, until=until,
-                                run_dir=run_dir, visualize=visualize)
+                                run_dir=run_dir, visualize=visualize, unified=unified)
     if until != "validation":
         raise ValueError("Catalog input supports --until validation only")
     if config.vis_mode("validation", visualize) != "off":
@@ -131,14 +133,14 @@ def execute_from_catalog(config, *, input_run, until, run_dir, visualize=None):
     parent, meta, seg_root, frames_file, events, frames = resolve_catalog_parent(
         config, input_run
     )
-    output = Path(run_dir).expanduser().resolve()
-    if output.exists():
-        raise FileExistsError(output)
+    output = check_stage_destination(
+        run_dir, "validation", unified=unified
+    )
     pairs, statuses, summary = validate_seeds(
         seeds, frames, tolerance_sec=tolerance, min_iou=min_iou,
         min_common_frames=common
     )
-    initialize_run(output, config.data, _revision(), {
+    prepare_stage_run(output, "validation", config.data, _revision(), {
         "mode": "explicit_input_run", "input_run": str(parent),
         "input_stage": "catalog", "segmentation_ancestor": str(seg_root),
         "catalog_outputs": meta["outputs"],
@@ -147,7 +149,7 @@ def execute_from_catalog(config, *, input_run, until, run_dir, visualize=None):
             "date": date,
         },
         "upstream_recomputed": False,
-    })
+    }, unified=unified)
     ctx = _context(output, "validation")
     pair_file = ctx.tables_dir / "event_pair_scores.csv"
     status_file = ctx.tables_dir / "event_status.csv"

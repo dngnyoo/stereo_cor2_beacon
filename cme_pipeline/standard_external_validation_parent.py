@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from cme_pipeline.core.run_layout import prepare_stage_run, check_stage_destination
 from cme_pipeline.core.run_layout import initialize_run, complete_stage, _hash_file
 from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs
 from cme_pipeline.standard_seeds_validation_parent import resolve_catalog_parent
@@ -120,14 +121,15 @@ def evaluate(name, paths, settings, date, frames_file, frames, observations):
     return {"event_pair_scores":pairs,"matched_events":chosen,"event_status":status,**extras},unified,summary
 
 
-def execute_external(config, *, input_run, until, run_dir, visualize=None):
+def execute_external(config, *, input_run, until, run_dir,
+                         visualize=None, unified=False):
     if until!="validation":
         raise ValueError("Catalog input supports --until validation only")
     mode=config.vis_mode("validation",visualize)
     settings,catalogs,date=parameters(config)
-    output=Path(run_dir).expanduser().resolve()
-    if output.exists():
-        raise FileExistsError(output)
+    output = check_stage_destination(
+        run_dir, "validation", unified=unified
+    )
     profile_enabled=settings.get('global_profiles') is not None
     if profile_enabled:
         parent,meta,seg_root,frames_file,events,frames,observations,seg=resolve_catalog_parent(
@@ -187,10 +189,10 @@ def execute_external(config, *, input_run, until, run_dir, visualize=None):
         if time_result[3]['sources']:
             sources['Gottingen']=time_result[3]['sources']
     # No scientific output is written before all available references validate.
-    initialize_run(output,config.data,_revision(),{
+    prepare_stage_run(output, "validation", config.data,_revision(),{
         "mode":"explicit_input_run","input_run":str(parent),"input_stage":"catalog",
         "segmentation_ancestor":str(seg_root),"catalog_outputs":meta["outputs"],
-        "external_references":sources,"upstream_recomputed":False})
+        "external_references":sources,"upstream_recomputed":False}, unified=unified)
     ctx=_context(output,"validation")
     outputs={}
     if "MVCC" in results:
