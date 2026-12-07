@@ -37,274 +37,77 @@ from cme_pipeline.standard_seeds_validation_parent import (
 )
 
 
-def run_full_unified(
-    config, *, until, run_dir, visualize=None,
-):
-    """Create one V2 Run and execute its selected stages sequentially.
-
-    Scientific calculations are delegated to the existing Stage writers.
-    """
-    if until not in STAGE_BY_NAME:
-        raise ValueError(f"Unknown Stage: {until}")
-
-    config = copy.deepcopy(config)
-
-    target = Path(run_dir).expanduser().resolve()
-
-    if target.exists():
-        raise FileExistsError(target)
-
-    exp = config.data["experiment"]
-    continuous = "start_date" in exp
-    ordinal = STAGE_BY_NAME[until].ordinal
-
-    if continuous:
-        if config.data.get("catalog", {}).get("rsun_px") is not None:
-            raise ValueError(
-                "CPE requires per-observation geometry"
-            )
-
-        if until == "validation" and (
-            config.method("validation") != "external_catalogs"
-        ):
-            raise ValueError(
-                "CPE requires external_catalogs validation"
-            )
-
-    started = monotonic()
-
-    summary = {
-        "date": str(exp["date"]),
-        "source_revision": _revision(),
-        "target_stage": until,
-        "status": "RUNNING",
-        "run_layout": "unified_stage_directories_v2",
-        "steps": [],
-        "execution_groups": [],
-    }
-
-    if continuous:
-        summary.update(
-            evaluation_start_date=exp["start_date"],
-            evaluation_end_date=exp["end_date"],
-        )
-
-    def save():
-        summary["elapsed_seconds"] = monotonic() - started
-
-        if (target / "run_manifest.json").is_file():
-            _write_json(
-                target / "full_run_summary.json",
-                summary,
-            )
-
-    def record(names, began):
-        for name in names:
-            verify_stage(target, name)
-
-            summary["steps"].append({
-                "stage": name,
-                "run": str(target),
-                "parent_run": (
-                    None if name == "preprocessing"
-                    else str(target)
-                ),
-                "status": "COMPLETED",
-            })
-
-        summary["execution_groups"].append({
-            "stages": list(names),
-            "run": str(target),
-            "elapsed_seconds": monotonic() - began,
-        })
-
-        save()
-
-        print(
-            "COMPLETED:", ", ".join(names),
-            flush=True,
-        )
-
-    try:
-        upstream = (
-            until if ordinal <= 5 else "gates"
-        )
-
-        began = monotonic()
-
-        execute_to_gates(
-            config,
-            until=upstream,
-            run_dir=target,
-            visualize="off",
-            p16_visualize="off",
-            unified=True,
-        )
-
-        record(
-            [
-                s.name.value
-                for s in STAGES[:min(ordinal, 5)]
-            ],
-            began,
-        )
-
-        if ordinal >= 8 and not continuous:
-            _apply_verified_geometry(config, target)
-
-        if until == "validation" and (
-            not continuous
-            and (config.data.get("validation") or {}).get(
-                "method", "seeds"
-            ) == "seeds"
-        ):
-            _ensure_seeds(config)
-
-        runners = (
-            ("recovery", execute_from_gates),
-            ("segmentation", execute_from_recovery),
-            ("catalog", execute_from_segmentation),
-            ("validation", execute_from_catalog),
-        )
-
-        for stage, runner in runners:
-            if STAGE_BY_NAME[stage].ordinal > ordinal:
-                break
-
-            began = monotonic()
-
-            print(
-                f"[{STAGE_BY_NAME[stage].ordinal:02d}] {stage}",
-                flush=True,
-            )
-
-            runner(
-                config,
-                input_run=target,
-                until=stage,
-                run_dir=target,
-                visualize="off",
-                unified=True,
-            )
-
-            record([stage], began)
-
-        summary["status"] = "COMPLETED"
-        save()
-
-        return target
-
-    except Exception as exc:
-        manifest_path = target / "run_manifest.json"
-
-        if manifest_path.is_file():
-            manifest = json.loads(
-                manifest_path.read_text()
-            )
-
-            for stage, status in manifest["stages"].items():
-                if status == "RUNNING":
-                    fail_stage(target, stage, exc)
-
-        summary["status"] = "FAILED"
-        summary["error"] = (
-            f"{type(exc).__name__}: {exc}"
-        )
-
-        save()
-
-        raise
-
+def run_full_unified(config, *, until, run_dir, visualize=None):
+    """Execute a fresh V2 Run from preprocessing."""
+    return _run(config, until=until, run_dir=run_dir)
 
 
 def run_from_parent_unified(
-    config, *, input_run, input_stage, until,
-    run_dir, visualize=None,
+    config, *, input_run, input_stage, until, run_dir, visualize=None,
 ):
-    """Execute new stages after an explicitly selected parent Stage.
+    """Reuse a completed parent prefix and execute the remaining stages."""
+    return _run(
+        config, until=until, run_dir=run_dir,
+        input_run=input_run, input_stage=input_stage,
+    )
 
-    The parent Run remains immutable. Only newly executed stages
-    are stored in the output V2 Run.
-    """
+
+def _run(config, *, until, run_dir, input_run=None, input_stage=None):
     from cme_pipeline.core.stage_lineage import (
-        resolve_stage_run,
-        completed_stage_runs,
+        resolve_stage_run, completed_stage_runs,
     )
-    from cme_pipeline.standard_input_run import (
-        execute_from_detection,
-    )
-    from cme_pipeline.standard_tracking_parent import (
-        execute_from_tracking,
-    )
-    from cme_pipeline.standard_association_parent import (
-        execute_from_association,
-    )
-
-    supported = (
-        "detection", "tracking", "association",
-        "gates", "recovery", "segmentation", "catalog",
-    )
-
-    if input_stage not in supported:
-        raise ValueError(
-            f"Unsupported input Stage: {input_stage}"
-        )
+    from cme_pipeline.standard_input_run import execute_from_detection
+    from cme_pipeline.standard_tracking_parent import execute_from_tracking
+    from cme_pipeline.standard_association_parent import execute_from_association
 
     if until not in STAGE_BY_NAME:
-        raise ValueError(f"Unknown target Stage: {until}")
+        raise ValueError(f"Unknown Stage: {until}")
 
-    first_ordinal = STAGE_BY_NAME[input_stage].ordinal
-    last_ordinal = STAGE_BY_NAME[until].ordinal
-
-    if first_ordinal >= last_ordinal:
-        raise ValueError(
-            "Target Stage must follow input Stage"
-        )
+    branching = input_stage is not None
+    last = STAGE_BY_NAME[until].ordinal
+    first = 0
+    if branching:
+        if input_stage not in (
+            "detection", "tracking", "association", "gates",
+            "recovery", "segmentation", "catalog",
+        ):
+            raise ValueError(f"Unsupported input Stage: {input_stage}")
+        first = STAGE_BY_NAME[input_stage].ordinal
+        if first >= last:
+            raise ValueError("Target Stage must follow input Stage")
 
     config = copy.deepcopy(config)
-
     target = Path(run_dir).expanduser().resolve()
-
     if target.exists():
         raise FileExistsError(target)
 
-    parent = resolve_stage_run(input_run, input_stage)
-
-    if target == parent or target.is_relative_to(parent):
-        raise ValueError(
-            "Output Run must be separate from parent"
-        )
+    parent = resolve_stage_run(input_run, input_stage) if branching else None
+    if parent is not None and target.is_relative_to(parent):
+        raise ValueError("Output Run must be separate from parent")
 
     exp = config.data["experiment"]
     continuous = "start_date" in exp
-
     if continuous:
         if config.data.get("catalog", {}).get("rsun_px") is not None:
-            raise ValueError(
-                "CPE requires per-observation geometry"
-            )
-
-        if until == "validation" and (
-            config.method("validation") != "external_catalogs"
-        ):
-            raise ValueError(
-                "CPE requires external_catalogs validation"
-            )
+            raise ValueError("CPE requires per-observation geometry")
+        if until == "validation" and config.method("validation") != "external_catalogs":
+            raise ValueError("CPE requires external_catalogs validation")
 
     started = monotonic()
-
     summary = {
         "date": str(exp["date"]),
         "source_revision": _revision(),
         "target_stage": until,
         "status": "RUNNING",
-        "run_layout": "unified_explicit_parent_v2",
-        "input_run": str(parent),
-        "input_stage": input_stage,
+        "run_layout": (
+            "unified_explicit_parent_v2" if branching
+            else "unified_stage_directories_v2"
+        ),
         "steps": [],
         "execution_groups": [],
     }
-
+    if branching:
+        summary.update(input_run=str(parent), input_stage=input_stage)
     if continuous:
         summary.update(
             evaluation_start_date=exp["start_date"],
@@ -313,12 +116,26 @@ def run_from_parent_unified(
 
     def save():
         summary["elapsed_seconds"] = monotonic() - started
-
         if (target / "run_manifest.json").is_file():
-            _write_json(
-                target / "full_run_summary.json",
-                summary,
-            )
+            _write_json(target / "full_run_summary.json", summary)
+
+    def record(names, began, previous):
+        for i, name in enumerate(names):
+            verify_stage(target, name)
+            source = previous if i == 0 else target
+            summary["steps"].append({
+                "stage": name,
+                "run": str(target),
+                "parent_run": str(source) if source is not None else None,
+                "status": "COMPLETED",
+            })
+        summary["execution_groups"].append({
+            "stages": names,
+            "run": str(target),
+            "elapsed_seconds": monotonic() - began,
+        })
+        save()
+        print("COMPLETED:", ", ".join(names), flush=True)
 
     runners = {
         "tracking": execute_from_detection,
@@ -331,116 +148,65 @@ def run_from_parent_unified(
     }
 
     try:
-        if last_ordinal >= 8 and not continuous:
-            preprocessing = resolve_stage_run(
-                input_run, "preprocessing"
+        next_ordinal = first + 1
+        if not branching:
+            end = min(last, 5)
+            began = monotonic()
+            execute_to_gates(
+                config, until=STAGES[end - 1].name.value,
+                run_dir=target, visualize="off",
+                p16_visualize="off", unified=True,
             )
-            _apply_verified_geometry(
-                config, preprocessing
-            )
+            record([s.name.value for s in STAGES[:end]], began, None)
+            parent = target
+            next_ordinal = end + 1
 
-        if until == "validation" and (
-            not continuous
-            and (config.data.get("validation") or {}).get(
-                "method", "seeds"
-            ) == "seeds"
-        ):
+        if last >= 8 and not continuous:
+            preprocessing = (
+                resolve_stage_run(input_run, "preprocessing")
+                if branching else target
+            )
+            _apply_verified_geometry(config, preprocessing)
+        if until == "validation" and not continuous and (
+            config.data.get("validation") or {}
+        ).get("method", "seeds") == "seeds":
             _ensure_seeds(config)
 
-        next_ordinal = first_ordinal + 1
-
-        while next_ordinal <= last_ordinal:
+        while next_ordinal <= last:
             stage = STAGES[next_ordinal - 1].name.value
-
-            # Preserve integrated upstream execution where possible.
-            end_ordinal = (
-                min(5, last_ordinal)
-                if next_ordinal in (3, 4)
-                else next_ordinal
-            )
-
-            end_stage = STAGES[end_ordinal - 1].name.value
-
+            end = min(5, last) if next_ordinal in (3, 4) else next_ordinal
             began = monotonic()
-
+            if not branching:
+                print(f"[{next_ordinal:02d}] {stage}", flush=True)
             runners[stage](
-                config,
-                input_run=parent,
-                until=end_stage,
-                run_dir=target,
-                visualize="off",
-                unified=True,
+                config, input_run=parent,
+                until=STAGES[end - 1].name.value,
+                run_dir=target, visualize="off", unified=True,
             )
-
-            names = [
-                s.name.value
-                for s in STAGES[
-                    next_ordinal - 1:end_ordinal
-                ]
-            ]
-
-            for name in names:
-                verify_stage(target, name)
-
-                summary["steps"].append({
-                    "stage": name,
-                    "run": str(target),
-                    "parent_run": str(
-                        parent if name == names[0]
-                        else target
-                    ),
-                    "status": "COMPLETED",
-                })
-
-            summary["execution_groups"].append({
-                "stages": names,
-                "run": str(target),
-                "elapsed_seconds": monotonic() - began,
-            })
-
-            print(
-                "COMPLETED:", ", ".join(names),
-                flush=True,
+            record(
+                [s.name.value for s in STAGES[next_ordinal - 1:end]],
+                began, parent,
             )
-
-            save()
-
             parent = target
-            next_ordinal = end_ordinal + 1
+            next_ordinal = end + 1
 
-        expected = {
-            s.name.value
-            for s in STAGES[first_ordinal:last_ordinal]
-        }
-
+        expected = {s.name.value for s in STAGES[first:last]}
         actual = set(completed_stage_runs(target))
-
         if actual != expected:
-            raise ValueError(
-                f"Unexpected local stages: {actual}"
-            )
+            raise ValueError(f"Unexpected local stages: {actual}")
 
         summary["status"] = "COMPLETED"
         save()
-
         return target
 
     except Exception as exc:
         manifest_path = target / "run_manifest.json"
-
         if manifest_path.is_file():
-            manifest = json.loads(
-                manifest_path.read_text()
-            )
-
+            manifest = json.loads(manifest_path.read_text())
             for stage, status in manifest["stages"].items():
                 if status == "RUNNING":
                     fail_stage(target, stage, exc)
-
         summary["status"] = "FAILED"
-        summary["error"] = (
-            f"{type(exc).__name__}: {exc}"
-        )
-
+        summary["error"] = f"{type(exc).__name__}: {exc}"
         save()
         raise
