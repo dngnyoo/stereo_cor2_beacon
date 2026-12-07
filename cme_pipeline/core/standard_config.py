@@ -12,7 +12,7 @@ from typing import Any, Mapping
 from cme_pipeline.core.standard_stages import STAGE_BY_NAME, resolve_visualization_mode, normalize_visualization_mode
 from cme_pipeline.utils.io import load_yaml
 
-KNOWN_TOP = frozenset({"experiment", "input", "visualization", *STAGE_BY_NAME})
+KNOWN_TOP = frozenset({"experiment", "execution", "input", "visualization", *STAGE_BY_NAME})
 DEFAULT_METHODS = {
     "preprocessing": "dual_archive_rd",
     "detection": "d4",

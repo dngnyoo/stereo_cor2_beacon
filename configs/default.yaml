@@ -6,6 +6,9 @@ experiment:
   source: download
   start_date: '20101212'
   end_date: '20101212'
+execution:
+  until: validation
+
 input:
   raw_root: ./data/raw/cor2
   calibration_method: secchi_idl_e12
