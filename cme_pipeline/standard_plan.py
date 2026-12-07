@@ -37,7 +37,7 @@ def build_execution_plan(
     input_stage=None, layout=None,
 ):
     """Preview resolved YAML execution without writing artifacts."""
-    from cme_pipeline.core.execution_config import resolve_execution
+    from cme_pipeline.core.standard_config import resolve_execution
     from cme_pipeline.core.standard_stages import STAGE_BY_NAME
 
     execution = resolve_execution(

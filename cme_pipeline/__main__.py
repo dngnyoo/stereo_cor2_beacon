@@ -325,7 +325,7 @@ def main() -> None:
     args = parse_args()
     if args.command in ("run", "run-standard"):
         from cme_pipeline.core.standard_config import StandardConfig
-        from cme_pipeline.core.execution_config import resolve_execution
+        from cme_pipeline.core.standard_config import resolve_execution
         from cme_pipeline.standard_runner import execute_to_gates
         from cme_pipeline.standard_unified_orchestrator import (
             run_full_unified, run_from_parent_unified,
