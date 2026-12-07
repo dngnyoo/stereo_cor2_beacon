@@ -325,6 +325,14 @@ def main() -> None:
         root = Path("runs") / args.run_name
         if args.input_run:
             import json
+            from cme_pipeline.core.stage_lineage import resolve_input_run
+
+            args.input_run = str(resolve_input_run(
+                args.input_run,
+                args.until,
+                continuous="start_date" in cfg.data["experiment"],
+            ))
+
             parent_manifest = json.loads((Path(args.input_run) / "run_manifest.json").read_text())
             parent_stages = parent_manifest["stages"]
             if "start_date" in cfg.data["experiment"]:

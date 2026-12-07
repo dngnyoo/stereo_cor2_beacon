@@ -363,26 +363,11 @@ def visualize_saved_run(root, *, stages=None, mode="diagnostic", output_dir=None
     from cme_pipeline.core.standard_config import StandardConfig
     root = Path(root).expanduser().resolve()
     destination = Path(output_dir).expanduser().resolve() if output_dir else root / "visualizations"
-    if (root / "full_run_summary.json").is_file():
-        summary = json.loads((root / "full_run_summary.json").read_text())
-        available = {row["stage"]: Path(row["run"]).resolve() for row in summary["steps"]
-                     if row["status"] == "COMPLETED"}
-    else:
-        available = {}
-        current = root
-        seen = set()
-        while True:
-            if current in seen:
-                raise ValueError("Cyclic run ancestry")
-            seen.add(current)
-            manifest = json.loads((current / "run_manifest.json").read_text())
-            for stage, status in manifest["stages"].items():
-                if status == "COMPLETED":
-                    available.setdefault(stage, current)
-            parent = (manifest.get("input_provenance") or {}).get("input_run")
-            if not parent:
-                break
-            current = Path(parent).resolve()
+    from cme_pipeline.core.stage_lineage import completed_stage_runs
+
+    available = completed_stage_runs(
+        root, include_ancestry=True
+    )
     names = list(dict.fromkeys(stages)) if stages else [s for s in STAGE_BY_NAME if s in available]
     if not names:
         raise ValueError("No completed stages to visualize")
@@ -411,14 +396,11 @@ def render_completed_run(config, root, visualize=None):
     """
     import traceback
     root = Path(root).resolve()
-    if (root / "full_run_summary.json").is_file():
-        summary = json.loads((root / "full_run_summary.json").read_text())
-        available = {row["stage"]: Path(row["run"]).resolve()
-                     for row in summary["steps"] if row["status"] == "COMPLETED"}
-    else:
-        manifest = json.loads((root / "run_manifest.json").read_text())
-        available = {stage: root for stage, status in manifest["stages"].items()
-                     if status == "COMPLETED"}
+    from cme_pipeline.core.stage_lineage import completed_stage_runs
+
+    available = completed_stage_runs(
+        root, include_ancestry=False
+    )
     report = {}
     for stage in STAGE_BY_NAME:
         if stage not in available:

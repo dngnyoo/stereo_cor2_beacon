@@ -114,3 +114,131 @@ def resolve_artifact(root, stage, key):
         )
 
     return path
+
+
+def completed_stage_runs(root, *, include_ancestry=False):
+    """List completed Stage roots without reading large science arrays."""
+    root = Path(root).expanduser().resolve()
+    current = root
+    seen = set()
+    available = {}
+
+    while True:
+        if current in seen:
+            raise ValueError(f"Cyclic run ancestry: {current}")
+
+        seen.add(current)
+        manifest_path = current / "run_manifest.json"
+
+        if manifest_path.is_file():
+            manifest = json.loads(manifest_path.read_text())
+
+            for stage, status in manifest["stages"].items():
+                if stage in STAGE_BY_NAME and status == "COMPLETED":
+                    available.setdefault(stage, current)
+
+            if not include_ancestry:
+                break
+
+            parent = (
+                manifest.get("input_provenance") or {}
+            ).get("input_run")
+
+            if not parent:
+                break
+
+            parent = Path(parent).expanduser()
+
+            if not parent.is_absolute():
+                raise ValueError(
+                    f"Expected absolute parent run path: {parent}"
+                )
+
+            current = parent.resolve()
+            continue
+
+        summary_path = current / "full_run_summary.json"
+
+        if not summary_path.is_file():
+            raise FileNotFoundError(manifest_path)
+
+        summary = json.loads(summary_path.read_text())
+        for stage in STAGE_BY_NAME:
+            rows = [
+                row for row in summary.get("steps", [])
+                if row.get("stage") == stage
+                and row.get("status") == "COMPLETED"
+            ]
+
+            if rows:
+                child = _summary_stage_root(current, stage)
+                available.setdefault(stage, child)
+
+        break
+
+    return {
+        stage: available[stage]
+        for stage in STAGE_BY_NAME
+        if stage in available
+    }
+
+
+def resolve_input_run(root, until, *, continuous=False):
+    """Select a verified parent from a grouped Full Run.
+
+    Explicit standalone Run inputs retain the original CLI policy.
+    """
+    root = Path(root).expanduser().resolve()
+
+    if (root / "run_manifest.json").is_file():
+        return root
+
+    if not (root / "full_run_summary.json").is_file():
+        raise FileNotFoundError(root / "run_manifest.json")
+
+    if continuous:
+        required = {
+            "tracking": "detection",
+            "association": "detection",
+            "gates": "detection",
+            "recovery": "gates",
+            "segmentation": "recovery",
+            "catalog": "segmentation",
+            "validation": "catalog",
+        }
+    else:
+        required = {
+            "tracking": "detection",
+            "association": "tracking",
+            "gates": "association",
+            "recovery": "gates",
+            "segmentation": "recovery",
+            "catalog": "segmentation",
+            "validation": "catalog",
+        }
+
+    if until not in required:
+        raise ValueError(f"Unsupported parent target: {until}")
+
+    parent_stage = required[until]
+    parent = resolve_stage_run(root, parent_stage)
+
+    manifest = json.loads(
+        (parent / "run_manifest.json").read_text()
+    )
+
+    # Existing runners dispatch according to the latest completed stage.
+    # Do not silently select a grouped child beyond the requested parent.
+    completed = [
+        stage for stage in STAGE_BY_NAME
+        if manifest["stages"].get(stage) == "COMPLETED"
+    ]
+
+    if not completed or completed[-1] != parent_stage:
+        raise ValueError(
+            f"Grouped Run cannot expose {parent_stage} as an "
+            f"independent parent. Completed stages: {completed}. "
+            "Use an explicit compatible partial Run."
+        )
+
+    return parent
