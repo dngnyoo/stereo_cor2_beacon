@@ -123,10 +123,11 @@ class IdentityAssociationStage(PipelineStage):
         ])
         df_track_membership = pd.DataFrame(track_membership_rows)
 
-        stage_dir = context.stages_dir / self.name
-        stage_dir.mkdir(parents=True, exist_ok=True)
-        df_edges.to_csv(stage_dir / "parent_child_edges.csv", index=False)
-        df_track_membership.to_csv(stage_dir / "track_membership_states.csv", index=False)
+        if context.write_legacy_stage_outputs:
+            stage_dir = context.stages_dir / self.name
+            stage_dir.mkdir(parents=True, exist_ok=True)
+            df_edges.to_csv(stage_dir / "parent_child_edges.csv", index=False)
+            df_track_membership.to_csv(stage_dir / "track_membership_states.csv", index=False)
         df_edges.to_csv(context.tables_dir / "03_full_day_parent_child_edges.csv", index=False)
         df_track_membership.to_csv(context.tables_dir / "02_full_day_e1_track_states.csv", index=False)
 

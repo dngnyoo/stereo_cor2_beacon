@@ -160,27 +160,47 @@ class IslandFirstSegmentationStage(PipelineStage):
 
         df_fam_stats = pd.DataFrame(fam_stat_rows).sort_values("total_segmented_pixels", ascending=False)
 
-        # Save stage tables and arrays
-        stage_dir = context.stages_dir / self.name
-        stage_dir.mkdir(parents=True, exist_ok=True)
-        df_pixel_summary.to_csv(stage_dir / "framewise_pixel_summary.csv", index=False)
-        df_fam_stats.to_csv(stage_dir / "family_pixel_statistics.csv", index=False)
-        np.save(stage_dir / "final_pixel_segmentation_union.npy", final_pixel_union)
+        # Authoritative arrays and tables
+        df_pixel_summary.to_csv(
+            context.tables_dir / "06_full_day_framewise_pixel_summary.csv",
+            index=False,
+        )
+        df_fam_stats.to_csv(
+            context.tables_dir / "07_full_day_family_pixel_statistics.csv",
+            index=False,
+        )
+        union_path = context.arrays_dir / "final_pixel_segmentation_union.npy"
+        family_path = context.arrays_dir / "family_pixel_masks.npz"
+
+        np.save(union_path, final_pixel_union)
+
         if sparse:
-            save_sparse_masks(stage_dir / "family_pixel_masks.npz",
-                              {"mask_" + k: v for k, v in family_pixel_masks.items()})
+            save_sparse_masks(
+                family_path,
+                {"mask_" + k: v for k, v in family_pixel_masks.items()},
+            )
         else:
             np.savez_compressed(
-                stage_dir / "family_pixel_masks.npz",
-                **{"mask_" + k: v for k, v in family_pixel_masks.items()}
+                family_path,
+                **{"mask_" + k: v for k, v in family_pixel_masks.items()},
             )
 
-        # Standard outputs
-        df_pixel_summary.to_csv(context.tables_dir / "06_full_day_framewise_pixel_summary.csv", index=False)
-        df_fam_stats.to_csv(context.tables_dir / "07_full_day_family_pixel_statistics.csv", index=False)
-        np.save(context.arrays_dir / "final_pixel_segmentation_union.npy", final_pixel_union)
-        shutil.copyfile(stage_dir / "family_pixel_masks.npz",
-                        context.arrays_dir / "family_pixel_masks.npz")
+        # Historical layout is retained for legacy execution only.
+        if context.write_legacy_stage_outputs:
+            stage_dir = context.stages_dir / self.name
+            stage_dir.mkdir(parents=True, exist_ok=True)
+            df_pixel_summary.to_csv(
+                stage_dir / "framewise_pixel_summary.csv", index=False
+            )
+            df_fam_stats.to_csv(
+                stage_dir / "family_pixel_statistics.csv", index=False
+            )
+            shutil.copyfile(
+                union_path, stage_dir / "final_pixel_segmentation_union.npy"
+            )
+            shutil.copyfile(
+                family_path, stage_dir / "family_pixel_masks.npz"
+            )
 
         output = SegmentationOutput(
             size_gate_output=inputs,

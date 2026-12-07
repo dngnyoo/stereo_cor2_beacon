@@ -182,10 +182,11 @@ class FamilySizeGateStage(PipelineStage):
         )
 
         # Save stage tables and arrays
-        stage_dir = context.stages_dir / self.name
-        stage_dir.mkdir(parents=True, exist_ok=True)
-        df_fam_summary.to_csv(stage_dir / "family_summary.csv", index=False)
-        df_size_decisions.to_csv(stage_dir / "size_gate_decisions.csv", index=False)
+        if context.write_legacy_stage_outputs:
+            stage_dir = context.stages_dir / self.name
+            stage_dir.mkdir(parents=True, exist_ok=True)
+            df_fam_summary.to_csv(stage_dir / "family_summary.csv", index=False)
+            df_size_decisions.to_csv(stage_dir / "size_gate_decisions.csv", index=False)
 
         # Standard outputs
         df_fam_summary.to_csv(context.tables_dir / "04_full_day_family_summary.csv", index=False)

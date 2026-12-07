@@ -60,7 +60,7 @@ def _context(run: Path, stage: str) -> PipelineContext:
     cfg.repo_root = str(run.parent.parent)
     cfg.output_base_dir = str(run.parent.name)
     cfg.run_name = f"{run.name}/{STAGE_BY_NAME[stage].folder}/data"
-    return PipelineContext(cfg)
+    return PipelineContext(cfg, write_legacy_stage_outputs=False)
 
 
 def _preprocess_import(root: Path, source: Path) -> tuple[Path, dict[str, str]]:

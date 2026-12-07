@@ -13,8 +13,14 @@ from cme_pipeline.core.config import PipelineConfig
 class PipelineContext:
     """Manages filesystem layout, caching, logging, and shared execution state."""
 
-    def __init__(self, config: PipelineConfig):
+    def __init__(
+        self,
+        config: PipelineConfig,
+        *,
+        write_legacy_stage_outputs: bool = True,
+    ):
         self.config = config
+        self.write_legacy_stage_outputs = write_legacy_stage_outputs
         self.repo_root = Path(config.repo_root).resolve()
         
         # Setup run directories
