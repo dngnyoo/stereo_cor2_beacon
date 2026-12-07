@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.run_layout import initialize_run
-from cme_pipeline.standard_tracking_parent import execute_from_tracking, resolve_tracking_parent
+from cme_pipeline.standard_upstream_parent import execute_from_tracking, resolve_tracking_parent
 
 
 class TrackingParentGuardTests(unittest.TestCase):

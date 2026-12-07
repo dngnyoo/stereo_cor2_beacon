@@ -452,17 +452,17 @@ def main() -> None:
                         cfg, input_run=args.input_run, until=args.until,
                         run_dir=root, visualize="off")
                 elif parent_stages.get("association") == "COMPLETED":
-                    from cme_pipeline.standard_association_parent import execute_from_association
+                    from cme_pipeline.standard_upstream_parent import execute_from_association
                     finished = execute_from_association(
                         cfg, input_run=args.input_run, until=args.until,
                         run_dir=root, visualize="off")
                 elif parent_stages.get("tracking") == "COMPLETED":
-                    from cme_pipeline.standard_tracking_parent import execute_from_tracking
+                    from cme_pipeline.standard_upstream_parent import execute_from_tracking
                     finished = execute_from_tracking(
                         cfg, input_run=args.input_run, until=args.until,
                         run_dir=root, visualize="off")
                 elif parent_stages.get("detection") == "COMPLETED":
-                    from cme_pipeline.standard_input_run import execute_from_detection
+                    from cme_pipeline.standard_upstream_parent import execute_from_detection
                     finished = execute_from_detection(
                         cfg, input_run=args.input_run, until=args.until,
                         run_dir=root, visualize="off")

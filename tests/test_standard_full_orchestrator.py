@@ -73,9 +73,9 @@ class FullStandardOrchestrationTests(TestCase):
                     calls.append((stage, str(input_run), str(run_dir)))
                     return Path(run_dir)
                 return call
-            import cme_pipeline.standard_input_run as detect
-            import cme_pipeline.standard_tracking_parent as track
-            import cme_pipeline.standard_association_parent as assoc
+            import cme_pipeline.standard_upstream_parent as detect
+            import cme_pipeline.standard_upstream_parent as track
+            import cme_pipeline.standard_upstream_parent as assoc
             import cme_pipeline.standard_recovery_parent as gates
             import cme_pipeline.standard_segmentation_parent as recovery
             import cme_pipeline.standard_catalog_parent as seg

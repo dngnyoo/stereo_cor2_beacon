@@ -56,9 +56,9 @@ def _run(config, *, until, run_dir, input_run=None, input_stage=None):
     from cme_pipeline.core.stage_lineage import (
         resolve_stage_run, completed_stage_runs,
     )
-    from cme_pipeline.standard_input_run import execute_from_detection
-    from cme_pipeline.standard_tracking_parent import execute_from_tracking
-    from cme_pipeline.standard_association_parent import execute_from_association
+    from cme_pipeline.standard_upstream_parent import execute_from_detection
+    from cme_pipeline.standard_upstream_parent import execute_from_tracking
+    from cme_pipeline.standard_upstream_parent import execute_from_association
 
     if until not in STAGE_BY_NAME:
         raise ValueError(f"Unknown Stage: {until}")

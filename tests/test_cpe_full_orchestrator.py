@@ -36,7 +36,7 @@ def test_full_continuous_groups(tmp_path):
 
     targets = [
         ("cme_pipeline.standard_full_orchestrator.execute_to_gates", "detection"),
-        ("cme_pipeline.standard_input_run.execute_from_detection", "gates"),
+        ("cme_pipeline.standard_upstream_parent.execute_from_detection", "gates"),
         ("cme_pipeline.standard_recovery_parent.execute_from_gates", "recovery"),
         ("cme_pipeline.standard_segmentation_parent.execute_from_recovery", "segmentation"),
         ("cme_pipeline.standard_catalog_parent.execute_from_segmentation", "catalog"),

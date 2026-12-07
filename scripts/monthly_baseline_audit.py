@@ -50,8 +50,8 @@ def worker(config_path, run, timing):
     from cme_pipeline.core.standard_config import StandardConfig
     from cme_pipeline import standard_runner as sr
     from cme_pipeline import standard_full_orchestrator as orch
-    from cme_pipeline import standard_input_run, standard_tracking_parent
-    from cme_pipeline import standard_association_parent, standard_recovery_parent
+    from cme_pipeline import standard_upstream_parent
+    from cme_pipeline import standard_recovery_parent
     from cme_pipeline import standard_segmentation_parent, standard_catalog_parent
     from cme_pipeline import standard_seeds_validation_parent
     from contextlib import ExitStack
@@ -90,9 +90,9 @@ def worker(config_path, run, timing):
             return result
         return call
     targets = [
-        (standard_input_run,"execute_from_detection","tracking"),
-        (standard_tracking_parent,"execute_from_tracking","association"),
-        (standard_association_parent,"execute_from_association","gates"),
+        (standard_upstream_parent,"execute_from_detection","tracking"),
+        (standard_upstream_parent,"execute_from_tracking","association"),
+        (standard_upstream_parent,"execute_from_association","gates"),
         (standard_recovery_parent,"execute_from_gates","recovery"),
         (standard_segmentation_parent,"execute_from_recovery","segmentation"),
         (standard_catalog_parent,"execute_from_segmentation","catalog"),

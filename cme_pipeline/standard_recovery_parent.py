@@ -16,7 +16,7 @@ from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.sparse_masks import SparseFrameMask, save_sparse_masks
 from cme_pipeline.core.run_layout import prepare_stage_run, check_stage_destination, initialize_run, complete_stage, verify_stage, stage_config, stage_provenance
 from cme_pipeline.core.stage import BirthGateOutput, SizeGateOutput
-from cme_pipeline.standard_association_parent import resolve_association_parent
+from cme_pipeline.standard_upstream_parent import resolve_association_parent
 from cme_pipeline.standard_runner import _revision, _context, _params, _stage_outputs
 from cme_pipeline.stages.recovery.v02_apply_after_gates import ApplyRecoveryAfterGatesStage
 

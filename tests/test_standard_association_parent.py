@@ -9,7 +9,7 @@ import pandas as pd
 
 from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.run_layout import initialize_run
-from cme_pipeline.standard_association_parent import restore_association, execute_from_association
+from cme_pipeline.standard_upstream_parent import restore_association, execute_from_association
 
 
 class AssociationParentTests(unittest.TestCase):

@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 from cme_pipeline.core.run_layout import initialize_run, complete_stage
 from cme_pipeline.core.standard_config import StandardConfig
-from cme_pipeline.standard_input_run import resolve_detection_parent, execute_from_detection
+from cme_pipeline.standard_upstream_parent import resolve_detection_parent, execute_from_detection
 
 
 class ExplicitInputRunTests(unittest.TestCase):

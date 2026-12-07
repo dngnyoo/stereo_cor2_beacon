@@ -119,9 +119,9 @@ def _ensure_seeds(config):
 
 def run_full_standard(config, *, until: str, run_dir, visualize=None):
     """Create exactly one top-level Run with immutable child-stage lineage."""
-    from cme_pipeline.standard_input_run import execute_from_detection
-    from cme_pipeline.standard_tracking_parent import execute_from_tracking
-    from cme_pipeline.standard_association_parent import execute_from_association
+    from cme_pipeline.standard_upstream_parent import execute_from_detection
+    from cme_pipeline.standard_upstream_parent import execute_from_tracking
+    from cme_pipeline.standard_upstream_parent import execute_from_association
     from cme_pipeline.standard_recovery_parent import execute_from_gates
     from cme_pipeline.standard_segmentation_parent import execute_from_recovery
     from cme_pipeline.standard_catalog_parent import execute_from_segmentation
@@ -219,7 +219,7 @@ def run_full_standard(config, *, until: str, run_dir, visualize=None):
 def run_full_continuous(config, *, until, run_dir, visualize=None, failed_p16_checkpoint=None):
     """Orchestrate the already validated continuous explicit-parent path."""
     from time import monotonic
-    from cme_pipeline.standard_input_run import execute_from_detection
+    from cme_pipeline.standard_upstream_parent import execute_from_detection
     from cme_pipeline.standard_recovery_parent import execute_from_gates
     from cme_pipeline.standard_segmentation_parent import execute_from_recovery
     from cme_pipeline.standard_catalog_parent import execute_from_segmentation
