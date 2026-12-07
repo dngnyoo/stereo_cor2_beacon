@@ -105,7 +105,8 @@ def main():
                 start=f"{year}0101"
                 end=f"{year}1231" if year!=2026 else "20261128"
                 cfg=deepcopy(base)
-                cfg["experiment"]={"name":name,"source":"local","start_date":start,"end_date":end}
+                cfg["experiment"]={"name":f"{name}_identity_{a.tag}","source":"local","start_date":start,"end_date":end}
+                cfg["execution"]={"until":"catalog"}
                 cfg["input"]={"e12_archive_csv":str(archive),"e12_phase_csv":str(phase),
                               "calibration_method":"secchi_idl_e12","warmup_days":2}
                 cfg["recovery"]={"method":"identity"}
@@ -116,9 +117,8 @@ def main():
                 r1=repo/"runs"/f"{name}_r1_{a.tag}"
                 print(f"========== {year} ==========",flush=True)
                 if not identity.exists():
-                    launch([sys.executable,"-u","-m","cme_pipeline","run-standard",
-                            "--config",config,"--until","catalog","--visualize","off",
-                            "--run-name",identity.name],root/"logs"/f"{identity.name}.log")
+                    launch([sys.executable,"-u","-m","cme_pipeline","run",
+                            "--config",config],root/"logs"/f"{identity.name}.log")
                 report,roots=verify_run(identity)
                 if report.get("source_revision")!=revision:
                     raise ValueError("Identity run revision differs")
@@ -135,7 +135,7 @@ def main():
                 if actual!=expected_by_year[str(year)]:
                     raise ValueError(f"Annual evaluation RD pair mismatch: {year}: {len(actual)} vs {len(expected_by_year[str(year)])}")
                 if not r1.exists():
-                    launch([sys.executable,"-u","-m","scripts.run_e12_r1_ablation",
+                    launch([sys.executable,"-u","-m","scripts.run_r1_ablation","--until","catalog",
                             "--baseline",identity,"--out",r1,
                             "--inner-radius-px","16.326","--optimized"],
                            root/"logs"/f"{r1.name}.log")
