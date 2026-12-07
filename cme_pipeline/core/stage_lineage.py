@@ -6,11 +6,36 @@ from cme_pipeline.core.run_layout import verify_stage
 from cme_pipeline.core.standard_stages import STAGE_BY_NAME
 
 
+def _load_run_summary(root):
+    """Read grouped Full Run or completed historical R1 ablation."""
+    full = root / "full_run_summary.json"
+    ablation = root / "ablation_summary.json"
+
+    if full.is_file():
+        return json.loads(full.read_text())
+
+    if ablation.is_file():
+        summary = json.loads(ablation.read_text())
+
+        if summary.get("status") != "COMPLETED":
+            raise ValueError(f"Incomplete ablation Run: {root}")
+
+        # Historical ablation steps were appended only after
+        # successful verification and have no status field.
+        return {
+            **summary,
+            "steps": [
+                {**row, "status": "COMPLETED"}
+                for row in summary.get("steps", [])
+            ],
+        }
+
+    raise FileNotFoundError(f"No Run summary in {root}")
+
+
 def _summary_stage_root(root, stage):
-    """Resolve a completed stage recorded in a grouped Full Run."""
-    summary = json.loads(
-        (root / "full_run_summary.json").read_text()
-    )
+    """Resolve a completed stage recorded in a grouped Run."""
+    summary = _load_run_summary(root)
 
     rows = [
         row for row in summary.get("steps", [])
@@ -32,7 +57,7 @@ def _summary_stage_root(root, stage):
 
     if child == root or not child.is_relative_to(root):
         raise ValueError(
-            f"Stage Run escapes its Full Run: {child}"
+            f"Stage Run escapes its grouped Run: {child}"
         )
 
     return child
@@ -56,13 +81,34 @@ def resolve_stage_run(root, stage):
         manifest_path = current / "run_manifest.json"
 
         if not manifest_path.is_file():
-            summary_path = current / "full_run_summary.json"
+            summary = _load_run_summary(current)
+            local = [
+                row for row in summary.get("steps", [])
+                if row.get("stage") == stage
+                and row.get("status") == "COMPLETED"
+            ]
 
-            if not summary_path.is_file():
-                raise FileNotFoundError(manifest_path)
+            if local:
+                current = _summary_stage_root(current, stage)
+                continue
 
-            current = _summary_stage_root(current, stage)
-            continue
+            if (current / "ablation_summary.json").is_file():
+                if STAGE_BY_NAME[stage].ordinal > STAGE_BY_NAME["gates"].ordinal:
+                    raise ValueError(
+                        f"No completed {stage} in ablation Run {current}"
+                    )
+
+                baseline = Path(summary["baseline"]).expanduser()
+
+                if not baseline.is_absolute():
+                    raise ValueError("Expected absolute baseline Run")
+
+                current = baseline.resolve()
+                continue
+
+            raise ValueError(
+                f"No completed {stage} in grouped Run {current}"
+            )
 
         manifest = json.loads(manifest_path.read_text())
 
@@ -122,6 +168,7 @@ def completed_stage_runs(root, *, include_ancestry=False):
     current = root
     seen = set()
     available = {}
+    max_inherited_ordinal = None
 
     while True:
         if current in seen:
@@ -135,7 +182,9 @@ def completed_stage_runs(root, *, include_ancestry=False):
 
             for stage, status in manifest["stages"].items():
                 if stage in STAGE_BY_NAME and status == "COMPLETED":
-                    available.setdefault(stage, current)
+                    if (max_inherited_ordinal is None
+                            or STAGE_BY_NAME[stage].ordinal <= max_inherited_ordinal):
+                        available.setdefault(stage, current)
 
             if not include_ancestry:
                 break
@@ -157,13 +206,12 @@ def completed_stage_runs(root, *, include_ancestry=False):
             current = parent.resolve()
             continue
 
-        summary_path = current / "full_run_summary.json"
-
-        if not summary_path.is_file():
-            raise FileNotFoundError(manifest_path)
-
-        summary = json.loads(summary_path.read_text())
+        summary = _load_run_summary(current)
         for stage in STAGE_BY_NAME:
+            if (max_inherited_ordinal is not None
+                    and STAGE_BY_NAME[stage].ordinal > max_inherited_ordinal):
+                continue
+
             rows = [
                 row for row in summary.get("steps", [])
                 if row.get("stage") == stage
@@ -173,6 +221,23 @@ def completed_stage_runs(root, *, include_ancestry=False):
             if rows:
                 child = _summary_stage_root(current, stage)
                 available.setdefault(stage, child)
+
+        if (include_ancestry
+                and (current / "ablation_summary.json").is_file()):
+            gates_ordinal = STAGE_BY_NAME["gates"].ordinal
+
+            max_inherited_ordinal = (
+                gates_ordinal if max_inherited_ordinal is None
+                else min(max_inherited_ordinal, gates_ordinal)
+            )
+
+            baseline = Path(summary["baseline"]).expanduser()
+
+            if not baseline.is_absolute():
+                raise ValueError("Expected absolute baseline Run")
+
+            current = baseline.resolve()
+            continue
 
         break
 
@@ -242,3 +307,88 @@ def resolve_input_run(root, until, *, continuous=False):
         )
 
     return parent
+
+
+class StageArtifacts:
+    """Verified read-only snapshot of one completed Stage."""
+
+    LEGACY_TRACKING_OUTPUTS = {
+        "tracking_observation_manifest":
+            ("tables", "live_observation_manifest.csv"),
+        "tracking_input_activation":
+            ("arrays", "tracking_input_activation_p04.npy"),
+        "tracking_input_component_labels":
+            ("arrays", "tracking_input_component_labels.npy"),
+    }
+
+    def __init__(self, root, stage):
+        self.stage = stage
+        self.root = resolve_stage_run(root, stage)
+
+        path = (
+            self.root / STAGE_BY_NAME[stage].folder
+            / "metadata.json"
+        )
+
+        # resolve_stage_run has already verified registered files.
+        self.metadata = json.loads(path.read_text())
+
+    def path(self, key):
+        outputs = self.metadata["outputs"]
+
+        if key not in outputs:
+            raise KeyError(
+                f"Unregistered artifact: {self.stage}/{key}"
+            )
+
+        path = (
+            self.root / outputs[key]["path"]
+        ).resolve()
+
+        if not path.is_relative_to(self.root):
+            raise ValueError(f"Artifact escapes Run: {path}")
+
+        return path
+
+    def historical_tracking_path(self, key):
+        """Compatibility for pre-F11-C4 Tracking outputs.
+
+        Legacy unregistered files lack an original metadata SHA256.
+        """
+        if self.stage != "tracking":
+            raise ValueError("Expected Tracking Stage")
+
+        if key not in self.LEGACY_TRACKING_OUTPUTS:
+            raise KeyError(key)
+
+        if key in self.metadata["outputs"]:
+            return self.path(key)
+
+        import warnings
+
+        warnings.warn(
+            f"Historical unregistered Tracking artifact: {key}; "
+            "original metadata hash unavailable",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+
+        folder, name = self.LEGACY_TRACKING_OUTPUTS[key]
+
+        path = (
+            self.root / STAGE_BY_NAME["tracking"].folder
+            / "data" / folder / name
+        ).resolve()
+
+        if not path.is_relative_to(self.root):
+            raise ValueError(f"Artifact escapes Run: {path}")
+
+        if not path.is_file():
+            raise FileNotFoundError(path)
+
+        return path
+
+    def config_snapshot(self):
+        return json.loads(
+            (self.root / "config_snapshot.json").read_text()
+        )

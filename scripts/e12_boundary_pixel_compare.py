@@ -2,12 +2,11 @@
 import argparse
 import json
 from pathlib import Path
+from cme_pipeline.core.stage_lineage import StageArtifacts
 import numpy as np
 import pandas as pd
 
 KEYS=["start_time","end_time","start_file","end_file"]
-TRACK=Path("stage_runs/03_05_tracking_association_gates/03_tracking/data/tables/live_observation_manifest.csv")
-CAT=Path("stage_runs/08_catalog/08_catalog/data/tables")
 CASES=[("c01",2013,"20131229","20140103","FAM_T4540","FAM_T08",37),
        ("c01",2013,"20131229","20140103","FAM_T4541","FAM_T09",38),
        ("c02",2022,"20221229","20230103","FAM_T5125","FAM_T01",39),
@@ -18,13 +17,14 @@ def require(ok,msg):
     if not ok: raise ValueError(msg)
 
 def manifest(run):
-    m=pd.read_csv(run/TRACK)
+    tracking=StageArtifacts(run,"tracking")
+    m=pd.read_csv(tracking.historical_tracking_path("tracking_observation_manifest"))
     for k in KEYS[:2]: m[k]=pd.to_datetime(m[k],utc=True,format="mixed")
     require(np.array_equal(m.f_idx,np.arange(len(m))) and not m.duplicated(KEYS).any(),f"Invalid manifest {run}")
     return m
 
 def family_mask(run,fid,n):
-    archive=run/"stage_runs/07_segmentation/07_segmentation/data/arrays/family_pixel_masks.npz"
+    archive=StageArtifacts(run,"segmentation").path("family_pixel_masks")
     require(archive.is_file(),f"Missing canonical family mask archive: {archive}")
     key="mask_"+fid
     with np.load(archive,allow_pickle=False) as z:
@@ -61,7 +61,7 @@ def main():
             cr=a.runs/f"e12_boundary_{case}_{method}_001"
             cf=f"FAM_T{tid:02d}"
             cz=family_mask(cr,cf,len(cm))
-            cc=check_catalog(cz,cm,pd.read_csv(cr/CAT/"cme_event_catalog.csv"),cf)
+            cc=check_catalog(cz,cm,pd.read_csv(StageArtifacts(cr,"catalog").path("events")),cf)
             reconciled=pd.read_csv(a.reconciled/f"{method}_catalog.csv")
             rr=reconciled[reconciled.reconciled_lineage_key.eq(f"BOUNDARY:{y}:{old}:{new}")]
             require(len(rr)==1,"Missing reconciled event")
@@ -73,7 +73,7 @@ def main():
                 ar=a.runs/f"e12_{year}_{method}_002"
                 am=manifest(a.runs/f"e12_{year}_identity_002")
                 az=family_mask(ar,fid,len(am))
-                ac=check_catalog(az,am,pd.read_csv(ar/CAT/"cme_event_catalog.csv"),fid)
+                ac=check_catalog(az,am,pd.read_csv(StageArtifacts(ar,"catalog").path("events")),fid)
                 annual_total+=sum(int(v.sum()) for i,v in az.items() if (year==y or am.end_time.iloc[i]>=boundary))
                 j=am[time_scope(am,left,right)].merge(cm[time_scope(cm,left,right)],on=KEYS,suffixes=("_a","_c"),validate="one_to_one")
                 require(len(j)==int(time_scope(am,left,right).sum())==int(time_scope(cm,left,right).sum()),f"RD coverage mismatch {case}")

@@ -1,18 +1,19 @@
 """P5-G2a: compare annual and continuous controls on identical RD observations."""
 import argparse
 from pathlib import Path
+from cme_pipeline.core.stage_lineage import StageArtifacts
 from collections import defaultdict
 import numpy as np
 import pandas as pd
 
-REL=Path("stage_runs/03_05_tracking_association_gates/03_tracking/data")
 KEYS=["start_time","end_time","start_file","end_file"]
 CASES=[("c01",2013,"20131229","20140103",[("FAM_T4540","FAM_T08"),("FAM_T4541","FAM_T09")]),("c02",2022,"20221229","20230103",[("FAM_T5125","FAM_T01")]),("c03",2024,"20241229","20250103",[("FAM_T4740","FAM_T01")])]
 def load(run):
-    m=pd.read_csv(run/REL/"tables/live_observation_manifest.csv")
+    artifacts=StageArtifacts(run,"tracking")
+    m=pd.read_csv(artifacts.historical_tracking_path("tracking_observation_manifest"))
     for k in KEYS[:2]: m[k]=pd.to_datetime(m[k],utc=True,format="mixed")
-    own=np.load(run/REL/"arrays/track_ownership_masks.npy",mmap_mode="r",allow_pickle=False)
-    act=np.load(run/REL/"arrays/tracking_input_activation_p04.npy",mmap_mode="r",allow_pickle=False)
+    own=np.load(artifacts.path("track_ownership"),mmap_mode="r",allow_pickle=False)
+    act=np.load(artifacts.historical_tracking_path("tracking_input_activation"),mmap_mode="r",allow_pickle=False)
     if own.shape!=act.shape or own.shape!=(len(m),64,64) or not np.array_equal(m.f_idx,np.arange(len(m))) or m.duplicated(KEYS).any():
         raise ValueError(f"Invalid alignment {run}")
     return m,own,act

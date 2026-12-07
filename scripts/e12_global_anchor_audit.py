@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from cme_pipeline.core.stage_lineage import StageArtifacts
 import pandas as pd
 
 def stamp(x): return pd.to_datetime(x,utc=True,format="mixed")
@@ -25,8 +26,10 @@ def main():
     pieces=[]; summaries=[]
     for year in range(2007,2027):
         run=a.runs/f"e12_{year}_identity_002"
-        stage=run/"stage_runs/03_05_tracking_association_gates/03_tracking/data/tables/live_observation_manifest.csv"
-        qc=run/"stage_runs/01_02_preprocessing_detection/02_detection/data/qc/frame_detection_summary.csv"
+        tracking=StageArtifacts(run,"tracking")
+        detection=StageArtifacts(run,"detection")
+        stage=tracking.historical_tracking_path("tracking_observation_manifest")
+        qc=detection.path("frame_qc")
         x=read(stage); q=read(qc)
         x["stamp"]=stamp(x.end_time); q["stamp"]=stamp(q.end_time)
         for t in (x,q):
@@ -40,7 +43,8 @@ def main():
         if set(v.stamp)!=set(exp.stamp): raise ValueError(f"RD date mismatch {year}")
         # Verify both catalog geometry timelines against the shared tracking manifest.
         for method in ("identity","r1"):
-            gp=a.runs/f"e12_{year}_{method}_002"/"stage_runs/08_catalog/08_catalog/data/tables/observation_geometry.csv"
+            catalog=StageArtifacts(a.runs/f"e12_{year}_{method}_002","catalog")
+            gp=catalog.path("observation_geometry")
             g=read(gp); g["stamp"]=stamp(g.end_time)
             cmp=x[["pair_index","stamp"]].merge(g[["pair_index","stamp"]],on=["pair_index","stamp"],how="outer",indicator=True,validate="one_to_one")
             if not cmp._merge.eq("both").all(): raise ValueError(f"Geometry mismatch {year} {method}")

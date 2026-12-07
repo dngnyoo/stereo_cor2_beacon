@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+from cme_pipeline.core.stage_lineage import completed_stage_runs
 from time import monotonic
 import numpy as np
 from cme_pipeline.core.standard_config import StandardConfig
@@ -22,7 +23,7 @@ def main():
     if out.is_relative_to(base) or base.is_relative_to(out):raise ValueError("Output must be separate from baseline")
     summary=json.loads((base/"full_run_summary.json").read_text())
     if summary["status"]!="COMPLETED":raise ValueError("Baseline incomplete")
-    roots={r["stage"]:Path(r["run"]).resolve() for r in summary["steps"]}
+    roots=completed_stage_runs(base)
     for name in ("gates","recovery","segmentation","catalog"):verify_stage(roots[name],name)
     snapshot=roots["catalog"]/"config_snapshot.json"
     cfg=StandardConfig(snapshot,json.loads(snapshot.read_text()))

@@ -122,14 +122,16 @@ def worker(config_path, run, timing):
 
 def diagnostics(run, day):
     import pandas as pd
-    root = run/"stage_runs"
+    from cme_pipeline.core.stage_lineage import StageArtifacts
+
     result = {}
+    readers = {}
+
     def read(stage, key):
-        from cme_pipeline.core.standard_stages import STAGE_BY_NAME
-        folder = STAGE_BY_NAME[stage].folder
-        child = root/("01_02_preprocessing_detection" if stage in STAGES[:2] else folder)
-        meta = json.loads((child/folder/"metadata.json").read_text())
-        return child/meta["outputs"][key]["path"]
+        if stage not in readers:
+            readers[stage] = StageArtifacts(run, stage)
+
+        return readers[stage].path(key)
     manifest = pd.read_csv(read("preprocessing","manifest"))
     mask = pd.to_datetime(manifest.end_time,utc=True).dt.strftime("%Y%m%d").eq(day)
     result["rd_pairs_total"] = len(manifest)
@@ -144,9 +146,63 @@ def diagnostics(run, day):
     result["admitted_families"] = len(json.loads(read("gates","admitted_family_ids").read_text())["family_ids"])
     result["catalog_events"] = len(pd.read_csv(read("catalog","events")))
     validation = json.loads(read("validation","evaluation_metrics").read_text())
-    for name,item in validation["catalogs"].items():
-        for key in ("status","matched_events","mean_matched_angular_iou"):
-            result[f"{name}_{key}"] = item.get(key)
+    implementation = readers["validation"].metadata["implementation"]
+
+    result["validation_implementation"] = implementation
+
+    if implementation == "external_catalogs:continuous_global":
+        global_frames = validation["global_frames"]
+
+        result["global_frame_anchors"] = global_frames["anchors"]
+
+        for item in global_frames["results"]:
+            if item["catalog_a"] != "Ours":
+                continue
+
+            name = item["catalog_b"]
+
+            result[f"{name}_global_anchors"] = item["anchors"]
+            result[f"{name}_global_status_counts"] = json.dumps(
+                item["status_counts"], sort_keys=True
+            )
+
+            for key in (
+                "mean_angular_iou",
+                "n_angular_iou",
+                "mean_region_iou",
+                "n_region_iou",
+            ):
+                if key in item:
+                    result[f"{name}_global_{key}"] = item[key]
+
+        profiles = validation.get("global_profiles")
+
+        if profiles is not None:
+            result["MVCC_profile_status"] = profiles["status"]
+
+            for item in profiles["results"]:
+                step = item["bin_deg"]
+                prefix = f"MVCC_profile_{step}deg"
+
+                for key, value in item.items():
+                    if key.startswith(("mean_", "n_")):
+                        result[f"{prefix}_{key}"] = value
+
+    elif isinstance(validation.get("catalogs"), dict):
+        # Historical daily external-catalog validation.
+        for name, item in validation["catalogs"].items():
+            for key in (
+                "status",
+                "matched_events",
+                "mean_matched_angular_iou",
+            ):
+                result[f"{name}_{key}"] = item.get(key)
+
+    else:
+        raise ValueError(
+            f"Unsupported validation summary: {implementation}"
+        )
+
     return result
 
 

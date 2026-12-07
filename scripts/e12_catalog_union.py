@@ -4,9 +4,9 @@ import ast
 import hashlib
 import json
 from pathlib import Path
+from cme_pipeline.core.stage_lineage import StageArtifacts
 import pandas as pd
 
-REL = Path("stage_runs/08_catalog/08_catalog/data/tables")
 EXPECTED_REV = "a705fb81c9d9fc73cd912a41e2986162417bdfa1"
 EXPECTED = {"identity": (25423, 230979), "r1": (25477, 249504)}
 
@@ -46,10 +46,11 @@ def main():
     for method, expected in EXPECTED.items():
         events, frames, fullframes = [], [], []
         for y in range(2007, 2027):
-            base = a.runs/f"e12_{y}_{method}_002"/REL
-            e = load(base/"evaluation_event_catalog.csv")
-            f = load(base/"evaluation_frame_measurements.csv")
-            h = load(base/"cme_frame_measurements.csv")
+            base = a.runs/f"e12_{y}_{method}_002"
+            artifacts = StageArtifacts(base, "catalog")
+            e = load(artifacts.path("evaluation_events"))
+            f = load(artifacts.path("evaluation_frames"))
+            h = load(artifacts.path("height_time"))
             require(e.event_id.is_unique, f"Duplicate events {y} {method}")
             def lineage(v):
                 ids = ast.literal_eval(str(v))

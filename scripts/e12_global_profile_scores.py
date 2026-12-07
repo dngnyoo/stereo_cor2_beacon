@@ -1,11 +1,12 @@
 """P6-D3: annual saved masks and MVCC edges, legacy profile diagnostics without upstream recomputation."""
 import argparse,json
 from pathlib import Path
+from cme_pipeline.core.stage_lineage import StageArtifacts
 import numpy as np
 import pandas as pd
 from astropy.io import fits
 from astropy.wcs import WCS
-from cme_pipeline.core.run_layout import verify_stage,_hash_file
+from cme_pipeline.core.run_layout import _hash_file
 from cme_pipeline.utils.geometry import compute_wcs_rasters
 from cme_pipeline.standard_profile_validation import diagnostics,METRICS
 from scripts.inter_catalog_global_masks import binned_front
@@ -48,15 +49,12 @@ def main():
         base=a.runs/f"e12_{year}_identity_002"
         report=json.loads((base/"full_run_summary.json").read_text())
         if report["status"]!="COMPLETED": raise ValueError("Incomplete identity")
-        roots={x["stage"]:Path(x["run"]) for x in report["steps"]}
-        track=read(base/"stage_runs/03_05_tracking_association_gates/03_tracking/data/tables/live_observation_manifest.csv")
-        det=base/"stage_runs/01_02_preprocessing_detection/02_detection/data/qc"
-        dm=det/"detection_metadata.json"
-        sources[str(dm)]=_hash_file(dm)
-        science=Path(json.loads(dm.read_text())["input_dir"])
-        raw=read(science/"01_rd_manifest.csv")
+        tracking=StageArtifacts(base,"tracking")
+        preprocessing=StageArtifacts(base,"preprocessing")
+        track=read(tracking.historical_tracking_path("tracking_observation_manifest"))
+        raw=read(preprocessing.path("manifest"))
         if not np.array_equal(raw.pair_index,track.pair_index) or not times(raw.end_time).eq(times(track.end_time)).all() or not np.array_equal(track.f_idx,np.arange(len(track))): raise ValueError("RD manifest mismatch")
-        paths=[science/"north_up_RD_DNs_per_second.npy",science/"north_up_pair_valid_masks.npy",science/"target_wcs_header.txt"]
+        paths=[preprocessing.path(key) for key in ("rd","valid_mask","geometry")]
         for path in paths: sources[str(path)]=_hash_file(path)
         rd,val=[np.load(path,mmap_mode="r",allow_pickle=False) for path in paths[:2]]
         wcs=WCS(fits.Header.fromstring(paths[2].read_text(),sep="\n"))
@@ -68,13 +66,14 @@ def main():
         geo=None
         for method in ("identity","r1"):
             run=a.runs/f"e12_{year}_{method}_002"
-            seg=run/"stage_runs/07_segmentation"
-            meta=verify_stage(seg,"segmentation")
-            path=seg/meta["outputs"]["pixel_masks"]["path"]
+            segmentation=StageArtifacts(run,"segmentation")
+            meta=segmentation.metadata
+            path=segmentation.path("pixel_masks")
             sources[str(path)]=meta["outputs"]["pixel_masks"]["sha256"]
             masks[method]=np.load(path,mmap_mode="r",allow_pickle=False)
             if masks[method].shape!=rd.shape or masks[method].dtype!=np.bool_: raise ValueError("Mask shape")
-            q=read(run/"stage_runs/08_catalog/08_catalog/data/tables/observation_geometry.csv")
+            catalog=StageArtifacts(run,"catalog")
+            q=read(catalog.path("observation_geometry"))
             if not np.array_equal(q.pair_index,track.pair_index) or not times(q.end_time).eq(times(track.end_time)).all(): raise ValueError("Catalog geometry identity")
             if geo is not None and not np.array_equal(q.rsun_px,geo.rsun_px): raise ValueError("Different method geometry")
             geo=q

@@ -3,6 +3,7 @@ import argparse
 import json
 import hashlib
 from pathlib import Path
+from cme_pipeline.core.stage_lineage import StageArtifacts
 import numpy as np
 import pandas as pd
 
@@ -94,7 +95,8 @@ def main():
             require(len(ef)==int(prev.evaluation_frames+nxt.evaluation_frames),"Evaluation frame count mismatch")
             solar=[]
             for yr in (y,y+1):
-                cfg=json.loads((a.runs/f"e12_{yr}_{method}_002"/"stage_runs/08_catalog/config_snapshot.json").read_text())
+                artifacts=StageArtifacts(a.runs/f"e12_{yr}_{method}_002","catalog")
+                cfg=artifacts.config_snapshot()
                 solar.append(float((cfg.get("catalog") or {}).get("solar_radius_km",695700.0)))
             require(solar[0]==solar[1],"Solar radius constants differ")
             metrics=summarize(nh,solar[0])

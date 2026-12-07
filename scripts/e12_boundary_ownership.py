@@ -3,13 +3,11 @@ import argparse
 import ast
 import json
 from pathlib import Path
+from cme_pipeline.core.stage_lineage import StageArtifacts
 from collections import defaultdict
 import numpy as np
 import pandas as pd
 
-REL = Path("stage_runs/03_05_tracking_association_gates")
-TRACK = REL/"03_tracking/data"
-GATES = REL/"05_gates/data/stages/size_gate/family_summary.csv"
 
 def require(ok,msg):
     if not ok:
@@ -17,9 +15,11 @@ def require(ok,msg):
 
 def load_run(root,year):
     base=root/f"e12_{year}_identity_002"
-    m=pd.read_csv(base/TRACK/"tables/live_observation_manifest.csv")
-    a=np.load(base/TRACK/"arrays/track_ownership_masks.npy",mmap_mode="r",allow_pickle=False)
-    g=pd.read_csv(base/GATES)
+    tracking=StageArtifacts(base,"tracking")
+    gates=StageArtifacts(base,"gates")
+    m=pd.read_csv(tracking.historical_tracking_path("tracking_observation_manifest"))
+    a=np.load(tracking.path("track_ownership"),mmap_mode="r",allow_pickle=False)
+    g=pd.read_csv(gates.path("gate_decisions"))
     require(a.shape==(len(m),64,64) and a.dtype.kind in "iu",f"Invalid ownership shape {year}")
     require(np.array_equal(m.f_idx.to_numpy(),np.arange(len(m))),f"Unexpected f_idx {year}")
     require(m.pair_index.is_unique and g.family_id.is_unique,f"Duplicate manifest/family key {year}")
