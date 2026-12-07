@@ -25,20 +25,47 @@ class PipelineContext:
         
         # Setup run directories
         self.run_dir = (self.repo_root / config.output_base_dir / config.run_name).resolve()
-        self.stages_dir = self.run_dir / "stages"
-        self.tables_dir = self.run_dir / "tables"
-        self.arrays_dir = self.run_dir / "arrays"
-        self.visualizations_dir = self.run_dir / "visualizations"
-        self.cache_dir = self.run_dir / ".cache"
+        self.run_dir.mkdir(parents=True, exist_ok=True)
 
-        for d in [self.stages_dir, self.tables_dir, self.arrays_dir, self.visualizations_dir, self.cache_dir]:
-            d.mkdir(parents=True, exist_ok=True)
+        # Preserve the historical eager layout for legacy workflows.
+        # Canonical stage contexts create directories only when accessed.
+        if self.write_legacy_stage_outputs:
+            for name in (
+                "stages", "tables", "arrays",
+                "visualizations", ".cache",
+            ):
+                self._directory(name)
 
         # Setup logger
         self.logger = self._setup_logger()
 
         # Cache manager initialized lazily/externally
         self._cache = None
+
+    def _directory(self, name: str) -> Path:
+        path = self.run_dir / name
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+
+    @property
+    def stages_dir(self) -> Path:
+        return self._directory("stages")
+
+    @property
+    def tables_dir(self) -> Path:
+        return self._directory("tables")
+
+    @property
+    def arrays_dir(self) -> Path:
+        return self._directory("arrays")
+
+    @property
+    def visualizations_dir(self) -> Path:
+        return self._directory("visualizations")
+
+    @property
+    def cache_dir(self) -> Path:
+        return self._directory(".cache")
 
     @property
     def cache(self) -> Any:
