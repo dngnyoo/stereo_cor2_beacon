@@ -417,10 +417,10 @@ def main() -> None:
         from cme_pipeline.core.standard_config import StandardConfig
         from cme_pipeline.core.run_layout import verify_stage
         from cme_pipeline.family_stage_diagnostics import render_stage
+        from cme_pipeline.core.stage_lineage import resolve_stage_run
         root = Path(args.run_root).expanduser().resolve()
-        if not (root / "full_run_summary.json").is_file():
-            raise FileNotFoundError("Expected completed or partially completed full standard Run")
-        snapshot = root / "stage_runs/01_02_preprocessing_detection/config_snapshot.json"
+        first = resolve_stage_run(root, "preprocessing")
+        snapshot = first / "config_snapshot.json"
         if not snapshot.is_file():
             raise FileNotFoundError(snapshot)
         config = StandardConfig(path=snapshot, data=json.loads(snapshot.read_text()))
@@ -439,12 +439,12 @@ def main() -> None:
                 )
         for name in args.stages:
             stage = {"gates": "05", "recovery": "06", "segmentation": "07"}[name]
-            source = root / "stage_runs" / f"{stage}_{name}"
+            source = resolve_stage_run(root, name)
             verify_stage(source, name)
         dest.mkdir(parents=True, exist_ok=True)
         for name in args.stages:
             stage = {"gates": "05", "recovery": "06", "segmentation": "07"}[name]
-            source = root / "stage_runs" / f"{stage}_{name}"
+            source = resolve_stage_run(root, name)
             paths = render_stage(config, name, source, dest / f"{stage}_{name}", args.mode)
             print(f"{name}: {len(paths)} figures -> {dest / f'{stage}_{name}'}")
         return

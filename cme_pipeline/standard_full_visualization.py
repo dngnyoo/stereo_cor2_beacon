@@ -213,13 +213,14 @@ def _render_mask_overlays(config, stage, run, destination, mode):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    first = run.parent / "01_02_preprocessing_detection"
-    pre = first / "01_preprocessing/data/acquisition/preprocessed"
-    if not pre.is_dir():
-        pre = first / "01_preprocessing/data"
-    manifest = pd.read_csv(pre / "01_rd_manifest.csv")
-    rd = np.load(pre / "north_up_RD_DNs_per_second.npy", mmap_mode="r")
-    valid = np.load(pre / "north_up_pair_valid_masks.npy", mmap_mode="r")
+    from cme_pipeline.core.stage_lineage import resolve_stage_run
+
+    first = resolve_stage_run(run, "preprocessing")
+    pre_meta = verify_stage(first, "preprocessing")
+
+    manifest = pd.read_csv(_artifact(first, pre_meta, "manifest"))
+    rd = np.load(_artifact(first, pre_meta, "rd"), mmap_mode="r")
+    valid = np.load(_artifact(first, pre_meta, "valid_mask"), mmap_mode="r")
     meta = verify_stage(run, stage)
     key = "recovered_patch_masks" if stage == "recovery" else "pixel_masks"
     masks = np.load(_artifact(run, meta, key), mmap_mode="r")

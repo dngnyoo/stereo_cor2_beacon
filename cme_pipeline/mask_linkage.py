@@ -163,12 +163,6 @@ def write_linkage(parent, destination, union_path, family_path, *, tracking_mani
 
 
 def export_saved_linkage(root, destination):
-    root = Path(root).resolve()
-    summary = root / "full_run_summary.json"
-    if summary.is_file():
-        steps = json.loads(summary.read_text())["steps"]
-        root = Path(next(row["run"] for row in steps
-                         if row["stage"] == "segmentation" and row["status"] == "COMPLETED"))
     root = resolve_stage_run(root, "segmentation")
     meta = verify_stage(root, "segmentation")
     return write_linkage(root, destination,
