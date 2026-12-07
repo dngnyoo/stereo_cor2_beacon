@@ -478,6 +478,36 @@ def main() -> None:
                     finished = run_full_standard(
                         cfg, until=args.until, run_dir=root, visualize="off"
                     )
+        import json
+        from cme_pipeline.core.standard_stages import STAGE_BY_NAME
+        from cme_pipeline.core.run_layout import _write_json
+
+        summary_path = Path(finished) / "full_run_summary.json"
+
+        if summary_path.is_file():
+            summary = json.loads(summary_path.read_text())
+
+            summary["execution"] = {
+                "config_file": str(cfg.path),
+                "run_name": execution.run_name,
+                "until": execution.until,
+                "layout": execution.layout,
+                "input_run": summary.get(
+                    "input_run",
+                    str(execution.input_run)
+                    if execution.input_run is not None else None,
+                ),
+                "input_stage": summary.get(
+                    "input_stage", execution.input_stage
+                ),
+                "visualization": {
+                    name: cfg.vis_mode(name, args.visualize)
+                    for name in STAGE_BY_NAME
+                },
+            }
+
+            _write_json(summary_path, summary)
+
         from cme_pipeline.standard_full_visualization import render_completed_run
         report = render_completed_run(cfg, finished, args.visualize)
         print(f"Standard run outputs: {finished}")

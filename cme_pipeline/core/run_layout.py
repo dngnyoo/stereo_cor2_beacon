@@ -246,6 +246,46 @@ def prepare_stage_run(
             root, config, revision, provenance
         )
 
+    ordinal = STAGE_BY_NAME[stage].ordinal
+
+    input_stage = provenance.get("input_stage")
+    input_run = provenance.get("input_run")
+
+    if ordinal == 1:
+        if root.exists():
+            raise ValueError(
+                "Preprocessing requires a fresh Run"
+            )
+
+        if input_stage is not None or input_run is not None:
+            raise ValueError(
+                "Preprocessing cannot inherit a Stage"
+            )
+
+    else:
+        if input_stage not in STAGE_BY_NAME:
+            raise ValueError("Missing valid predecessor Stage")
+
+        if STAGE_BY_NAME[input_stage].ordinal != ordinal - 1:
+            raise ValueError("Invalid Stage predecessor")
+
+        if input_run is None:
+            raise ValueError("Missing predecessor Run")
+
+        parent = Path(input_run).expanduser().resolve()
+
+        if root.exists():
+            if parent != root:
+                raise ValueError(
+                    "An existing V2 Run must extend its own lineage"
+                )
+        elif parent == root:
+            raise ValueError(
+                "A fresh Run cannot inherit itself"
+            )
+
+        verify_stage(parent, input_stage)
+
     if not root.exists():
         initialize_run(
             root, config, revision,

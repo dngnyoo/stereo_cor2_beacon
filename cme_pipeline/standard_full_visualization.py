@@ -381,8 +381,13 @@ def visualize_saved_run(root, *, stages=None, mode="diagnostic", output_dir=None
     result = {}
     for stage in names:
         source = available[stage]
+        from cme_pipeline.core.run_layout import stage_config
+
         snapshot = source / "config_snapshot.json"
-        config = StandardConfig(path=snapshot, data=json.loads(snapshot.read_text()))
+        config = StandardConfig(
+            path=snapshot,
+            data=stage_config(source, stage),
+        )
         result[stage] = render_full_stage(config, stage, source, root, mode,
                                           output_dir=destination)
         print(f"{stage}: {len(result[stage])} figures", flush=True)
@@ -409,7 +414,19 @@ def render_completed_run(config, root, visualize=None):
         if mode == "off":
             continue
         try:
-            paths = render_full_stage(config, stage, available[stage], root, mode)
+            from cme_pipeline.core.run_layout import stage_config
+            from cme_pipeline.core.standard_config import StandardConfig
+
+            source = available[stage]
+
+            effective = StandardConfig(
+                path=source / "config_snapshot.json",
+                data=stage_config(source, stage),
+            )
+
+            paths = render_full_stage(
+                effective, stage, source, root, mode
+            )
             report[stage] = dict(status="COMPLETED", mode=mode, count=len(paths))
         except Exception as exc:
             report[stage] = dict(status="FAILED", mode=mode,
