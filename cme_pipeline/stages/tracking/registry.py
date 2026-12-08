@@ -1,12 +1,4 @@
-"""Tracking Algorithm Registry & Strict Parameter Validation.
-
-Provides a unified registry mapping method names and aliases (`e1`, `a3`, `a4`,
-`a5b`, plus legacy pilot methods) to their corresponding `PipelineStage` classes
-and supported parameter schemas.
-
-Future algorithms (A6, A7, etc.) can register themselves via `register_tracking_method`
-without modifying pipeline orchestration or downstream compatibility code.
-"""
+"""A5b and A5b-NR2 tracking method selection and parameter validation."""
 
 from __future__ import annotations
 
@@ -48,16 +40,10 @@ def _ensure_defaults_registered() -> None:
     if _DEFAULTS_INITIALIZED:
         return
 
-    from cme_pipeline.stages.tracking.v01_baseline_tracking import E1TrackingStage
-    from cme_pipeline.stages.tracking.v04_component_first import ComponentFirstAdaptiveROITrackingStage
-    from cme_pipeline.stages.tracking.v05_multi_component import MultiComponentAdaptiveROITrackingStage
     from cme_pipeline.stages.tracking.v07_pa_width_weighted_cpa import PAWidthWeightedCPAAdaptiveROITrackingStage
     from cme_pipeline.stages.tracking.v12_score_aware_redesigned_a5b import PAWidthWeightedCPAScoreAwareTrackingStage
-    from cme_pipeline.stages.tracking.v02_adaptive_pa_roi import BirthSeededAdaptiveROITrackingStage
-    from cme_pipeline.stages.tracking.v06_pa_width_proportional import PAWidthProportionalAdaptiveROITrackingStage
-    from cme_pipeline.stages.tracking.birth_anchored_tracking import BirthAnchoredTrackingStage
 
-    a3_a4_params = frozenset({
+    shared_params = frozenset({
         "patch_size",
         "max_cadence_gap_sec",
         "outward_gate_enabled",
@@ -68,7 +54,7 @@ def _ensure_defaults_registered() -> None:
         "roi_padding_deg",
         "max_missed_frames", "terminate_on_qc",
     })
-    a3_a4_defaults = {
+    shared_defaults = {
         "patch_size": 4,
         "max_cadence_gap_sec": 4500.0,
         "outward_gate_enabled": False,
@@ -83,41 +69,11 @@ def _ensure_defaults_registered() -> None:
 
     register_tracking_method(
         TrackingMethodSpec(
-            canonical_name="e1",
-            stage_cls=E1TrackingStage,
-            aliases=("baseline", "v01_baseline_tracking"),
-            supported_parameters=frozenset({"patch_size", "max_cadence_gap_sec", "alpha"}),
-            default_parameters={"patch_size": 4, "max_cadence_gap_sec": 4500.0, "alpha": 0.0},
-            description="E1 1:1 Patch-First Baseline Tracking (219 tracks on 2010-12-12).",
-        )
-    )
-    register_tracking_method(
-        TrackingMethodSpec(
-            canonical_name="a3",
-            stage_cls=ComponentFirstAdaptiveROITrackingStage,
-            aliases=("component_first", "v04_component_first"),
-            supported_parameters=a3_a4_params,
-            default_parameters=dict(a3_a4_defaults),
-            description="A3 Component-First 1:1 Adaptive PA-ROI Tracking (50 tracks w/ outward_gate=True, 41 w/ False).",
-        )
-    )
-    register_tracking_method(
-        TrackingMethodSpec(
-            canonical_name="a4",
-            stage_cls=MultiComponentAdaptiveROITrackingStage,
-            aliases=("multi_component", "v05_multi_component"),
-            supported_parameters=a3_a4_params,
-            default_parameters=dict(a3_a4_defaults),
-            description="A4 Multi-Component Adaptive PA-ROI Tracking (18 tracks on 2010-12-12).",
-        )
-    )
-    register_tracking_method(
-        TrackingMethodSpec(
             canonical_name="a5b",
             stage_cls=PAWidthWeightedCPAAdaptiveROITrackingStage,
             aliases=("pa_width_weighted_cpa", "weighted_cpa", "v07_pa_width_weighted_cpa"),
-            supported_parameters=a3_a4_params | frozenset({"min_pa_width_deg"}),
-            default_parameters={**a3_a4_defaults, "min_pa_width_deg": 8.0},
+            supported_parameters=shared_params | frozenset({"min_pa_width_deg"}),
+            default_parameters={**shared_defaults, "min_pa_width_deg": 8.0},
             description="A5b PA-Width-Normalized CPA Distance Multi-Component Tracking (20 tracks w/ outward_gate=True).",
         )
     )
@@ -126,52 +82,9 @@ def _ensure_defaults_registered() -> None:
             canonical_name="a5b_nr2",
             stage_cls=PAWidthWeightedCPAScoreAwareTrackingStage,
             aliases=("score_aware_redesigned_a5b", "nr2"),
-            supported_parameters=a3_a4_params | frozenset({"min_pa_width_deg", "score_weight_beta"}),
-            default_parameters={**a3_a4_defaults, "min_pa_width_deg": 8.0, "score_weight_beta": 1.0},
+            supported_parameters=shared_params | frozenset({"min_pa_width_deg", "score_weight_beta"}),
+            default_parameters={**shared_defaults, "min_pa_width_deg": 8.0, "score_weight_beta": 1.0},
             description="Experimental A5b-NR2: score-aware contested Voronoi arbitration with redesigned evidence.",
-        )
-    )
-    register_tracking_method(
-        TrackingMethodSpec(
-            canonical_name="a0",
-            stage_cls=BirthSeededAdaptiveROITrackingStage,
-            aliases=("adaptive_roi", "adaptive_pa_roi", "a2", "v02_adaptive_pa_roi"),
-            supported_parameters=frozenset({
-                "patch_size", "max_cadence_gap_sec", "outward_gate_enabled",
-                "outward_gate_tolerance_px", "ema_alpha",
-            }),
-            default_parameters={
-                "patch_size": 4, "max_cadence_gap_sec": 4500.0,
-                "outward_gate_enabled": False, "outward_gate_tolerance_px": 4.0, "ema_alpha": 0.1,
-            },
-            description="Legacy A0/A2 Patch-First Adaptive PA-ROI Pilot.",
-        )
-    )
-    register_tracking_method(
-        TrackingMethodSpec(
-            canonical_name="a5",
-            stage_cls=PAWidthProportionalAdaptiveROITrackingStage,
-            aliases=("pa_width_proportional", "v06_pa_width_proportional"),
-            supported_parameters=a3_a4_params | frozenset({"min_pa_width_deg"}),
-            default_parameters={**a3_a4_defaults, "min_pa_width_deg": 8.0},
-            description="Legacy A5 Global PA-Width Quota Pilot.",
-        )
-    )
-    register_tracking_method(
-        TrackingMethodSpec(
-            canonical_name="birth_anchored",
-            stage_cls=BirthAnchoredTrackingStage,
-            aliases=("directional",),
-            supported_parameters=frozenset({
-                "alpha", "patch_size", "max_cadence_gap_sec", "direction_threshold_deg",
-                "use_birth_direction", "lock_consecutive_frames", "max_direction_deviation_deg",
-            }),
-            default_parameters={
-                "alpha": 0.0, "patch_size": 4, "max_cadence_gap_sec": 4500.0,
-                "direction_threshold_deg": 30.0, "use_birth_direction": False,
-                "lock_consecutive_frames": 2, "max_direction_deviation_deg": 45.0,
-            },
-            description="Legacy Birth-Anchored Directional Tracking.",
         )
     )
 

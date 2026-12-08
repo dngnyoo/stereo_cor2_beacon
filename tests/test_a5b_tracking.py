@@ -11,7 +11,6 @@ import pandas as pd
 
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.context import PipelineContext
-from cme_pipeline.stages.tracking.v05_multi_component import MultiComponentAdaptiveROITrackingStage
 from cme_pipeline.stages.tracking.v07_pa_width_weighted_cpa import PAWidthWeightedCPAAdaptiveROITrackingStage
 from cme_pipeline.utils.geometry import circular_diff_deg, minimal_circular_enclosing_arc
 
@@ -21,8 +20,6 @@ class TestA5bTracking(unittest.TestCase):
     def setUpClass(cls):
         cls.cfg = PipelineConfig()
         cls.ctx = PipelineContext(cls.cfg)
-        cls.a4_stage = MultiComponentAdaptiveROITrackingStage()
-        cls.a4_out = cls.a4_stage.run(None, cls.cfg, cls.ctx)
 
         cls.cfg_a5b = PipelineConfig()
         cls.cfg_a5b.tracking.method = "a5b"

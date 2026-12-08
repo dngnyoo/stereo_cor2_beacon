@@ -7,7 +7,6 @@ import numpy as np
 
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.context import PipelineContext
-from cme_pipeline.stages.tracking.v01_baseline_tracking import E1TrackingStage
 from cme_pipeline.stages.tracking.v07_pa_width_weighted_cpa import PAWidthWeightedCPAAdaptiveROITrackingStage
 from cme_pipeline.stages.tracking.adapter import adapt_tracking_output
 from cme_pipeline.stages.tracking.a5b_pipeline_adapter import adapt_a5b_tracking_output
@@ -50,12 +49,6 @@ class TestA5bEndToEnd(unittest.TestCase):
         df = legacy_out.track_states_df
         self.assertTrue((df["component_id"] == df["track_id"]).all())
         self.assertTrue(np.array_equal(legacy_out.patch_component_labels, raw_out.track_ownership_masks))
-
-    def test_e1_track_count_is_219(self):
-        """Verify E1 track count across full 32 frames is canonical 219."""
-        t_stage = E1TrackingStage()
-        out = t_stage.run(None, self.cfg, self.ctx)
-        self.assertEqual(out.total_tracks, 219, "E1 baseline must have 219 tracks across full 32 frames")
 
     def test_a5b_track_count_is_21_under_default_config(self):
         """Verify A5b track count across full 32 frames is 21 under default outward_gate=False (Exp 06 parity)."""
