@@ -1,4 +1,4 @@
-"""D4 is opt-in; C3 cannot silently inherit an absolute P04 floor."""
+"""D4 parameter validation and rejection of retired methods."""
 import unittest
 
 from cme_pipeline.live_detection import run_detection
@@ -20,13 +20,13 @@ class TestD4AbsoluteFloor(unittest.TestCase):
                 run_detection("/does/not/exist", method="d4", floor_mode="outer_p95",
                               absolute_p04_floor=val)
 
-    def test_c3_rejects_d4_only_floor(self):
-        with self.assertRaisesRegex(ValueError, "only for D4"):
+    def test_c3_is_retired(self):
+        with self.assertRaisesRegex(ValueError, "Only D4 is supported"):
             run_detection("/does/not/exist", method="c3", floor_mode="outer_p95",
                           absolute_p04_floor=0.5)
 
-    def test_c0_rejects_d4_only_floor(self):
-        with self.assertRaisesRegex(ValueError, "only for D4"):
+    def test_c0_is_retired(self):
+        with self.assertRaisesRegex(ValueError, "Only D4 is supported"):
             run_detection("/does/not/exist", method="c0", absolute_p04_floor=0.5)
 
 

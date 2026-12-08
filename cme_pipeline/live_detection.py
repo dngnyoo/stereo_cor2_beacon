@@ -1,10 +1,4 @@
-"""C0 baseline and C3 QC-first detectors for North-up No-MSB COR2 RD.
-
-C0 lineage: segmentation_pipeline/05_run_dynamicT_detection.py.
-C3 lineage: one_month_preprocessing_detection_survey/
-  09_frame_median_floor_qc/c3_qc_first_p04_floor.
-C3 is the intended default; historical frozen detection is unaffected.
-"""
+"""D4 hierarchical detection with causal T24, outer-annulus P95 and global activation QC."""
 from __future__ import annotations
 
 from collections import deque
@@ -15,8 +9,7 @@ import json
 import warnings
 
 import numpy as np
-from astropy.io import fits
-from scipy.ndimage import gaussian_filter, label, median_filter
+from scipy.ndimage import gaussian_filter, label
 
 from cme_pipeline.cadence_selection import parse_timestamp
 
@@ -80,38 +73,6 @@ def _threshold(values: np.ndarray, mad_multiplier: float = 3.0) -> float:
     return m + mad_multiplier * 1.4826 * mad
 
 
-def _outer_background_floor(
-    scores: np.ndarray, accepted: np.ndarray, *,
-    inner_radius_px: float = 88.0,
-    outer_radius_px: float = 116.0,
-    min_patches: int = 3,
-    k: float = 0.0,
-) -> tuple[float, int]:
-    """P04 score floor from an outer annulus, excluding the brightest tail.
-
-    Patch centers are in north-up 256x256 image coordinates. The lower 80%
-    of outer-ring P95 scores provide a robust estimate of quiet background;
-    CME/stray-light structures at the rim should not set the threshold.
-    """
-    if not np.isfinite(k) or k < 0:
-        raise ValueError("Outer floor k must be finite and nonnegative")
-    if scores.shape != (64, 64) or accepted.shape != scores.shape:
-        raise ValueError("Outer floor requires 64x64 P04 scores and validity")
-    if not (0 <= inner_radius_px < outer_radius_px):
-        raise ValueError("Invalid outer-background radial bounds")
-    y, x = np.indices(scores.shape, dtype=float)
-    r = np.hypot((x + 0.5) * 4 - 128.0, (y + 0.5) * 4 - 128.0)
-    ring = accepted & np.isfinite(scores) & (r >= inner_radius_px) & (r <= outer_radius_px)
-    values = np.sort(scores[ring])
-    if len(values) < min_patches:
-        return float("nan"), int(len(values))
-    quiet_count = max(min_patches, int(np.ceil(0.8 * len(values))))
-    quiet = values[:quiet_count]
-    median = float(np.median(quiet))
-    mad = float(np.median(np.abs(quiet - median)))
-    return median + k * 1.4826 * mad, int(len(values))
-
-
 def _outer_background_p95(
     scores: np.ndarray, accepted: np.ndarray, *,
     inner_radius_px: float = 88.0,
@@ -132,20 +93,6 @@ def _outer_background_p95(
     return float(np.percentile(values, 95)), int(len(values))
 
 
-def _expand_neighbors(grid: np.ndarray) -> np.ndarray:
-    from scipy.ndimage import maximum_filter
-    return maximum_filter(grid.astype(np.uint8), size=3, mode="constant").astype(bool)
-
-
-def _c0_hierarchy(flat: dict[int, np.ndarray]) -> dict[int, np.ndarray]:
-    # Historical Exp39 neighbor-margin=1 hierarchy (not C3 pure gating).
-    p16 = flat[16].copy()
-    allowed8 = np.repeat(np.repeat(_expand_neighbors(p16), 2, axis=0), 2, axis=1)
-    p08 = flat[8] & allowed8
-    allowed4 = np.repeat(np.repeat(_expand_neighbors(p08), 2, axis=0), 2, axis=1)
-    return {16: p16, 8: p08, 4: flat[4] & allowed4}
-
-
 def _pure_hierarchy(flat: dict[int, np.ndarray]) -> dict[int, np.ndarray]:
     p16 = flat[16].copy()
     p08 = flat[8] & np.repeat(np.repeat(p16, 2, axis=0), 2, axis=1)
@@ -153,12 +100,12 @@ def _pure_hierarchy(flat: dict[int, np.ndarray]) -> dict[int, np.ndarray]:
     return {16: p16, 8: p08, 4: p04}
 
 
-def run_detection(preprocessed_dir: str | Path, *, method: str = "c3",
+def run_detection(preprocessed_dir: str | Path, *, method: str = "d4",
                   denoiser: str = "gaussian", requested_date: str | None = None,
                   qc_max_active_fraction: float = .70,
                   min_floor_patches: int = 3,
                   t24_mad_multiplier: float = 3.0,
-                  floor_mode: str = "frame_median",
+                  floor_mode: str = "outer_p95",
                   outer_floor_k: float = 0.0,
                   outer_floor_inner_px: float = 88.0,
                   outer_floor_outer_px: float = 116.0,
@@ -166,36 +113,23 @@ def run_detection(preprocessed_dir: str | Path, *, method: str = "c3",
                   score_mode: str = "abs",
                   output_dir: str | Path | None = None,
                   evaluation_start_date: str | None = None) -> Path:
-    """Compute C0, C3 or D4 on saved RD, preserving C3 behavior.
-
-    D4 shares the C3 hierarchy and adds an absolute P04 score lower bound. All methods
-    process frames chronologically. Only previous frames enter T24.
-    """
+    """Compute D4 on saved RD. Only strictly earlier frames enter T24."""
     if score_mode not in {"abs", "positive"}:
         raise ValueError("score_mode must be abs or positive")
-    if method != "d4" and score_mode != "abs":
-        raise ValueError("positive score_mode is experimental and D4-only")
-    if method not in {"c0", "c3", "d4"}:
-        raise ValueError("Detector must be c0, c3 or d4")
-    if method == "d4":
-        if absolute_p04_floor is None or not np.isfinite(absolute_p04_floor) or absolute_p04_floor < 0:
-            raise ValueError("D4 requires finite nonnegative absolute_p04_floor")
-        if floor_mode != "outer_p95":
-            raise ValueError("D4 requires floor_mode=outer_p95")
-    elif absolute_p04_floor is not None:
-        raise ValueError("absolute_p04_floor is available only for D4")
+    if method != "d4":
+        raise ValueError("Only D4 is supported")
+    if absolute_p04_floor is None or not np.isfinite(absolute_p04_floor) or absolute_p04_floor < 0:
+        raise ValueError("D4 requires finite nonnegative absolute_p04_floor")
+    if floor_mode != "outer_p95":
+        raise ValueError("D4 requires floor_mode=outer_p95")
     if not 0 < qc_max_active_fraction <= 1:
         raise ValueError("QC active fraction must be within (0, 1]")
     if min_floor_patches < 1:
         raise ValueError("min_floor_patches must be positive")
     if not np.isfinite(t24_mad_multiplier) or t24_mad_multiplier < 0:
         raise ValueError("t24_mad_multiplier must be finite and nonnegative")
-    if floor_mode not in {"frame_median", "outer_background", "outer_background_mad", "outer_p95"}:
-        raise ValueError("Unknown floor_mode")
     if not np.isfinite(outer_floor_k) or outer_floor_k < 0:
         raise ValueError("outer_floor_k must be finite and nonnegative")
-    if floor_mode == "outer_background_mad" and outer_floor_k <= 0:
-        raise ValueError("outer_background_mad requires outer_floor_k > 0")
     if not (0 <= outer_floor_inner_px < outer_floor_outer_px <= 128):
         raise ValueError("Invalid outer floor annulus")
     folder = Path(preprocessed_dir).resolve()
@@ -263,12 +197,7 @@ def run_detection(preprocessed_dir: str | Path, *, method: str = "c3",
         # Status reflects observation validity; history is updated afterwards.
         if not has_data or not np.any(accepted[4]):
             status = "MISSING_DATA"
-        elif (method == "c0" and metadata.get("frozen_reference_pairs")
-              and (current.strftime("%Y%m%d") == "20101211"
-                   or (current - first_time).total_seconds() / 3600. < 23.9)):
-            status = "WARMUP"
-        elif (not (method == "c0" and metadata.get("frozen_reference_pairs"))
-              and (current - first_time).total_seconds() < 24 * 3600):
+        elif (current - first_time).total_seconds() < 24 * 3600:
             status = "WARMUP"
         elif not has_history:
             status = "NO_HISTORY"
@@ -280,41 +209,27 @@ def run_detection(preprocessed_dir: str | Path, *, method: str = "c3",
             if status == "VALID" else np.zeros(SHAPES[size], bool)
             for size in SCALES
         }
-        pre = _pure_hierarchy(flat) if method in ("c3", "d4") else _c0_hierarchy(flat)
+        pre = _pure_hierarchy(flat)
         denom = int(accepted[4].sum())
         active_fraction_pre = float((pre[4] & accepted[4]).sum() / denom) if denom else float("nan")
         floor = effective = float("nan")
         floor_bound = False
         floor_sample_count = 0
-        if method in ("c3", "d4") and status == "VALID":
+        if status == "VALID":
             if active_fraction_pre >= qc_max_active_fraction:
                 status = "GLOBAL_ACTIVATION"
             else:
-                valid_scores = scores[4][accepted[4]]
                 effective = float(thresholds[4])
-                if floor_mode == "outer_p95":
-                    floor, floor_sample_count = _outer_background_p95(
-                        scores[4], accepted[4],
-                        inner_radius_px=outer_floor_inner_px,
-                        outer_radius_px=outer_floor_outer_px,
-                        min_patches=min_floor_patches,
-                    )
-                elif floor_mode in ("outer_background", "outer_background_mad"):
-                    floor, floor_sample_count = _outer_background_floor(
-                        scores[4], accepted[4],
-                        inner_radius_px=outer_floor_inner_px,
-                        outer_radius_px=outer_floor_outer_px,
-                        min_patches=min_floor_patches,
-                        k=outer_floor_k if floor_mode == "outer_background_mad" else 0.0,
-                    )
-                elif len(valid_scores) >= min_floor_patches:
-                    floor = float(np.median(valid_scores))
-                    floor_sample_count = len(valid_scores)
+                floor, floor_sample_count = _outer_background_p95(
+                    scores[4], accepted[4],
+                    inner_radius_px=outer_floor_inner_px,
+                    outer_radius_px=outer_floor_outer_px,
+                    min_patches=min_floor_patches,
+                )
                 if np.isfinite(floor):
                     effective = max(effective, floor)
                     floor_bound = bool(floor > thresholds[4])
-                if method == "d4":
-                    effective = max(effective, float(absolute_p04_floor))
+                effective = max(effective, float(absolute_p04_floor))
                 pre[4] = accepted[4] & (scores[4] > effective) & np.repeat(
                     np.repeat(pre[8], 2, axis=0), 2, axis=1
                 )
@@ -340,8 +255,8 @@ def run_detection(preprocessed_dir: str | Path, *, method: str = "c3",
             "T24_p16": thresholds[16], "T24_p08": thresholds[8],
             "T24_p04": thresholds[4], "floor_p04": floor,
             "effective_threshold_p04": effective, "floor_bound_p04": floor_bound,
-            "floor_mode_p04": floor_mode if method in ("c3", "d4") else "none",
-            "outer_floor_k_p04": outer_floor_k if method in ("c3", "d4") and floor_mode == "outer_background_mad" else 0.0,
+            "floor_mode_p04": floor_mode,
+            "outer_floor_k_p04": 0.0,
             "floor_sample_count_p04": floor_sample_count,
             "frame_z_mean": mean, "frame_z_std": std,
             "n_active_p04": int(state.sum()) if status == "VALID" else "",
@@ -370,12 +285,12 @@ def run_detection(preprocessed_dir: str | Path, *, method: str = "c3",
         "frames": len(rows),
         "valid_requested_frames": sum(r["status"] == "VALID" and r["in_requested_date"] for r in rows),
         "warmup_frames": sum(r["status"] == "WARMUP" for r in rows),
-        "qc_max_active_fraction": qc_max_active_fraction if method in ("c3", "d4") else None,
-        "floor_mode": floor_mode if method in ("c3", "d4") else None,
-        "outer_floor_k": outer_floor_k if floor_mode == "outer_background_mad" and method in ("c3", "d4") else None,
-        "outer_floor_inner_px": outer_floor_inner_px if floor_mode in ("outer_background", "outer_background_mad", "outer_p95") and method in ("c3", "d4") else None,
-        "outer_floor_outer_px": outer_floor_outer_px if floor_mode in ("outer_background", "outer_background_mad", "outer_p95") and method in ("c3", "d4") else None,
-        **({"absolute_p04_floor": float(absolute_p04_floor)} if method == "d4" else {}),
+        "qc_max_active_fraction": qc_max_active_fraction,
+        "floor_mode": floor_mode,
+        "outer_floor_k": None,
+        "outer_floor_inner_px": outer_floor_inner_px,
+        "outer_floor_outer_px": outer_floor_outer_px,
+        "absolute_p04_floor": float(absolute_p04_floor),
         "history_rule": "strictly earlier observations within trailing 24h",
         "status": "DETECTION_READY_TRACKING_NOT_RUN",
     }, indent=2), encoding="utf-8")
