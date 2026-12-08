@@ -46,19 +46,7 @@ from cme_pipeline.utils.geometry import (
 from cme_pipeline.utils.io import compute_dict_hash
 
 
-@dataclass
-class ContestedAllocationRecord:
-    """Record of a contested component patch allocation event."""
-    pair_index: int
-    timestamp: str
-    comp_id: int
-    total_patches: int
-    track_id: int
-    prev_pa_width: float
-    quota_fraction: float
-    target_patches: int
-    allocated_patches: int
-    tracked_cpa: float
+from cme_pipeline.stages.tracking.common import ContestedAllocationRecord
 
 
 class PAWidthProportionalAdaptiveROITrackingStage(PipelineStage):

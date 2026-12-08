@@ -53,62 +53,7 @@ ROI_PADDING_DEG = 5.0
 MAX_MISSED_FRAMES = 3
 
 
-@dataclass
-class A4ComponentRecord:
-    """Record of an individual component owned by a track in a frame."""
-    pair_index: int
-    track_id: int
-    component_id: int
-    num_patches: int
-    cpa: float
-    r_front: float
-    r_min: float
-    do_cnt: int
-    adj_cnt: int
-    match_score: float
-    mask: np.ndarray
-    is_leading_front: bool = False
-
-
-@dataclass
-class A4TrackHistory:
-    """History entry for a multi-component track at a specific time step."""
-    pair_index: int
-    timestamp: datetime
-    state: str  # OBSERVED or PREDICTED_ONLY
-    union_mask: np.ndarray
-    central_pa: float
-    tracked_cpa: float
-    num_components: int
-    total_patches: int
-    leading_front_radius: float
-    leading_front_state: str  # OBSERVED or PREDICTED
-    leading_front_comp_id: int
-    components: List[A4ComponentRecord] = field(default_factory=list)
-
-
-@dataclass
-class MultiComponentDecisionRecord:
-    """Record of a component matching evaluation."""
-    pair_index: int
-    timestamp: str
-    track_id: int
-    candidate_comp_id: int
-    num_patches: int
-    front_radius: float
-    radial_min: float
-    cpa: float
-    direct_overlap_patches: int
-    adjacent_overlap_patches: int
-    overlap_score: float
-    cpa_diff_deg: float
-    angular_score: float
-    radial_displacement: float
-    kinematic_score: float
-    front_bonus: float
-    total_match_score: float
-    is_accepted: bool
-    rejection_reason: str
+from cme_pipeline.stages.tracking.common import A4ComponentRecord, A4TrackHistory, MultiComponentDecisionRecord, asdict_rec
 
 
 class MultiComponentAdaptiveROITrackingStage(PipelineStage):

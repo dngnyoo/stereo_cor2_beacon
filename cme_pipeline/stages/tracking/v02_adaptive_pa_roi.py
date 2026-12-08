@@ -43,44 +43,7 @@ ROI_PADDING_DEG = 5.0
 MAX_MISSED_FRAMES = 3
 
 
-@dataclass
-class HTMRecord:
-    """Radial activity profile and kinematic metrics for a single frame."""
-    pair_index: int
-    timestamp: datetime
-    raw_radial_activity: np.ndarray        # Histogram of active patches in PA ROI
-    accepted_connected_patches: np.ndarray # Histogram of 8-connected patches
-    assigned_track_components: np.ndarray  # Histogram of final owned patches
-    observed_radial_front_px: float       # Max radius of observed patches
-    observed_radial_min_px: float         # Min radius of observed patches
-    temporal_continuity_score: float      # Overlap / kinematic continuity
-
-
-@dataclass
-class AdaptiveTrack:
-    """Adaptive PA-ROI Track object with full lifecycle and HTM history."""
-    track_id: int
-    birth_pair_id: int
-    birth_time: datetime
-    birth_r_min_px: float
-    is_anchor: bool
-
-    # Immutable Birth Geometry
-    original_birth_pa: float          # Direction of min-radius solar root patch (Immutable)
-    original_birth_cpa: float         # Central PA of seed component at birth (Immutable)
-    initial_angular_extent: float     # Initial angular span (deg)
-    initial_birth_roi: Tuple[float, float] # (center_pa, half_width_deg)
-
-    # Dynamic / Adaptive State
-    adaptive_active_roi: Tuple[float, float] # (center_pa, half_width_deg)
-    tracked_cpa: float                # EMA smoothed CPA (alpha=0.1)
-    observed_cpa: float               # Instantaneous CPA of current observed component
-
-    # History
-    history: List[Dict[str, Any]] = field(default_factory=list)
-    htm_history: List[HTMRecord] = field(default_factory=list)
-    missed: int = 0
-    terminated: bool = False
+from cme_pipeline.stages.tracking.common import AdaptiveTrack, HTMRecord
 
 
 @dataclass
@@ -98,12 +61,7 @@ class PatchConflictRecord:
     status: str  # RESOLVED or AMBIGUOUS
 
 
-def compute_radial_histogram(radii: np.ndarray, bins: np.ndarray) -> np.ndarray:
-    """Computes histogram of radial positions along radial bins."""
-    if len(radii) == 0:
-        return np.zeros(len(bins) - 1, dtype=int)
-    counts, _ = np.histogram(radii, bins=bins)
-    return counts
+from cme_pipeline.stages.tracking.common import compute_radial_histogram
 
 
 class BirthSeededAdaptiveROITrackingStage(PipelineStage):

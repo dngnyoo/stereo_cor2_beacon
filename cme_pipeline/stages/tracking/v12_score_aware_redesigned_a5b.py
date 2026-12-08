@@ -45,18 +45,18 @@ from cme_pipeline.stages.tracking.a5b_nr_scoring import (
 )
 from cme_pipeline.stages.tracking.adapter import adapt_tracking_output
 from cme_pipeline.stages.tracking.registry import resolve_and_validate_tracking_parameters
-from cme_pipeline.stages.tracking.v02_adaptive_pa_roi import (
+from cme_pipeline.stages.tracking.common import (
     AdaptiveTrack,
     HTMRecord,
     compute_radial_histogram,
 )
-from cme_pipeline.stages.tracking.v05_multi_component import (
+from cme_pipeline.stages.tracking.common import (
     A4ComponentRecord,
     A4TrackHistory,
     MultiComponentDecisionRecord,
     STRUCT_8,
 )
-from cme_pipeline.stages.tracking.v06_pa_width_proportional import ContestedAllocationRecord
+from cme_pipeline.stages.tracking.common import ContestedAllocationRecord
 from cme_pipeline.utils.geometry import circular_mean_deg, minimal_circular_enclosing_arc
 from cme_pipeline.utils.io import compute_dict_hash
 

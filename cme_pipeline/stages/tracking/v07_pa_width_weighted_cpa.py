@@ -25,12 +25,12 @@ from cme_pipeline.core.stage import DetectionOutput, GeometryContext, PipelineSt
 from cme_pipeline.stages.detection.frozen_detection import load_frozen_detection_inputs
 from cme_pipeline.stages.tracking.adapter import adapt_tracking_output
 from cme_pipeline.stages.tracking.registry import resolve_and_validate_tracking_parameters
-from cme_pipeline.stages.tracking.v02_adaptive_pa_roi import (
+from cme_pipeline.stages.tracking.common import (
     AdaptiveTrack,
     HTMRecord,
     compute_radial_histogram,
 )
-from cme_pipeline.stages.tracking.v05_multi_component import (
+from cme_pipeline.stages.tracking.common import (
     A4ComponentRecord,
     A4TrackHistory,
     MultiComponentDecisionRecord,
