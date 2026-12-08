@@ -23,6 +23,7 @@ class TestIndependentGateAndRecovery(unittest.TestCase):
             ctx = SimpleNamespace(
                 stages_dir=p / "stages", tables_dir=p / "tables",
                 arrays_dir=p / "arrays", info=lambda _: None,
+                write_legacy_stage_outputs=True,
             )
             own = np.zeros((3, 64, 64), dtype=np.int32)
             own[:, 10, 10] = 1
