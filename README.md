@@ -124,4 +124,4 @@ Large-period runs and all-frame rendering can consume substantial disk space and
 - [Historical C0/E1 README](docs/LEGACY_C0_E1_README.md)
 - [Integrated legacy C0/E1 pipeline](docs/INTEGRATED_C0_E1_PIPELINE.md)
 
-Legacy `run` and `run-data` workflows are retained for historical experiments; they are not the canonical E12 workflow.
+The public CLI uses the canonical nine-stage workflow. Historical research commands are available in the repository's earlier Git revisions.

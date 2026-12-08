@@ -1,43 +1,10 @@
-"""Safe CLI and orchestration contract tests (no FITS/network required)."""
+"""Historical execution helper tests (no FITS/network required)."""
 from __future__ import annotations
 
-import sys
-from unittest.mock import patch
 
 import pytest
 
-from cme_pipeline.__main__ import parse_args
 from cme_pipeline.live_full_pipeline import run_live_full
-
-
-def _args(*tail):
-    with patch.object(sys, "argv", ["python -m cme_pipeline", "run-data", *tail]):
-        return parse_args()
-
-
-def test_run_data_parses_existing_detection():
-    args = _args("--config", "configs/baseline_rule_b.yaml",
-                 "--date", "20101212", "--run-name", "test_run",
-                 "--detection-dir", "/tmp/detect", "--frozen-regression")
-    assert args.command == "run-data"
-    assert args.detection_dir == "/tmp/detect"
-    assert args.frozen_regression is True
-
-
-def test_run_data_accepts_full_raw_local_path():
-    args = _args("--config", "configs/baseline_rule_b.yaml",
-                 "--date", "20240512", "--run-name", "test_run",
-                 "--source", "local", "--input-dir", "/tmp/fits",
-                 "--phase-sec", "1434")
-    assert args.source == "local"
-    assert args.phase_sec == 1434.0
-    assert not args.frozen_regression
-
-
-def test_run_data_requires_one_input_source():
-    with pytest.raises(SystemExit):
-        _args("--config", "configs/baseline_rule_b.yaml",
-              "--date", "20101212", "--run-name", "test_run")
 
 
 def test_frozen_selection_rejected_for_other_dates():
@@ -68,13 +35,6 @@ def test_historical_validation_only_runs_in_explicit_frozen_mode():
         assert [stage.name for stage in selected][-1] == "products"
         assert len(selected) == 7
     assert [s.name for s in select_live_stages(stages, frozen_regression=True)][-1] == "validation"
-
-
-def test_run_data_accepts_resume_flag():
-    args = _args("--config", "configs/baseline_rule_b.yaml",
-                 "--date", "20101212", "--run-name", "retry",
-                 "--source", "download", "--resume")
-    assert args.resume is True
 
 
 def test_resume_provenance_guard_and_completion(tmp_path):

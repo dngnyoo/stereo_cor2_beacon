@@ -3,14 +3,11 @@ from __future__ import annotations
 
 import csv
 import json
-import sys
-from unittest.mock import patch
 
 import numpy as np
 import pytest
 from PIL import Image
 
-from cme_pipeline.__main__ import parse_args
 from cme_pipeline.rd_diagnostics import save_rd_diagnostics
 
 
@@ -75,18 +72,3 @@ def test_bad_date_and_missing_frames(tmp_path):
         save_rd_diagnostics(root, max_frames=0)
 
 
-def test_cli_parse_opt_in_modes():
-    with patch.object(sys, "argv", [
-        "cme_pipeline", "prepare-data", "--date", "20240509",
-        "--source", "local", "--input-dir", "/tmp/fits",
-        "--preprocess", "--visualize-rd", "--rd-all-frames",
-    ]):
-        args = parse_args()
-    assert args.visualize_rd and args.rd_all_frames
-    with patch.object(sys, "argv", [
-        "cme_pipeline", "visualize-rd",
-        "--preprocessed-dir", "/tmp/preprocessed", "--max-frames", "4",
-    ]):
-        args = parse_args()
-    assert args.command == "visualize-rd"
-    assert args.max_frames == 4
