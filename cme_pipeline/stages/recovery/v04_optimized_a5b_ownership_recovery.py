@@ -31,6 +31,12 @@ from cme_pipeline.core.stage import PipelineStage, RecoveryOutput, TrackingOutpu
 from cme_pipeline.utils.geometry import circular_diff_deg, minimal_circular_enclosing_arc
 from cme_pipeline.utils.io import compute_dict_hash
 
+from cme_pipeline.stages.recovery.v03_a5b_ownership_recovery import (
+    _compute_radial_gate,
+    _resolve_a5b_track_state,
+    resolve_effective_min_pa_width_deg,
+)
+
 STRUCT_8 = np.ones((3, 3), dtype=bool)
 
 
@@ -49,68 +55,6 @@ class A5bOwnershipRecoveryResult:
     track_frame_records: List[Dict[str, Any]]
     contested_records: List[Dict[str, Any]]
     profile_seconds: Dict[str, float]
-
-
-def _resolve_a5b_track_state(
-    tid: int,
-    p_idx: int,
-    s_row: pd.Series,
-    all_obs_states: pd.DataFrame,
-    pair_to_fidx: Dict[int, int],
-    track_ownership_all: np.ndarray,
-    patch_pa: np.ndarray,
-    min_pa_width_deg: float,
-) -> Tuple[float, float, float, bool]:
-    """Resolve Step-3 causal A5b tracked_cpa and previous observed PA width."""
-    prev_obs = all_obs_states[
-        (all_obs_states["track_id"] == tid) & (all_obs_states["pair_index"] < p_idx)
-    ].sort_values("pair_index")
-
-    if len(prev_obs) > 0:
-        last_row = prev_obs.iloc[-1]
-        last_p = int(last_row["pair_index"])
-        last_f = pair_to_fidx[last_p]
-        tracked_cpa = float(last_row["tracked_cpa"])
-        prev_mask = track_ownership_all[last_f] == tid
-        if prev_mask.sum() > 0:
-            arc = minimal_circular_enclosing_arc(patch_pa[prev_mask], margin_deg=0.0)
-            prev_width = float(arc["arc_span"])
-            eff_width = max(prev_width, float(min_pa_width_deg))
-            return tracked_cpa, prev_width, eff_width, False
-        return tracked_cpa, 0.0, float(min_pa_width_deg), True
-
-    # First observation of this Track: no previous observed mask; use min_pa_width_deg fallback.
-    return float(s_row["tracked_cpa"]), 0.0, float(min_pa_width_deg), True
-
-
-def _compute_radial_gate(
-    tid: int,
-    p_idx: int,
-    s_row: pd.Series,
-    sub_states: pd.DataFrame,
-    occulter_inner_radius_px: float,
-    radial_window_px: float,
-) -> Tuple[float, float]:
-    """Compute canonical Option B radial gate [r_gate_min, r_gate_max]."""
-    rf_col = "radial_front" if "radial_front" in s_row else "front_radius"
-    curr_rf = float(s_row[rf_col])
-    prev_s = sub_states[
-        (sub_states["track_id"] == tid) & (sub_states["pair_index"] < p_idx)
-    ].sort_values("pair_index")
-
-    if len(prev_s) >= 2:
-        p1 = prev_s.iloc[-1]
-        p0 = prev_s.iloc[-2]
-        dt_obs = float(p1["pair_index"] - p0["pair_index"]) * 0.5
-        v_obs = (float(p1[rf_col]) - float(p0[rf_col])) / max(dt_obs, 0.1)
-        dt_curr = float(p_idx - p1["pair_index"]) * 0.5
-        exp_rf = float(p1[rf_col]) + max(0.0, v_obs) * dt_curr
-    elif len(prev_s) == 1:
-        exp_rf = float(prev_s.iloc[-1][rf_col])
-    else:
-        exp_rf = curr_rf
-
-    return float(occulter_inner_radius_px), float(exp_rf + radial_window_px)
 
 
 def run_optimized_a5b_ownership_recovery_for_tracks(
@@ -393,19 +337,6 @@ def run_optimized_a5b_ownership_recovery_for_tracks(
         contested_records=contested_records,
         profile_seconds=profile,
     )
-
-
-def resolve_effective_min_pa_width_deg(
-    tracking_output: TrackingOutput, config: PipelineConfig
-) -> float:
-    """Resolve effective A5b minimum PA width parameter without silent mismatch."""
-    rec_val = getattr(config.recovery, "min_pa_width_deg", None)
-    if rec_val is not None:
-        return float(rec_val)
-    tr_params = getattr(tracking_output, "tracking_parameters", None) or {}
-    if "min_pa_width_deg" in tr_params:
-        return float(tr_params["min_pa_width_deg"])
-    return float(getattr(config.tracking, "min_pa_width_deg", 8.0))
 
 
 class OptimizedA5bOwnershipPARecoveryRunner:
