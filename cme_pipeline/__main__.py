@@ -5,7 +5,7 @@ Usage:
   python -m cme_pipeline run --config configs/default.yaml
   python -m cme_pipeline visualize runs/cor2_demo
 
-Historical run, run-data and research subcommands remain available.
+Historical run-data and research subcommands remain available.
 """
 
 from __future__ import annotations
@@ -15,7 +15,6 @@ import sys
 from pathlib import Path
 
 from cme_pipeline.core.config import PipelineConfig
-from cme_pipeline.core.pipeline import Pipeline
 
 
 def parse_args() -> argparse.Namespace:
@@ -102,27 +101,6 @@ def parse_args() -> argparse.Namespace:
     family_viz.add_argument("--mode", choices=("diagnostic", "all"), default="diagnostic")
     family_viz.add_argument("--output-dir", default=None,
                             help="Fresh directory; default <run-root>/visualizations")
-
-    # 'run' subcommand
-    run_parser = subparsers.add_parser("run-legacy", help="Legacy research workflow: execute or resume from a stage.")
-    run_parser.add_argument(
-        "--config",
-        "-c",
-        type=str,
-        required=True,
-        help="Path to YAML configuration file (e.g. configs/baseline_rule_b.yaml).",
-    )
-    run_parser.add_argument(
-        "--from-stage",
-        type=str,
-        default=None,
-        help="Re-execute pipeline starting from specified stage (e.g. association, size_gate).",
-    )
-    run_parser.add_argument(
-        "--force",
-        action="store_true",
-        help="Force re-execution of all stages, ignoring cache.",
-    )
 
     # 'prepare-data' subcommand: input acquisition and provenance inventory.
     # Does NOT imply raw FITS have already been calibrated or detected.
@@ -300,16 +278,6 @@ def parse_args() -> argparse.Namespace:
     full_parser.add_argument(
         "--frozen-regression", action="store_true",
         help="Opt in to 20101212 60-pair fixture and frozen E1 numerical checks."
-    )
-
-    # 'status' subcommand
-    status_parser = subparsers.add_parser("status", help="Show pipeline stage cache status.")
-    status_parser.add_argument(
-        "--config",
-        "-c",
-        type=str,
-        required=True,
-        help="Path to YAML configuration file.",
     )
 
     return parser.parse_args()
@@ -766,26 +734,6 @@ def main() -> None:
             viz = save_tracking_diagnostics(ctx.run_dir, date=date)
             print(f"Standard tracking PNGs: {viz}")
         return
-
-    config_path = Path(args.config)
-    if not config_path.is_file():
-        print(f"Error: Config file not found: {config_path}", file=sys.stderr)
-        sys.exit(1)
-
-    config = PipelineConfig.from_yaml(config_path)
-
-    if args.command == "run-legacy":
-        if args.force:
-            config.force_rerun = True
-        pipeline = Pipeline(config)
-        result = pipeline.run(from_stage=args.from_stage)
-        if result["status"] != "SUCCESS":
-            sys.exit(1)
-
-    elif args.command == "status":
-        pipeline = Pipeline(config)
-        pipeline.status()
-
 
 if __name__ == "__main__":
     main()
