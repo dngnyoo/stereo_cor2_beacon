@@ -6,6 +6,7 @@ repo_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(repo_root))
 
 import unittest
+from frozen_detection_fixture import load_frozen_detection_inputs
 import numpy as np
 import pandas as pd
 
@@ -24,7 +25,7 @@ class TestA5bTracking(unittest.TestCase):
         cls.cfg_a5b = PipelineConfig()
         cls.cfg_a5b.tracking.method = "a5b"
         cls.a5b_stage = PAWidthWeightedCPAAdaptiveROITrackingStage()
-        cls.a5b_out = cls.a5b_stage.run(None, cls.cfg_a5b, cls.ctx)
+        cls.a5b_out = cls.a5b_stage.run(load_frozen_detection_inputs(cls.cfg_a5b, cls.ctx), cls.cfg_a5b, cls.ctx)
 
     def test_1_circular_pa_width_wraparound(self):
         """Verify minimal circular enclosing arc spans correctly across 0°/360°."""

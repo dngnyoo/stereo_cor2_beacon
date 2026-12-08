@@ -1,6 +1,7 @@
 """Unit tests for Experiment 07: A5b End-to-End CME Segmentation Pipeline & Compatibility Adapter."""
 
 import unittest
+from frozen_detection_fixture import load_frozen_detection_inputs
 import warnings
 from pathlib import Path
 import numpy as np
@@ -22,7 +23,7 @@ class TestA5bEndToEnd(unittest.TestCase):
     def test_a5b_adapter_contract_integrity(self):
         """Verify canonical adapter preserves component/track separation and populates required downstream fields."""
         stage = PAWidthWeightedCPAAdaptiveROITrackingStage()
-        raw_out = stage.run(None, self.cfg, self.ctx)
+        raw_out = stage.run(load_frozen_detection_inputs(self.cfg, self.ctx), self.cfg, self.ctx)
         adapted_out = adapt_tracking_output(raw_out)
 
         df = adapted_out.track_states_df
@@ -42,7 +43,7 @@ class TestA5bEndToEnd(unittest.TestCase):
     def test_legacy_a5b_wrapper_backwards_compatibility(self):
         """Verify legacy adapt_a5b_tracking_output preserves Exp 07 runner backwards compatibility cleanly."""
         stage = PAWidthWeightedCPAAdaptiveROITrackingStage()
-        raw_out = stage.run(None, self.cfg, self.ctx)
+        raw_out = stage.run(load_frozen_detection_inputs(self.cfg, self.ctx), self.cfg, self.ctx)
         with warnings.catch_warnings(record=True):
             warnings.simplefilter("always")
             legacy_out = adapt_a5b_tracking_output(raw_out)
@@ -53,13 +54,13 @@ class TestA5bEndToEnd(unittest.TestCase):
     def test_a5b_track_count_is_21_under_default_config(self):
         """Verify A5b track count across full 32 frames is 21 under default outward_gate=False (Exp 06 parity)."""
         stage = PAWidthWeightedCPAAdaptiveROITrackingStage()
-        raw_out = stage.run(None, self.cfg, self.ctx)
+        raw_out = stage.run(load_frozen_detection_inputs(self.cfg, self.ctx), self.cfg, self.ctx)
         self.assertEqual(raw_out.total_tracks, 21, "A5b default outward_gate=False must converge to 21 tracks")
 
     def test_predicted_only_tracks_have_zero_patches(self):
         """Verify that tracks in PREDICTED_ONLY state contribute 0 observed ownership patches."""
         stage = PAWidthWeightedCPAAdaptiveROITrackingStage()
-        raw_out = stage.run(None, self.cfg, self.ctx)
+        raw_out = stage.run(load_frozen_detection_inputs(self.cfg, self.ctx), self.cfg, self.ctx)
         own = raw_out.track_ownership_masks
         man_df = raw_out.manifest_df
         df = raw_out.track_states_df

@@ -1,12 +1,4 @@
-"""Frozen Preprocessing & Hierarchical Detection Input Provider (2010-12-12 Benchmark).
-
-Isolates shared preprocessing, WCS geometry, Gaussian background estimation,
-thresholds, and raw 8-connected hierarchical detection inputs so that E1, A3, A4,
-A5b, and future tracking methods all receive the exact same frozen detection state
-without redundant FITS/NPY reloads or E1 track table parsing.
-
-Note: Does not touch 1M Preprocessing/Detection Survey or Global Activation QC code.
-"""
+"""Explicit frozen 2010-12-12 detection fixture for tracker regression tests."""
 
 from __future__ import annotations
 

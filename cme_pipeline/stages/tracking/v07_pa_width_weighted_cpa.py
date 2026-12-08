@@ -22,7 +22,6 @@ from scipy.ndimage import label, binary_dilation
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.context import PipelineContext
 from cme_pipeline.core.stage import DetectionOutput, GeometryContext, PipelineStage, TrackingOutput
-from cme_pipeline.stages.detection.frozen_detection import load_frozen_detection_inputs
 from cme_pipeline.stages.tracking.adapter import adapt_tracking_output
 from cme_pipeline.stages.tracking.registry import resolve_and_validate_tracking_parameters
 from cme_pipeline.stages.tracking.common import (
@@ -73,11 +72,9 @@ class PAWidthWeightedCPAAdaptiveROITrackingStage(PipelineStage):
         effective_params = resolve_and_validate_tracking_parameters("a5b", config.tracking)
         context.info("Running PAWidthWeightedCPAAdaptiveROITrackingStage (A5b Tracking)...")
 
-        # 1. Shared Frozen Preprocessing & Hierarchical Detection Inputs
-        if isinstance(inputs, DetectionOutput):
-            det_out = inputs
-        else:
-            det_out = load_frozen_detection_inputs(config, context)
+        if not isinstance(inputs, DetectionOutput):
+            raise TypeError("Tracking requires explicit DetectionOutput")
+        det_out = inputs
 
         geom = det_out.geometry
         patch_pa = geom.patch_pa

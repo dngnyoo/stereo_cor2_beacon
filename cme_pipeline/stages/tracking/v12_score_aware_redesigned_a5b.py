@@ -34,7 +34,6 @@ from scipy.ndimage import binary_dilation, label
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.context import PipelineContext
 from cme_pipeline.core.stage import DetectionOutput, PipelineStage, TrackingOutput
-from cme_pipeline.stages.detection.frozen_detection import load_frozen_detection_inputs
 from cme_pipeline.stages.tracking.a5b_nr_scoring import (
     circular_diff_deg,
     compute_angular_consistency,
@@ -84,13 +83,15 @@ class PAWidthWeightedCPAScoreAwareTrackingStage(PipelineStage):
         effective_params = resolve_and_validate_tracking_parameters("a5b_nr2", config.tracking)
         context.info("Running PAWidthWeightedCPAScoreAwareTrackingStage (A5b-NR2 Score-Aware Tracking)...")
 
-        # 1. Shared Frozen Preprocessing & Hierarchical Detection Inputs
+        # Require explicit detection inputs; never load historical data implicitly.
         if isinstance(inputs, DetectionOutput):
             det_out = inputs
         elif isinstance(inputs, dict) and "detection" in inputs:
             det_out = inputs["detection"]
         else:
-            det_out = load_frozen_detection_inputs(config, context)
+            raise TypeError("Tracking requires explicit DetectionOutput")
+        if not isinstance(det_out, DetectionOutput):
+            raise TypeError("Tracking requires explicit DetectionOutput")
 
         geom = det_out.geometry
         patch_pa = geom.patch_pa

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from frozen_detection_fixture import load_frozen_detection_inputs
 import numpy as np
 
 from cme_pipeline.core.config import PipelineConfig
@@ -18,7 +19,7 @@ class TestA5bNR2TrackingStage(unittest.TestCase):
         cls.cfg.tracking.method = "a5b_nr2"
         cls.ctx = PipelineContext(cls.cfg)
         stage = PAWidthWeightedCPAScoreAwareTrackingStage()
-        cls.raw_out = stage.run(None, cls.cfg, cls.ctx)
+        cls.raw_out = stage.run(load_frozen_detection_inputs(cls.cfg, cls.ctx), cls.cfg, cls.ctx)
         cls.adapted_out = adapt_tracking_output(cls.raw_out)
 
     def test_stage_output_contract(self):
@@ -52,3 +53,15 @@ class TestA5bNR2TrackingStage(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_tracking_rejects_implicit_detection(tmp_path):
+    import pytest
+    from cme_pipeline.stages.tracking.v07_pa_width_weighted_cpa import PAWidthWeightedCPAAdaptiveROITrackingStage
+    from cme_pipeline.stages.tracking.v12_score_aware_redesigned_a5b import PAWidthWeightedCPAScoreAwareTrackingStage
+    from types import SimpleNamespace
+    cfg = PipelineConfig()
+    ctx = SimpleNamespace(info=lambda message: None)
+    for stage in (PAWidthWeightedCPAAdaptiveROITrackingStage(), PAWidthWeightedCPAScoreAwareTrackingStage()):
+        with pytest.raises(TypeError, match="explicit DetectionOutput"):
+            stage.run(None, cfg, ctx)
