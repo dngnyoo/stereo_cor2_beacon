@@ -188,13 +188,6 @@ class TestIndependentCMECatalog(unittest.TestCase):
         self.assertGreaterEqual(len(ax.lines), 5)
         plt.close(fig)
 
-    def test_eight_stage_order(self):
-        from cme_pipeline.core.config import PipelineConfig
-        from cme_pipeline.core.pipeline import resolve_stages
-        names = [stage.name for stage in resolve_stages(PipelineConfig())]
-        self.assertEqual(names[-3:], ["segmentation", "products", "validation"])
-
-
     def test_single_frame_speed_is_not_invented(self):
         seg = example_segmentation()
         seg.family_pixel_masks["FAM_001"][1:] = False

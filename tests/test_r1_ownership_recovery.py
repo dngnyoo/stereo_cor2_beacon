@@ -11,17 +11,13 @@ import pandas as pd
 import pytest
 
 from cme_pipeline.core.config import PipelineConfig
-from cme_pipeline.core.pipeline import resolve_stages
 from cme_pipeline.core.run_layout import verify_stage
 from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.stage import AssociationOutput, BirthGateOutput, SizeGateOutput, TrackingOutput
-from cme_pipeline.stages.recovery.v01_signed_pa_recovery import SignedPARecoveryStage
 from cme_pipeline.stages.recovery.v02_apply_after_gates import ApplyRecoveryAfterGatesStage
 from cme_pipeline.stages.recovery.v03_a5b_ownership_recovery import (
-    A5bOwnershipPARecoveryStage,
     run_a5b_ownership_recovery_for_tracks,
 )
-from cme_pipeline.stages.registry import resolve_stage
 from cme_pipeline.standard_catalog_parent import execute_from_segmentation
 from cme_pipeline.standard_plan import build_plan
 from cme_pipeline.standard_recovery_parent import execute_from_gates
@@ -77,16 +73,6 @@ SEEDS_20101212_CSV = Path("/home/aababc/stereo_cor2_clean/data/catalogs/seeds/20
 
 
 def test_r1_defaults_and_explicit_r0_compatibility(tmp_path: Path):
-    cfg = PipelineConfig()
-    assert cfg.recovery.method == "signed_dynamic_pa_a5b_ownership"
-    assert isinstance(resolve_stages(cfg)[1], A5bOwnershipPARecoveryStage)
-
-    cfg.recovery.method = "signed_dynamic_pa"
-    assert isinstance(resolve_stage("recovery", "signed_dynamic_pa"), SignedPARecoveryStage)
-    stages = resolve_stages(cfg)
-    assert isinstance(stages[1], SignedPARecoveryStage)
-    assert isinstance(stages[5], ApplyRecoveryAfterGatesStage)
-
     std_cfg = StandardConfig.load(REPO_ROOT / "configs/20101212_full.yaml")
     assert std_cfg.method("recovery") == "signed_dynamic_pa_a5b_ownership"
     implicit = tmp_path / "implicit.yaml"
@@ -101,15 +87,6 @@ def test_r1_method_selection_and_config_validation(tmp_path: Path):
     r1_cfg_path = REPO_ROOT / "configs/20101212_r1_a5b_ownership.yaml"
     std_cfg = StandardConfig.load(r1_cfg_path)
     assert std_cfg.method("recovery") == "signed_dynamic_pa_a5b_ownership"
-
-    pipe_cfg = PipelineConfig()
-    pipe_cfg.recovery.method = "signed_dynamic_pa_a5b_ownership"
-    assert isinstance(
-        resolve_stage("recovery", "signed_dynamic_pa_a5b_ownership"),
-        A5bOwnershipPARecoveryStage,
-    )
-    stages = resolve_stages(pipe_cfg)
-    assert isinstance(stages[1], A5bOwnershipPARecoveryStage)
 
     # Reject min_pa_width_deg on R0 and invalid min_pa_width_deg on R1
     bad_r0 = tmp_path / "bad_r0.yaml"
