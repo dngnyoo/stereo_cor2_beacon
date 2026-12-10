@@ -14,8 +14,12 @@ def test_calibration_assets_present():
     assert (ROOT / "Calibration/backgrounds/monthly_min/a").is_dir()
 
 
-def test_background_directory_configuration():
-    code = (ROOT / "preprocessing/common_utils.py").read_text()
-    assert 'PROJECT_ROOT / "Calibration" / "backgrounds"' in code
-    assert '"bkg_base": BKG_BASE_DIR' in code
-    assert '"cal_dir": CAL_DIR' in code
+def test_official_mask_configuration():
+    from cme_pipeline.north_up_preprocessing import (
+        COR2A_MASK_SHA256, load_cor2_mask,
+    )
+
+    data, path, digest = load_cor2_mask()
+    assert path == (ROOT / "Calibration/cor2A_mask.fts").resolve()
+    assert data.shape == (2048, 2048)
+    assert digest == COR2A_MASK_SHA256

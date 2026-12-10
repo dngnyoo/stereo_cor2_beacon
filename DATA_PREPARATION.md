@@ -282,11 +282,11 @@ publication. Original Frozen 2010 benchmark remains unchanged.
 
 | Existing component | What it actually does | Gap before new-date detection |
 | --- | --- | --- |
-| `preprocessing/download.py` | Downloads separate Beacon/science image and sequence archive products for a hard-coded date / interactive prompt | Reusable API, strict date handling, explicit product selection and provenance |
-| `preprocessing/1_beacon_gcs.py` | Raw Beacon image Z-score RD | Not scientifically equivalent to frozen 2010 north-up RD DNs |
-| `preprocessing/2_beacon_cmad.py` | Sequence L1 / CMAD pB synthesis + Z-score RD | Depends on background/calibration availability; groups every three sorted FITS without independent polarization/time checks |
-| `preprocessing/3_science_hv.py` | Science raw trim + exposure-normalized simple running difference | Not the frozen calibration/geometry process |
-| `preprocessing/4_science_cmad.py` | Science sequence pB / CMAD + Z-score RD | Same calibration, polarization grouping and alignment concerns |
+| Historical `preprocessing/download.py` | Downloads separate Beacon/science image and sequence archive products for a hard-coded date / interactive prompt | Reusable API, strict date handling, explicit product selection and provenance |
+| Historical `preprocessing/1_beacon_gcs.py` | Raw Beacon image Z-score RD | Not scientifically equivalent to frozen 2010 north-up RD DNs |
+| Historical `preprocessing/2_beacon_cmad.py` | Sequence L1 / CMAD pB synthesis + Z-score RD | Depends on background/calibration availability; groups every three sorted FITS without independent polarization/time checks |
+| Historical `preprocessing/3_science_hv.py` | Science raw trim + exposure-normalized simple running difference | Not the frozen calibration/geometry process |
+| Historical `preprocessing/4_science_cmad.py` | Science sequence pB / CMAD + Z-score RD | Same calibration, polarization grouping and alignment concerns |
 | `cme_pipeline/stages/detection/frozen_detection.py` | Loads 2010-12-12 north-up `RD_DNs.npy`, valid masks, thresholds, and precomputed patch grids/labels | Hardcoded 2010 paths; does **not** generate detector inputs from raw data |
 | `feature/c3-detection-stage` | Pure per-frame QC-first 16/8/4 gating and 8-connected components | No FITS loading, multiscale P95 scoring, causal T24 history, or dataset adapter |
 | `cme_pipeline/stages/tracking/v01_baseline_tracking.py` | E1 tracking uses **frozen precomputed track-state CSV** | Cannot be used to track previously unseen observations |
