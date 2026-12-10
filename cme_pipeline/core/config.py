@@ -73,23 +73,7 @@ class RecoveryConfig:
 
 @dataclass
 class AssociationConfig:
-    method: str = "pure_do"
-    parameters: Dict[str, Any] = field(default_factory=dict)
-    do_threshold: float = 0.05
-    prevent_auto_merger: bool = True
-    direction_threshold_deg: float = 45.0
-    use_birth_direction: bool = False
-    enforce_anchor_separation: bool = True
-
-    def __post_init__(self) -> None:
-        if self.parameters is None:
-            self.parameters = {}
-        elif not isinstance(self.parameters, dict):
-            raise ValueError(f"association.parameters must be a dict, got {type(self.parameters).__name__}")
-        self.parameters = dict(self.parameters)
-        for k, val in self.parameters.items():
-            if hasattr(self, k) and k != "parameters":
-                setattr(self, k, val)
+    method: str = "identity"
 
 
 @dataclass
@@ -180,15 +164,6 @@ class PipelineConfig:
             elif k == "recovery" and isinstance(v, dict):
                 cfg.recovery = RecoveryConfig(**v)
             elif k == "association" and isinstance(v, dict):
-                params = v.get("parameters") or {}
-                if not isinstance(params, dict):
-                    raise ValueError(f"association.parameters must be a dict, got {type(params).__name__}")
-                for pk, pval in params.items():
-                    if pk in v and pk != "parameters" and v[pk] != pval:
-                        raise ValueError(
-                            f"Conflicting values for association parameter '{pk}': "
-                            f"top-level={v[pk]!r} vs parameters={pval!r}"
-                        )
                 cfg.association = AssociationConfig(**v)
             elif k == "birth_gate" and isinstance(v, dict):
                 cfg.birth_gate = BirthGateConfig(**v)
