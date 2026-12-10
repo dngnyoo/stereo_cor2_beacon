@@ -1,115 +1,90 @@
 # Quick Start
 
-## Install
+Run the STEREO-A COR2 pipeline from raw FITS to CME segmentation and catalog products.
 
-Use Python 3.12 on Linux or WSL. Run the commands from the repository root.
+## 1. Install
+
+Requires Linux/WSL and Python 3.12.
 
 ```bash
+git clone https://github.com/dngnyoo/stereo_cor2_beacon.git
+cd stereo_cor2_beacon
+
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
-The checkout provides `Calibration/cor2A_mask.fts`. Automatic acquisition
-requires access to the NASA Science and Beacon archives and sufficient space
-for the raw cache and run outputs.
+## 2. Set Dates
 
-## Plan and run Identity
+Copy `configs/default.yaml` to a local configuration and edit the inclusive UTC dates:
 
 ```bash
-python -m cme_pipeline plan --config configs/default.yaml
-python -m cme_pipeline run --config configs/default.yaml --run-name e12_identity
+cp configs/default.yaml configs/custom.yaml
 ```
 
-The default evaluates 2010-12-12 UTC with two warmup days. It acquires or
-reuses FITS under `data/raw/cor2/{science,beacon}/YYYYMMDD/` and runs through
-Validation. Use a fresh run name every time. Add `--until catalog` to stop
-after Catalog, or another canonical stage to stop earlier.
+```yaml
+experiment:
+  start_date: '20101212'
+  end_date: '20101212'
+```
 
-Copy a canonical YAML to a local file before customization. Set the inclusive
-UTC dates as quoted YYYYMMDD strings in `experiment.start_date` and
-`experiment.end_date`. To use a local archive, set `experiment.source: local`
-and replace `input.raw_root` with `input.raw_dir`, supplying the Science and
-Beacon layout and the required warmup days. To replay original audited E12
-inputs, use the paired `input.e12_archive_csv` and `input.e12_phase_csv`
-settings described in [E12 configuration](docs/E12_CONFIGURATION.md).
+Keep the other settings unchanged. Required FITS files are automatically downloaded and cached (including two warmup days).
 
-## Run ownership-based recovery from saved Filtering
+## 3. Run
+
+Full pipeline:
 
 ```bash
-python -m cme_pipeline run --config configs/recovery.yaml \
-    --input-run runs/e12_identity --input-stage filtering \
-    --until catalog --run-name e12_recovery_catalog
+python -m cme_pipeline run \
+    --config configs/custom.yaml \
+    --run-name cor2_demo
 ```
 
-The parent run must contain completed Filtering. For a custom date interval,
-use matching Identity and ownership-based configurations. Keep the parent run available
-for lineage resolution and visualization.
-
-## Inspect outputs and visualize
-
-The unified `runs/<name>/` layout contains `run_manifest.json`,
-`config_snapshot.json`, the run summary and completed stage directories
-from `01_preprocessing` through `09_validation`. Each stage registers its
-outputs in `metadata.json`. This includes RD and WCS, detection and QC
-masks, ownership and tracking tables, family filtering decisions, recovered
-support, segmentation and observation linkage, CME event tables, and
-external validation results as applicable.
+Or stop at segmentation:
 
 ```bash
-python -m cme_pipeline visualize --run-root runs/e12_identity --mode diagnostic
-python -m cme_pipeline visualize --run-root runs/e12_recovery_catalog \
-    --stages recovery segmentation catalog --mode diagnostic
+python -m cme_pipeline run \
+    --config configs/custom.yaml \
+    --until segmentation \
+    --run-name cor2_demo_seg
 ```
 
-Use `--output-dir` with a fresh directory for repeated rendering. To render
-as part of a new run, add `--visualize diagnostic` or `--visualize all`.
-Both canonical YAMLs default to visualization off.
+Use a copy of `configs/recovery.yaml` with matching dates to enable ownership-based patch recovery. Use a fresh run name for each execution.
 
-Inspect stage completion after a run:
+## 4. Visualize
 
 ```bash
-python - <<'PY_STATUS'
-import json
-from pathlib import Path
-
-run = Path("runs/e12_identity")
-manifest = json.loads((run / "run_manifest.json").read_text())
-for stage, status in manifest["stages"].items():
-    print(stage, status)
-PY_STATUS
+python -m cme_pipeline visualize \
+    --run-root runs/cor2_demo_seg \
+    --stages segmentation \
+    --mode all
 ```
 
-Use `COMPLETED` to identify finished stages in that run. A branched run
-may inherit earlier stages from its parent. Read each completed stage's
-`metadata.json` for registered output paths and lineage.
+- `diagnostic`: representative frames
+- `all`: all evaluation frames
 
-When Tracking reports zero tracks, inspect
-`03_tracking/data/tracking_metadata.json`. `NO_TRACKS` means at least one
-evaluation pair was eligible and no track was found.
-`NO_ELIGIBLE_OBSERVATIONS` means no evaluation pair was eligible. The
-2024-05-10 control with only WARMUP pairs is an example of the latter.
+Add `--visualize all` to the run command to generate visualizations during execution.
 
+## 5. Results
 
-## Validate a saved Catalog
+Run outputs are saved under `runs/<run-name>/`.
 
-```bash
-python -m cme_pipeline run --config configs/recovery.yaml \
-    --input-run runs/e12_recovery_catalog --input-stage catalog \
-    --until validation --run-name e12_recovery_validation
-```
+| Output | Directory |
+|---|---|
+| Raw FITS (shared cache) | `data/raw/cor2/` (repository-relative) |
+| Running differences | `01_preprocessing/` |
+| Segmentation masks | `07_segmentation/` |
+| Raw–RD–mask linkage | `07_segmentation/data/observation_linkage/` |
+| CME catalog | `08_catalog/` |
+| External validation | `09_validation/` |
 
-Validation acquires or reuses SEEDS, CACTus and MVCC references. Göttingen
-can be supplied through the configured local CSV. Check reference coverage
-before interpreting match scores. See [Stage 09](docs/EXTERNAL_CATALOG_VALIDATION.md)
-for inputs and metric definitions.
+Check `run_manifest.json` for execution status and each stage's `metadata.json` for output paths. Preserve referenced FITS and relative paths when sharing linkage files. Check observation and reference availability before interpreting empty results.
 
-Inspect the recorded reference coverage for each catalog and date:
+## Further Documentation
 
-```bash
-cat runs/e12_recovery_validation/09_validation/data/tables/reference_availability.csv
-```
-
-The `status`, `acquisition`, and `reason` columns distinguish available
-inputs, reuse or acquisition outcomes, and limits such as dates outside
-catalog coverage.
+- [Configuration](docs/E12_CONFIGURATION.md)
+- [Pipeline Architecture](docs/STAGE_ARCHITECTURE.md)
+- [Output Files and Stage Reuse](docs/E12_RUN_ARTIFACTS.md)
+- [Mask–Observation Linkage](docs/E12_MASK_LINKAGE.md)
+- [External Catalog Validation](docs/EXTERNAL_CATALOG_VALIDATION.md)
