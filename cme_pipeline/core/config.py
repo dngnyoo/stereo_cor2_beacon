@@ -3,10 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
-
-from cme_pipeline.utils.io import load_yaml, save_yaml
+from typing import Any, Dict, List, Optional
 
 
 @dataclass
@@ -105,7 +102,6 @@ class ValidationConfig:
     catalogs: List[str] = field(
         default_factory=lambda: ["SEEDS", "CACTus", "MVCC", "Göttingen"]
     )
-    compare_baseline: bool = True
 
 
 @dataclass
@@ -114,9 +110,6 @@ class PipelineConfig:
     date_str: int = 20101212
     repo_root: str = "."
     output_base_dir: str = "runs"
-    cache_enabled: bool = True
-    force_rerun: bool = False
-    from_stage: Optional[str] = None
     detection: DetectionConfig = field(default_factory=DetectionConfig)
     geometry: GeometryConfig = field(default_factory=GeometryConfig)
     tracking: TrackingConfig = field(default_factory=TrackingConfig)
@@ -171,17 +164,7 @@ class PipelineConfig:
                 raise ValueError(f"Unsupported top-level PipelineConfig key: '{k}'")
         return cfg
 
-    @classmethod
-    def from_yaml(cls, path: Union[str, Path]) -> PipelineConfig:
-        """Loads PipelineConfig from a YAML file."""
-        d = load_yaml(path)
-        return cls.from_dict(d)
-
     def to_dict(self) -> Dict[str, Any]:
         """Serializes PipelineConfig to a dictionary."""
         return asdict(self)
-
-    def to_yaml(self, path: Union[str, Path]) -> None:
-        """Saves PipelineConfig to a YAML file."""
-        save_yaml(self.to_dict(), path)
 
