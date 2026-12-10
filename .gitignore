@@ -43,3 +43,7 @@ Thumbs.db
 
 # Local external-catalog research caches, configs and generated diagnostics
 /experiments/external_catalog_research/
+
+# Keep tracked DATA and Calibration fixtures at their existing paths.
+# External worktrees link to these directories. New observations use /data/raw/.
+*.local.yaml

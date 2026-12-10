@@ -9,3 +9,14 @@
 **Important:** Currently tracked monthly background FITS are **zero-byte placeholders**. Restore genuine FITS before using CMAD background correction. Preprocessing filters placeholders and otherwise proceeds *without* background subtraction; do not treat those results as CMAD-corrected.
 
 Legacy preprocessing functions accept the background **base** directory `Calibration/backgrounds`, then select `monthly_min/{a,b}/YYYYMM/` beneath it.
+
+## Shared worktree dependencies
+
+The checkpoint tracks 385 FITS files under `DATA/` (1,105.48 MiB) and
+20 calibration files under `Calibration/` (72.98 MiB). The local Catalog,
+Integration, and Validation worktrees link to both directories in this
+checkout. The 2024-05-10 FITS inventory covers the historic Science and
+Science sequence layouts. The E12 download workflow uses `data/raw/cor2/`.
+Production calibration and regression tests resolve `Calibration/cor2A_mask.fts`;
+the background directory is also covered by the asset layout regression.
+The tracked assets stay in place for shared-worktree and research reuse.

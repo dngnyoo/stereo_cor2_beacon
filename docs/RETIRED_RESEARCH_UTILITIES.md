@@ -22,3 +22,19 @@ The following modules are available under `cme_pipeline/` at `1589fc3`. Replay r
 - `outward_split.py`
 - `gate_visualization.py`
 - `gates_only_experiment.py`
+
+## Historical documentation
+
+Read the following documents from `1589fc3` using `git show 1589fc3:<path>`. Their examples target historical workflows and require the original inputs and a compatible pipeline revision.
+
+- `docs/LEGACY_C0_E1_QUICK_START.md`
+- `docs/LEGACY_C0_E1_README.md`
+- `docs/INTEGRATED_C0_E1_PIPELINE.md`
+- `docs/CONFIG_DRIVEN_RUN_DATA.md`
+- `docs/C3_OUTER_FLOOR_20240510.md`
+- `cme_pipeline/ADAPTIVE_PA_ROI_LINEAGE_DIAGNOSTIC_REPORT.md`
+- `cme_pipeline/OUTWARD_GATE_A0_A2_EXPERIMENT_REPORT.md`
+- `cme_pipeline/FINAL_MODULAR_PIPELINE_REFACTORING_REPORT.md`
+- `cme_pipeline/FINAL_BIRTH_ANCHORED_STUDY_REPORT.md`
+- `cme_pipeline/NUMERICAL_REGRESSION_REPORT.md`
+- `cme_pipeline/ADAPTIVE_PA_ROI_PILOT_REPORT.md`

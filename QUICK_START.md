@@ -161,6 +161,6 @@ See [mask observation linkage](docs/E12_MASK_LINKAGE.md) for the schema, path co
 - Visualization failures: inspect visualizations/render_report.json, then render the affected stage into a new directory.
 - Keep parent paths stable; saved runs are not yet guaranteed portable across machines.
 
-See [README.md](README.md) for the scientific scope and limitations. The original C0/E1 workflow is documented separately in [the historical quick start](docs/LEGACY_C0_E1_QUICK_START.md).
+See [README.md](README.md) for the scientific scope and limitations. The original C0/E1 workflow is documented separately in the historical quick start (archived at `1589fc3`).
 
 Further reading: [E12 configuration guide](docs/E12_CONFIGURATION.md), [run artifacts and reuse](docs/E12_RUN_ARTIFACTS.md), and [documentation index](docs/README.md).

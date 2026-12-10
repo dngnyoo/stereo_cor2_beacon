@@ -15,9 +15,9 @@ Use configs/default.yaml or configs/recovery_r1.yaml with run-standard. The cano
 
 ## Historical research and implementation references
 
-- [Legacy C0/E1 README](LEGACY_C0_E1_README.md)
-- [Legacy C0/E1 Quick Start](LEGACY_C0_E1_QUICK_START.md)
-- [Integrated C0/E1 pipeline](INTEGRATED_C0_E1_PIPELINE.md)
+- Legacy C0/E1 README (archived at `1589fc3`)
+- Legacy C0/E1 Quick Start (archived at `1589fc3`)
+- Integrated C0/E1 pipeline (archived at `1589fc3`)
 - [Legacy raw data and run layout](RUN_DATA_LAYOUT.md)
 - [Legacy modular architecture](../cme_pipeline/README.md)
 - [Tracking architecture](../cme_pipeline/TRACKING_ARCHITECTURE.md)

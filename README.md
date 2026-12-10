@@ -121,7 +121,7 @@ Large-period runs and all-frame rendering can consume substantial disk space and
 - [E12 configuration guide](docs/E12_CONFIGURATION.md)
 - [E12 run artifacts and reuse](docs/E12_RUN_ARTIFACTS.md)
 - [Historical tracking architecture](cme_pipeline/TRACKING_ARCHITECTURE.md)
-- [Historical C0/E1 README](docs/LEGACY_C0_E1_README.md)
-- [Integrated legacy C0/E1 pipeline](docs/INTEGRATED_C0_E1_PIPELINE.md)
+- Historical C0/E1 README (archived at `1589fc3`)
+- Integrated legacy C0/E1 pipeline (archived at `1589fc3`)
 
 The public CLI uses the canonical nine-stage workflow. Historical research commands are available in the repository's earlier Git revisions.
