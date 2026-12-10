@@ -96,10 +96,8 @@ class TestIndependentCMECatalog(unittest.TestCase):
             self.assertTrue(frame_path.is_file())
             self.assertEqual(len(pd.read_csv(event_path)), 1)
 
-    def test_products_stage_writes_diagnostic_outputs(self):
-        from types import SimpleNamespace
-        from cme_pipeline.stages.segmentation.cme_products import CMEProductsStage
-        from cme_pipeline.core.config import PipelineConfig
+    def test_catalog_and_visualization_write_diagnostic_outputs(self):
+        from cme_pipeline.stages.segmentation.visualization import create_visualizations
         from cme_pipeline.core.stage import SegmentationOutput
 
         seg = example_segmentation()
@@ -125,10 +123,10 @@ class TestIndependentCMECatalog(unittest.TestCase):
                 visualizations_dir=root / "visualizations",
                 info=lambda message: None,
             )
-            cfg = PipelineConfig()
-            stage = CMEProductsStage()
-            product = stage.run(seg, cfg, context)
-            self.assertTrue(stage.outputs_exist(product))
+            event_path, frame_path = save_cme_catalog(seg, context.tables_dir)
+            _, frames = build_cme_catalog(seg)
+            figures = create_visualizations(seg, frames, context.visualizations_dir)
+            self.assertTrue(all(p.is_file() for p in [event_path, frame_path, *figures]))
             self.assertTrue((context.tables_dir / "cme_event_catalog.csv").is_file())
             self.assertTrue((context.visualizations_dir / "cme_animation.gif").is_file())
             overlay_paths = sorted((context.visualizations_dir / "segmentation_overlays").glob("*.png"))
@@ -138,8 +136,6 @@ class TestIndependentCMECatalog(unittest.TestCase):
             self.assertTrue(family_paths)
             self.assertTrue(family_paths[0].name.startswith("FAM_001_pair_003_20101212T010000Z_peak"))
             self.assertTrue(list((context.visualizations_dir / "height_time").glob("*.png")))
-            (context.tables_dir / "cme_event_catalog.csv").unlink()
-            self.assertFalse(stage.outputs_exist(product))
 
     def test_family_labels_and_observation_filenames(self):
         import matplotlib

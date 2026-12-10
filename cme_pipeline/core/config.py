@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 
 @dataclass
@@ -91,20 +91,6 @@ class SegmentationConfig:
 
 
 @dataclass
-class ProductsConfig:
-    catalog: bool = True
-    visualization: bool = True
-    animation: bool = True
-
-
-@dataclass
-class ValidationConfig:
-    catalogs: List[str] = field(
-        default_factory=lambda: ["SEEDS", "CACTus", "MVCC", "Göttingen"]
-    )
-
-
-@dataclass
 class PipelineConfig:
     run_name: str = "baseline_rule_b"
     date_str: int = 20101212
@@ -119,8 +105,6 @@ class PipelineConfig:
     pre_size_gate: PreSizeGateConfig = field(default_factory=PreSizeGateConfig)
     size_gate: SizeGateConfig = field(default_factory=SizeGateConfig)
     segmentation: SegmentationConfig = field(default_factory=SegmentationConfig)
-    products: ProductsConfig = field(default_factory=ProductsConfig)
-    validation: ValidationConfig = field(default_factory=ValidationConfig)
 
     @classmethod
     def from_dict(cls, d: Dict[str, Any]) -> PipelineConfig:
@@ -154,10 +138,6 @@ class PipelineConfig:
                 cfg.size_gate = SizeGateConfig(**v)
             elif k == "segmentation" and isinstance(v, dict):
                 cfg.segmentation = SegmentationConfig(**v)
-            elif k == "products" and isinstance(v, dict):
-                cfg.products = ProductsConfig(**v)
-            elif k == "validation" and isinstance(v, dict):
-                cfg.validation = ValidationConfig(**v)
             elif hasattr(cfg, k):
                 setattr(cfg, k, v)
             else:

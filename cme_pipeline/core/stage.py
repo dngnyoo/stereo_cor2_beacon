@@ -165,25 +165,6 @@ class SegmentationOutput:
     total_segmented_pixels: int = 0
 
 
-@dataclass
-class CMEProductsOutput:
-    """Catalog and diagnostic visualization products, preserving segmentation."""
-    segmentation_output: SegmentationOutput
-    event_catalog_df: pd.DataFrame
-    frame_measurements_df: pd.DataFrame
-    artifact_files: List[str] = field(default_factory=list)
-
-
-@dataclass
-class ValidationOutput:
-    """Output from External Catalogue Validation Stage."""
-    segmentation_output: SegmentationOutput
-    comparison_metrics_df: pd.DataFrame
-    frame_level_scores_df: pd.DataFrame
-    event_level_scores_df: pd.DataFrame
-    detailed_metrics: Dict[str, Any] = field(default_factory=dict)
-
-
 # -----------------------------------------------------------------------------
 # Base PipelineStage Abstract Class
 # -----------------------------------------------------------------------------
