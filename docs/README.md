@@ -11,7 +11,7 @@
 | [Mask observation linkage](E12_MASK_LINKAGE.md) | Mask, RD, FITS headers, WCS and downstream modeling |
 | [Release verification](E12_RELEASE_VERIFICATION.md) | Independent installation and reproducibility evidence |
 
-Use configs/default.yaml or configs/recovery_r1.yaml with run-standard. The canonical period workflow is distinct from the historical frozen benchmark and run-data adapters.
+Use configs/default.yaml or configs/recovery_r1.yaml with `python -m cme_pipeline run`. The canonical period workflow is distinct from the historical frozen benchmark and run-data adapters.
 
 ## Historical research and implementation references
 

@@ -86,3 +86,47 @@ Tested code revision: `b98bca922fcbfd7071f8b41dec7ff59e0d79998f`. Operator-provi
 Both existing-run exports and new automatic Stage 07 exports were exercised on Identity and R1. Each linked 97 frames and 107 original FITS observations. Identity: 62 active family-frame rows and 22,715 union pixels; R1: 67 rows and 51,175 pixels. Union and per-family masks matched earlier outputs exactly. All registered new segmentation artifacts, linkage export hashes, and referenced FITS hashes passed verification. The saved target WCS yielded zero-based solar center (126.618032207, 127.50265795697987). Both automatic diagnostic runs reported seven figures. The synthetic overlay regression verifies integer-centered rendering and panel alignment; visual inspection of actual PNGs and annual-scale linkage performance remain outside the verified scope.
 
 See [mask observation linkage](E12_MASK_LINKAGE.md). This addendum supersedes the original regression count for the updated candidate; the earlier end-to-end evidence remains tied to its original code revision.
+
+## Stage-layout refactor replay
+
+Refactored science revision: `9f1f0dd`. Official baseline:
+`56cfb63` (`v1.0.0-e12`). The 12 saved release stage manifests and their
+registered artifact hashes passed integrity verification before replay.
+
+The independent replays used the same 2010-12-12 evaluation interval,
+two warmup days, cached Science and Beacon observations, the COR2-A
+calibration, and the same external references. Both revisions ran Identity
+from FITS through Validation and reused their own Gates result for
+optimized R1 Recovery through Catalog.
+
+| Scientific quantity | Official tag | Refactored |
+| --- | ---: | ---: |
+| RD pairs | 97 | 97 |
+| Tracks | 22 | 22 |
+| Admitted families | 11 | 11 |
+| Identity cumulative segmentation pixels | 22,715 | 22,715 |
+| Optimized R1 cumulative segmentation pixels | 51,175 | 51,175 |
+
+The comparison checked exact shapes, dtypes and values for RD, valid
+pixels, raw and QC detection outputs, tracking inputs and ownership,
+recovered support, and dense and sparse segmentation masks. Scientific
+CSV comparisons checked complete tables, including tracking states,
+association, gate decisions, event and kinematic catalogs, and 13
+external validation tables. Normalization was limited to equivalent
+filesystem paths. R1 timing-profile values and lifecycle timestamps
+describe execution. Run paths and their dependent hashes reflect the
+different stage layouts. Registered hashes were checked within each run.
+Identity and R1 observation linkage each matched 97 frames and 107 FITS
+observations, with the referenced FITS hashes verified.
+
+The local 2024-05-10 control used the tracked d7 data with zero warmup
+days because this archive contains one observation day. Both revisions
+matched on 42 RD pairs and the comparable Preprocessing, Detection, and
+Tracking artifacts. Both had zero tracks and failed at Association with
+`KeyError: 'state'` because the empty tracking state table lacks that
+column. This control supplies no evidence for stages 04–09.
+
+Regression at the refactored revision reported 389 passed, 3 historical
+skips, 10 warnings, and 12 subtests passed. The replay did not rerun the
+annual evaluation. The recorded numerical results cover the audited
+2010 replay and the completed stages of the 2024 control.

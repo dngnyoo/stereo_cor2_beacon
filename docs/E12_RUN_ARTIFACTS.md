@@ -4,18 +4,13 @@ This guide describes the canonical period runner. The stage contracts are define
 
 ## Layout
 
-A fresh run through catalog or validation uses a top-level full_run_summary.json and child runs under stage_runs/:
-
-| Child directory | Completed stages |
-| --- | --- |
-| 01_02_preprocessing_detection | preprocessing, detection |
-| 03_05_tracking_association_gates | tracking, association, gates |
-| 06_recovery | recovery |
-| 07_segmentation | segmentation |
-| 08_catalog | catalog |
-| 09_validation | validation, when requested |
-
-Runs stopped at an early stage and explicit-parent executions can instead store stage folders directly in their run root. Each child or standalone run has config_snapshot.json and run_manifest.json. The numbered stage directory contains metadata.json, whose outputs mapping records relative paths and SHA-256 hashes. Do not infer completeness from the existence of a directory.
+Each execution creates one run root with `run_manifest.json`,
+`config_snapshot.json`, and numbered directories for newly completed stages.
+The numbered stage directory contains `metadata.json`, whose outputs mapping
+records paths relative to the run root and SHA-256 hashes. Explicit-parent
+executions refer to completed ancestors through the saved lineage. Historical
+release runs group stages under `stage_runs/`; the lineage readers recognize
+that layout.
 
 ## Stage contracts
 
@@ -59,7 +54,7 @@ from pathlib import Path
 from cme_pipeline.core.run_layout import verify_stage
 from cme_pipeline.core.sparse_masks import load_family_masks
 
-root = Path("runs/cor2_demo/stage_runs/07_segmentation")
+root = Path("runs/cor2_demo")
 meta = verify_stage(root, "segmentation")
 masks = load_family_masks(root / meta["outputs"]["family_pixel_masks"]["path"])
 for key, mask in masks.items():
@@ -85,18 +80,18 @@ The canonical period CLI accepts these parent/target combinations:
 | segmentation | catalog |
 | catalog | validation |
 
-Use a child run path, not the top-level full-run directory, as --input-run. The parent must have the required latest completed stage. The runner checks saved artifacts and relevant configuration compatibility. Preserve the evaluation period and upstream scientific settings. Reusing a parent is not a mechanism for retroactively changing its parameters.
+Pass the run root with `--input-run` and select the completed parent stage with `--input-stage`. The runner checks saved artifacts and relevant configuration compatibility. Preserve the evaluation period and upstream scientific settings. Reusing a parent is not a mechanism for retroactively changing its parameters.
 
 For example, after a default run through catalog:
 
 ```bash
-python -m cme_pipeline run-standard \
+python -m cme_pipeline run \
   --config configs/recovery_r1.yaml \
-  --input-run runs/cor2_demo/stage_runs/03_05_tracking_association_gates \
+  --input-run runs/cor2_demo --input-stage gates \
   --until recovery --run-name cor2_r1_recovery
 ```
 
-This creates a separate Recovery run without redoing upstream stages. Continue through segmentation and catalog using successive explicit parents, as shown in [Quick Start](../QUICK_START.md). There is no generic automatic resume in run-standard.
+This creates a separate Recovery run without redoing upstream stages. Continue through segmentation and catalog using successive explicit parents, as shown in [Quick Start](../QUICK_START.md). There is no generic automatic resume in run.
 
 ## Inspect and verify outputs
 
@@ -104,7 +99,7 @@ This creates a separate Recovery run without redoing upstream stages. Continue t
 from pathlib import Path
 from cme_pipeline.core.run_layout import verify_stage
 
-root = Path("runs/cor2_demo/stage_runs/08_catalog")
+root = Path("runs/cor2_demo")
 meta = verify_stage(root, "catalog")
 print(meta["implementation"])
 for key, item in meta["outputs"].items():
@@ -115,7 +110,7 @@ verify_stage checks registered artifact paths and contents against their stored 
 
 ## Visualization
 
-The unified visualize command accepts a full-run root or an explicit-parent run. It can find completed ancestor stages and render selected products to a fresh output directory. Automatic visualization via run-standard applies only to newly completed stages. Visualization manifests and render reports are separate from registered scientific products in the standard CLI.
+The unified visualize command accepts a full-run root or an explicit-parent run. It can find completed ancestor stages and render selected products to a fresh output directory. Automatic visualization via run applies only to newly completed stages. Visualization manifests and render reports are separate from registered scientific products in the standard CLI.
 
 ## Extending the framework
 

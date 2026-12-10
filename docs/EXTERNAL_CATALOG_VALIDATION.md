@@ -1,6 +1,6 @@
 # Stage 09 external catalog comparison
 
-Use an existing completed Stage 08 Run via `run-standard --input-run`.
+Use an existing completed Stage 08 Run via `run --input-run`.
 Legacy method: seeds is unchanged (including automatic reference preparation in full runs).
 For independent multi-catalog evaluation, replace the validation section in a copy
 of the Stage 08 config snapshot with:
@@ -118,9 +118,9 @@ dest.mkdir(parents=True, exist_ok=True)
 with (dest / "external_replay.yaml").open("x") as f:
     yaml.safe_dump(cfg, f, sort_keys=False)
 PY
-python -m cme_pipeline run-standard \
+python -m cme_pipeline run \
     --config experiments/external_catalog_research/configs/external_replay.yaml \
-    --input-run "$PARENT" --until validation --visualize all \
+    --input-run "$PARENT" --input-stage catalog --until validation --visualize all \
     --run-name external_replay_001
 ```
 

@@ -56,3 +56,12 @@ Implement the new orchestrator as a thin set of explicit adapters for steps 01â€
 run a fresh standalone nine-stage-layout run up to gates, and compare with the
 saved Strict Continuity baseline. Do not yet advertise `run --until` as
 operational. Remaining stages 06â€“09 are separate integration checkpoints.
+
+## Final layout
+
+The table above records the original migration proposal. The implemented
+layout is described in [Stage architecture](STAGE_ARCHITECTURE.md).
+[Retired research utilities](RETIRED_RESEARCH_UTILITIES.md) lists the
+standalone modules recovered through Git history. The retained root module
+entry points cover the plan and two P16 tools. Stage 09 catalog tools keep
+their original `scripts/` entry points.
