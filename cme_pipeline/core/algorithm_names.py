@@ -44,8 +44,16 @@ def translate_config(data, *, canonical=False):
         if "filtering" in data:
             raise ValueError("Specify either filtering or its legacy alias gates")
         data["filtering"] = data.pop("gates")
-    if not canonical and isinstance(data.get("filtering"), dict):
-        data["filtering"].setdefault("method", "consecutive_size_qualified")
+    filtering = data.get("filtering")
+    if isinstance(filtering, dict):
+        if not canonical:
+            filtering.setdefault("method", "consecutive_size_qualified")
+        persistence = filtering.get("persistence")
+        if isinstance(persistence, dict):
+            if canonical and persistence.get("method") == "consecutive_size_qualified":
+                persistence.pop("method")
+            elif not canonical:
+                persistence.setdefault("method", "consecutive_size_qualified")
     for stage in METHODS:
         section = data.get(stage)
         if not isinstance(section, dict) or not isinstance(section.get("method"), str):

@@ -70,5 +70,3 @@ def test_bad_date_and_missing_frames(tmp_path):
         save_rd_diagnostics(root, date="May9")
     with pytest.raises(ValueError, match="positive"):
         save_rd_diagnostics(root, max_frames=0)
-
-

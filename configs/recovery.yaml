@@ -2,7 +2,7 @@
 # For local input set source: local and replace raw_root with raw_dir.
 # For exact published E12 replay use the original audited CSV inputs instead.
 experiment:
-  name: cor2_demo_r1
+  name: cor2_demo_recovery
   source: download
   start_date: '20101212'
   end_date: '20101212'
@@ -46,7 +46,6 @@ filtering:
   method: filtering
   birth_max_radius_px: 30.0
   persistence:
-    method: consecutive_size_qualified
     min_detected_patches: 10
     min_observed_pairs: 3
   outward_split:

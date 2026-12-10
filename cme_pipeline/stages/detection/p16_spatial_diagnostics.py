@@ -107,7 +107,7 @@ def run(detection_dir, output_dir, *, date=None, focus_pair=99, tile_size=4, vis
         raise ValueError("tile-size must divide 16")
     meta = json.loads((det/"detection_metadata.json").read_text())
     if execution_method("detection", meta["detector"]) not in ("c3", "d4"):
-        raise ValueError("C3/D4 only")
+        raise ValueError("Spatial diagnostics require Detection output or a compatible historical C3 artifact")
     pre = Path(meta["input_dir"]).resolve()
     summary = pd.read_csv(det/"frame_detection_summary.csv")
     manifest = pd.read_csv(pre/"01_rd_manifest.csv")

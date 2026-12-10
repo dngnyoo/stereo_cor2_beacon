@@ -34,7 +34,7 @@ def resolve_detection_parent(config: StandardConfig, parent: str | Path) -> tupl
         raise ValueError("Input Run has no completed Detection stage")
     metadata = verify_stage(root, "detection")
     if metadata["implementation"] != "d4" or config.implementation_method("detection") != "d4":
-        raise ValueError("Input Run detector and selected detector must both be D4")
+        raise ValueError("The parent and requested detector must both use the detection method")
     # The parent's immutable detection settings are authoritative. No silent
     # scientific changes while reusing a result already computed elsewhere.
     if metadata["parameters"] != _params(config, "detection"):
@@ -57,7 +57,7 @@ def resolve_detection_parent(config: StandardConfig, parent: str | Path) -> tupl
         if config.data["experiment"].get(config_key) != detector_meta.get(meta_key):
             raise ValueError("Detector metadata period mismatch")
     if execution_method("detection", detector_meta.get("detector", "")) != "d4":
-        raise ValueError("Parent detector is not D4")
+        raise ValueError("Parent detector does not use the detection method")
     return root, detector, metadata
 
 

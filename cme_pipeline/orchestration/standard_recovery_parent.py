@@ -266,7 +266,7 @@ def execute_from_filtering(config, *, input_run, until, run_dir,
     complete_stage(dest, "recovery", {
         "parent_run": str(parent),
         "admitted_family_ids": stage["outputs"]["admitted_family_ids"]["path"],
-    }, outputs, method + ":apply_after_gates", settings)
+    }, outputs, method + ":apply_after_filtering", settings)
     return dest
 
 

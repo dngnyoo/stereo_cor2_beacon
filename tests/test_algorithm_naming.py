@@ -66,3 +66,16 @@ def test_legacy_filtering_parent_is_reused_without_rewriting(tmp_path):
                       {"input_stage": "filtering", "input_run": str(parent)}, unified=True)
     assert (manifest.read_bytes(), metadata.read_bytes()) == old
     assert not (parent / "05_filtering").exists()
+
+
+def test_filtering_persistence_default_matches_explicit_legacy_method(tmp_path):
+    current = {"filtering": {"method": "filtering", "persistence": {"min_observed_pairs": 3}}}
+    legacy = {"gates": {"persistence": {
+        "method": "consecutive_size_qualified", "min_observed_pairs": 3,
+    }}}
+    new = StandardConfig(tmp_path / "new.yaml", current)
+    old = StandardConfig(tmp_path / "old.yaml", legacy)
+    assert new.data == old.data
+    from cme_pipeline.core.algorithm_names import translate_config
+
+    assert translate_config(old.data, canonical=True) == current

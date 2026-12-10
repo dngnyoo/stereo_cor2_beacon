@@ -120,11 +120,11 @@ def run_detection(preprocessed_dir: str | Path, *, method: str = "detection",
         raise ValueError("score_mode must be abs or positive")
     method = execution_method("detection", method)
     if method != "d4":
-        raise ValueError("Only D4 is supported")
+        raise ValueError("Only the detection method is supported")
     if absolute_p04_floor is None or not np.isfinite(absolute_p04_floor) or absolute_p04_floor < 0:
-        raise ValueError("D4 requires finite nonnegative absolute_p04_floor")
+        raise ValueError("Detection requires finite nonnegative absolute_p04_floor")
     if floor_mode != "outer_p95":
-        raise ValueError("D4 requires floor_mode=outer_p95")
+        raise ValueError("Detection requires floor_mode=outer_p95")
     if not 0 < qc_max_active_fraction <= 1:
         raise ValueError("QC active fraction must be within (0, 1]")
     if min_floor_patches < 1:

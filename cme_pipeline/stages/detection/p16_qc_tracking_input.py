@@ -24,10 +24,10 @@ def run(detection_dir, metrics_csv, output_dir, *, cutoff=1.5, date=None):
         raise ValueError("Cutoff must be finite and positive")
     meta = json.loads((src/"detection_metadata.json").read_text())
     if execution_method("detection", meta.get("detector", "")) != "d4":
-        raise ValueError("D4 input required")
+        raise ValueError("Detection-stage input is required")
     day = str(date or meta["requested_date"])
     if day != str(meta["requested_date"]):
-        raise ValueError("Requested date must match D4 evaluation date")
+        raise ValueError("Requested date must match the Detection evaluation date")
     pre = Path(meta["input_dir"]).resolve()
     manifest = pd.read_csv(pre/"01_rd_manifest.csv")
     summary = pd.read_csv(src/"frame_detection_summary.csv")
@@ -43,7 +43,7 @@ def run(detection_dir, metrics_csv, output_dir, *, cutoff=1.5, date=None):
     if not (np.array_equal(manifest.pair_index.to_numpy(),summary.pair_index.to_numpy())
             and np.array_equal(pd.to_datetime(manifest.end_time,utc=True,format="ISO8601").to_numpy(),
                                pd.to_datetime(summary.end_time,utc=True,format="ISO8601").to_numpy())):
-        raise ValueError("D4 and RD manifest timestamps or pair IDs mismatch")
+        raise ValueError("Detection and RD manifest timestamps or pair IDs do not match")
     is_day = pd.to_datetime(manifest.end_time,utc=True,format="ISO8601").dt.strftime("%Y%m%d").eq(day).to_numpy()
     all_context = "evaluation_start_date" in meta
     if all_context:

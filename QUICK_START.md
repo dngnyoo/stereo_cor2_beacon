@@ -39,7 +39,7 @@ settings described in [E12 configuration](docs/E12_CONFIGURATION.md).
 ```bash
 python -m cme_pipeline run --config configs/recovery.yaml \
     --input-run runs/e12_identity --input-stage filtering \
-    --until catalog --run-name e12_r1_catalog
+    --until catalog --run-name e12_recovery_catalog
 ```
 
 The parent run must contain completed Filtering. For a custom date interval,
@@ -52,13 +52,13 @@ The unified `runs/<name>/` layout contains `run_manifest.json`,
 `config_snapshot.json`, the run summary and completed stage directories
 from `01_preprocessing` through `09_validation`. Each stage registers its
 outputs in `metadata.json`. This includes RD and WCS, detection and QC
-masks, ownership and tracking tables, family gate decisions, recovered
+masks, ownership and tracking tables, family filtering decisions, recovered
 support, segmentation and observation linkage, CME event tables, and
 external validation results as applicable.
 
 ```bash
 python -m cme_pipeline visualize --run-root runs/e12_identity --mode diagnostic
-python -m cme_pipeline visualize --run-root runs/e12_r1_catalog \
+python -m cme_pipeline visualize --run-root runs/e12_recovery_catalog \
     --stages recovery segmentation catalog --mode diagnostic
 ```
 
@@ -66,15 +66,50 @@ Use `--output-dir` with a fresh directory for repeated rendering. To render
 as part of a new run, add `--visualize diagnostic` or `--visualize all`.
 Both canonical YAMLs default to visualization off.
 
+Inspect stage completion after a run:
+
+```bash
+python - <<'PY_STATUS'
+import json
+from pathlib import Path
+
+run = Path("runs/e12_identity")
+manifest = json.loads((run / "run_manifest.json").read_text())
+for stage, status in manifest["stages"].items():
+    print(stage, status)
+PY_STATUS
+```
+
+Use `COMPLETED` to identify finished stages in that run. A branched run
+may inherit earlier stages from its parent. Read each completed stage's
+`metadata.json` for registered output paths and lineage.
+
+When Tracking reports zero tracks, inspect
+`03_tracking/data/tracking_metadata.json`. `NO_TRACKS` means at least one
+evaluation pair was eligible and no track was found.
+`NO_ELIGIBLE_OBSERVATIONS` means no evaluation pair was eligible. The
+2024-05-10 control with only WARMUP pairs is an example of the latter.
+
+
 ## Validate a saved Catalog
 
 ```bash
 python -m cme_pipeline run --config configs/recovery.yaml \
-    --input-run runs/e12_r1_catalog --input-stage catalog \
-    --until validation --run-name e12_r1_validation
+    --input-run runs/e12_recovery_catalog --input-stage catalog \
+    --until validation --run-name e12_recovery_validation
 ```
 
 Validation acquires or reuses SEEDS, CACTus and MVCC references. Göttingen
 can be supplied through the configured local CSV. Check reference coverage
 before interpreting match scores. See [Stage 09](docs/EXTERNAL_CATALOG_VALIDATION.md)
 for inputs and metric definitions.
+
+Inspect the recorded reference coverage for each catalog and date:
+
+```bash
+cat runs/e12_recovery_validation/09_validation/data/tables/reference_availability.csv
+```
+
+The `status`, `acquisition`, and `reason` columns distinguish available
+inputs, reuse or acquisition outcomes, and limits such as dates outside
+catalog coverage.

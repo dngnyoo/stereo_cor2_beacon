@@ -21,12 +21,12 @@ class TestD4AbsoluteFloor(unittest.TestCase):
                               absolute_p04_floor=val)
 
     def test_c3_is_retired(self):
-        with self.assertRaisesRegex(ValueError, "Only D4 is supported"):
+        with self.assertRaisesRegex(ValueError, "Only the detection method is supported"):
             run_detection("/does/not/exist", method="c3", floor_mode="outer_p95",
                           absolute_p04_floor=0.5)
 
     def test_c0_is_retired(self):
-        with self.assertRaisesRegex(ValueError, "Only D4 is supported"):
+        with self.assertRaisesRegex(ValueError, "Only the detection method is supported"):
             run_detection("/does/not/exist", method="c0", absolute_p04_floor=0.5)
 
 

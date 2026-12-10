@@ -46,7 +46,6 @@ filtering:
   method: filtering
   birth_max_radius_px: 30.0
   persistence:
-    method: consecutive_size_qualified
     min_detected_patches: 10
     min_observed_pairs: 3
   outward_split:

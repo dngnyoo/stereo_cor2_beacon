@@ -50,7 +50,7 @@ These settings define absolute standardized patch activity, causal thresholding,
 | association.method | identity |
 | filtering.method | filtering |
 | filtering.birth_max_radius_px | 30.0 |
-| filtering.persistence.method | consecutive_size_qualified |
+| filtering.persistence.method | Omit for the sole supported criterion, consecutive size-qualified observations |
 | filtering.persistence.min_detected_patches | 10 |
 | filtering.persistence.min_observed_pairs | 3 |
 | filtering.outward_split.enabled | false |

@@ -4,7 +4,7 @@ E12 processes calibrated STEREO-A COR2 observations into candidate coronal mass
 ejection (CME) masks, event catalogs, and comparisons with external catalogs.
 The canonical detector is `detection` and the tracker is score_weighted. The default
 configuration uses Identity recovery. The optional ownership-based configuration extends
-admitted support with optimized A5b ownership recovery.
+admitted support with ownership-based recovery.
 
 Start with the [Quick Start](QUICK_START.md) for installation, NASA FITS
 acquisition, local inputs, execution, visualization, and validation.

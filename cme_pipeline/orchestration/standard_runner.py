@@ -153,14 +153,14 @@ def execute_upstream(
     if config.implementation_method("preprocessing") != "dual_archive_rd":
         raise ValueError("Only preprocessing dual_archive_rd is supported (importing its saved RD)")
     if config.implementation_method("detection") != "d4":
-        raise ValueError("Only D4 detection is supported in the first integrated baseline")
+        raise ValueError("Only the detection method is supported")
     tracking_method = config.implementation_method("tracking")
     if tracking_method not in ("a5b", "a5b_nr2"):
         raise ValueError("Supported standard tracking methods: a5b, a5b_nr2")
     if config.implementation_method("association") != "identity":
         raise ValueError("Only identity association is supported")
     if config.implementation_method("filtering") != "consecutive_size_qualified":
-        raise ValueError("Only consecutive_size_qualified gates are supported")
+        raise ValueError("Only the filtering method is supported")
 
     det = _params(config, "detection")
     qc = det.get("qc") or {}
@@ -367,7 +367,7 @@ def execute_upstream(
     cfg.birth_gate.max_birth_radius_px = float(filtering.get("birth_max_radius_px", 30))
     persistence = filtering.get("persistence") or {}
     if persistence.get("method", "consecutive_size_qualified") != "consecutive_size_qualified":
-        raise ValueError("Unsupported gate persistence method")
+        raise ValueError("Unsupported filtering persistence method")
     cfg.size_gate.min_detected_patches = int(persistence.get("min_detected_patches", 10))
     cfg.size_gate.min_observed_pairs = int(persistence.get("min_observed_pairs", 3))
     cfg.size_gate.size_qualified_persistence = True

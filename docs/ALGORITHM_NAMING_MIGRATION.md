@@ -39,3 +39,42 @@ New run metadata records canonical method names. Historical labels in
 scientific diagnostics and internal fingerprint inputs remain available
 for reproducibility. Old Python module paths forward to the renamed
 implementations.
+
+## CLI migration from v1.0.0-e12
+
+Use `python -m cme_pipeline` before the commands in the replacement column.
+The examples assume a configured YAML and saved runs where appropriate.
+For exact historical workflows that rely on the removed research CLI,
+use a separate checkout of `v1.0.0-e12` with its original inputs.
+
+| Removed subcommand | Current workflow |
+| --- | --- |
+| `prepare-data` | `run --config FILE --until preprocessing` |
+| `detect-data` | `run --config FILE --until detection` for canonical Detection. Use the historical release for retired detector experiments. |
+| `track-data` | `run --config FILE --input-run RUN --input-stage detection --until tracking` |
+| `run-gates` | `run --config FILE --input-run RUN --input-stage association --until filtering` |
+| `run-recovery` | `run --config configs/recovery.yaml --input-run RUN --input-stage filtering --until recovery` |
+| `run-data` | `run --config FILE` for canonical E12. The former C0/E1 experiment remains reproducible from its historical checkout and inputs. |
+| `visualize-rd` | `visualize --run-root RUN --stages preprocessing` |
+| `visualize-detection` | `visualize --run-root RUN --stages detection` |
+| `visualize-tracking` | `visualize --run-root RUN --stages tracking` |
+| `visualize-family-stages` | `visualize --run-root RUN --stages filtering recovery segmentation` |
+| `compare-gates` | Run both configurations into separate roots. Inspect their Filtering and Recovery artifacts. For the supported ownership-recovery ablation, use `python -m scripts.run_r1_ablation --help`. |
+| `compare-tracking` | Render both saved Tracking stages and compare the registered states and ownership. The former standalone comparison has no direct CLI replacement. |
+| `compare-detection` | Render both saved Detection stages and compare their QC, scores and masks. The former standalone comparison has no direct CLI replacement. |
+| `status` | Inspect `runs/<name>/run_manifest.json` and the stage `metadata.json` files. |
+
+The old `run-standard` spelling remains an alias for `run`. The canonical
+Recovery config now defaults to `runs/cor2_demo_recovery/` instead of
+`runs/cor2_demo_r1/`. Existing directories stay in place. Set
+`--run-name` explicitly if a script expects a particular output name.
+The consecutive size-qualified persistence criterion is the only
+supported canonical Filtering criterion. New YAMLs omit its nested
+`persistence.method` selector. Existing YAMLs may keep
+`consecutive_size_qualified`; both forms produce the same effective settings.
+
+The v2.0.0 cleanup removes the old internal Stage Python file aliases
+and the `cme_pipeline.stages.gates` package. Import current algorithms
+from `cme_pipeline.stages`; Stage 05 modules live under `filtering`.
+The standalone external catalog commands and supported research drivers
+under `scripts/` remain available.

@@ -128,3 +128,25 @@ environment's dependencies were preserved.
   skips, 10 warnings and 12 subtests passed. `pip check`, `compileall`
   and `git diff --check` passed. Protected asset hashes and local research
   file inventories matched; the Main, RET and Seed refs stayed unchanged.
+
+## F14-A2 interface cleanup verification
+
+The v2.0.0 candidate removes 15 unused Stage aliases and the historical
+`cme_pipeline.stages.gates` package initializer. The external catalog
+commands and supported research entry points remain. See the
+[migration guide](ALGORITHM_NAMING_MIGRATION.md) for all 14 retired CLI
+subcommands and their current workflows.
+
+The 2010-12-12 canonical Identity run completed through Validation and
+the ownership-based branch completed through Catalog. Against `9304380`,
+14 NPY arrays, 4 NPZ artifacts and 53 CSV tables matched exactly after
+normalizing equivalent run paths in the CSVs. Reuse also completed from
+both a historical `05_gates` parent and a Recovery parent with the
+`apply_after_gates` suffix. Newly written Recovery metadata uses
+`apply_after_filtering`. Old and new YAMLs resolve the same scientific
+parameters, including the implicit consecutive size-qualified persistence
+criterion.
+
+Pytest reported 404 passed, 3 historical skips, 10 warnings and
+12 subtests passed. `pip check`, `compileall`, and the complete
+`git diff --check` against Main passed.

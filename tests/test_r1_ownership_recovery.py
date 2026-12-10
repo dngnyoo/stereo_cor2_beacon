@@ -320,7 +320,7 @@ def test_standard_pipeline_r1_exact_parity_and_r0_compat(tmp_path: Path):
     )
 
     rec_meta = verify_stage(r1_rec_run, "recovery")
-    assert rec_meta["implementation"] == "signed_dynamic_pa_a5b_ownership:apply_after_gates"
+    assert rec_meta["implementation"] == "signed_dynamic_pa_a5b_ownership:apply_after_filtering"
     rec_summary = json.loads((r1_rec_run / rec_meta["outputs"]["recovery_metrics"]["path"]).read_text())
     assert rec_summary["recovered_patches_all_frames"] == 3607
     assert rec_summary["ownership_diagnostics"]["contested_provisional_patches"] == 28
@@ -377,7 +377,7 @@ def test_standard_pipeline_r1_exact_parity_and_r0_compat(tmp_path: Path):
         cfg_r0, input_run=r0_rec_run, until="segmentation", run_dir=tmp_path / "r0_seg"
     )
     r0_meta = verify_stage(r0_rec_run, "recovery")
-    assert r0_meta["implementation"] == "signed_dynamic_pa:apply_after_gates"
+    assert r0_meta["implementation"] == "signed_dynamic_pa:apply_after_filtering"
     r0_union = np.load(r0_rec_run / r0_meta["outputs"]["recovered_patch_masks"]["path"])
     assert np.array_equal(r0_union, np.load(RESEARCH_R0_DIR / "union_recovered_masks.npy"))
     assert int(r0_union.sum()) == 3622
