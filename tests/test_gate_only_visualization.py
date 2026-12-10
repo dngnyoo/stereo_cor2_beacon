@@ -2,7 +2,7 @@
 import unittest
 import numpy as np
 
-from cme_pipeline.gate_only_visualization import _match_ids, _palette
+from cme_pipeline.diagnostics.gate_only_visualization import _match_ids, _palette
 
 
 class TestGateOnlyColors(unittest.TestCase):

@@ -6,3 +6,19 @@ The following standalone research drivers are preserved in Git history at commit
 - `scripts/compare_a5b_post_birth_gate.py`: comparison of legacy/revised A5b ownership after the birth gate, using historical saved C3/A5b artifacts. The separate `scripts/compare_a5b_birth_regression.py` remains available and tested; it is not a replacement for the post-gate comparison.
 
 To recover a retired source file, use `git show 5f8b5a8:scripts/<filename>.py`. Historical execution may require a compatible earlier pipeline revision and original input/output artifacts. Existing research results are not modified by this cleanup.
+
+## Diagnostic and experiment drivers
+
+The following modules are available under `cme_pipeline/` at `1589fc3`. Replay requires the original saved detection, tracking, or gate artifacts used by each driver. Consult the module CLI and historical reports at that revision for the required inputs.
+
+- `detection_comparison.py`
+- `gate_comparison.py`
+- `inner_outer_diagnostics.py`
+- `p16_count_adjusted_concentration.py`
+- `p16_normalized_qc_review.py`
+- `p16_spatial_qc_review.py`
+- `p16_spatial_review.py`
+- `p16_three_variances.py`
+- `outward_split.py`
+- `gate_visualization.py`
+- `gates_only_experiment.py`
