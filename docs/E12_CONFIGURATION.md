@@ -1,6 +1,6 @@
 # E12 configuration guide
 
-Start from [default.yaml](../configs/default.yaml) (Identity) or [recovery_r1.yaml](../configs/recovery_r1.yaml) (optimized R1). Copy the file before editing. This guide describes the explicit canonical settings, not every historical method accepted by legacy runners. Omitting a method can select a historical StandardConfig default, so keep method names explicit.
+Start from [default.yaml](../configs/default.yaml) (Identity) or [recovery_r1.yaml](../configs/recovery_r1.yaml) (optimized R1). Copy the file before editing. This guide describes the explicit canonical settings, not every historical method accepted by legacy runners. Omitting a method now selects the canonical E12 default (A5b-NR2 tracking and Identity recovery). Keep method names explicit for reproducibility, especially when replaying older configurations.
 
 ## Input and execution
 

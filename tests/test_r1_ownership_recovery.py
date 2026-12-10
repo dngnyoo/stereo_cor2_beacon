@@ -72,12 +72,14 @@ RESEARCH_R0_DIR = REPO_ROOT / "experiments/recovery_research/R0_baseline"
 SEEDS_20101212_CSV = Path("/home/aababc/stereo_cor2_clean/data/catalogs/seeds/20101212/seeds_frames.csv")
 
 
-def test_r1_defaults_and_explicit_r0_compatibility(tmp_path: Path):
+def test_canonical_defaults_and_explicit_recovery_compatibility(tmp_path: Path):
     std_cfg = StandardConfig.load(REPO_ROOT / "tests/fixtures/configs/20101212_full.yaml")
     assert std_cfg.method("recovery") == "signed_dynamic_pa_a5b_ownership"
     implicit = tmp_path / "implicit.yaml"
     implicit.write_text('experiment:\n  date: "20101212"\n')
-    assert StandardConfig.load(implicit).method("recovery") == "signed_dynamic_pa_a5b_ownership"
+    implicit_cfg = StandardConfig.load(implicit)
+    assert implicit_cfg.method("tracking") == "a5b_nr2"
+    assert implicit_cfg.method("recovery") == "identity"
     explicit = tmp_path / "legacy.yaml"
     explicit.write_text('experiment:\n  date: "20101212"\nrecovery:\n  method: signed_dynamic_pa\n')
     assert StandardConfig.load(explicit).method("recovery") == "signed_dynamic_pa"

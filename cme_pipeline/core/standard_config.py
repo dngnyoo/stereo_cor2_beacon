@@ -17,10 +17,10 @@ KNOWN_TOP = frozenset({"experiment", "execution", "input", "visualization", *STA
 DEFAULT_METHODS = {
     "preprocessing": "dual_archive_rd",
     "detection": "d4",
-    "tracking": "a5b",
+    "tracking": "a5b_nr2",
     "association": "identity",
     "gates": "consecutive_size_qualified",
-    "recovery": "signed_dynamic_pa_a5b_ownership",
+    "recovery": "identity",
     "segmentation": "island_first",
     "catalog": "event_kinematics",
     "validation": "external_catalogs",
