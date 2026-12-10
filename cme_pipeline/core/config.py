@@ -49,7 +49,7 @@ class TrackingConfig:
 
 @dataclass
 class RecoveryConfig:
-    method: str = "signed_dynamic_pa_a5b_ownership"
+    method: str = "identity"
     radial_window_px: float = 13.35
     pa_margin_deg: float = 5.0
     gaussian_sigma: float = 1.0
@@ -92,7 +92,7 @@ class SegmentationConfig:
 
 @dataclass
 class PipelineConfig:
-    run_name: str = "baseline_rule_b"
+    run_name: str = "e12_internal"
     date_str: int = 20101212
     repo_root: str = "."
     output_base_dir: str = "runs"
