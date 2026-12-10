@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from scripts.inter_catalog_global_frames import global_score
+from cme_pipeline.stages.validation.inter_catalog_global_frames import global_score
 
 NAMES=("Identity","R1","SEEDS","MVCC","CACTus")
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()

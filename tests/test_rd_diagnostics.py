@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from cme_pipeline.rd_diagnostics import save_rd_diagnostics
+from cme_pipeline.diagnostics.rd_diagnostics import save_rd_diagnostics
 
 
 def fixture_run(tmp_path):

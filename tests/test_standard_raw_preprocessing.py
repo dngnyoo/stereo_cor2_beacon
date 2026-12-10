@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.run_layout import verify_stage
-from cme_pipeline.standard_runner import execute_to_gates, PREPROCESSING_FILES
+from cme_pipeline.orchestration.standard_runner import execute_to_gates, PREPROCESSING_FILES
 
 
 class StandardRawInputTests(unittest.TestCase):
@@ -46,8 +46,8 @@ class StandardRawInputTests(unittest.TestCase):
                 manifest.parent.mkdir(parents=True)
                 manifest.write_text("{}")
                 return manifest
-            with patch("cme_pipeline.data_preparation.prepare_source", side_effect=fake_prepare) as called, patch(
-                "cme_pipeline.north_up_preprocessing.run_no_msb_north_up",
+            with patch("cme_pipeline.stages.preprocessing.data_preparation.prepare_source", side_effect=fake_prepare) as called, patch(
+                "cme_pipeline.stages.preprocessing.north_up_preprocessing.run_no_msb_north_up",
                 side_effect=self._fake_preprocess
             ):
                 self.assertEqual(execute_to_gates(config, until="preprocessing", run_dir=output), output)
@@ -66,8 +66,8 @@ class StandardRawInputTests(unittest.TestCase):
                 manifest.parent.mkdir(parents=True)
                 manifest.write_text("{}")
                 return manifest
-            with patch("cme_pipeline.data_preparation.prepare_source", side_effect=fake_prepare) as called, patch(
-                "cme_pipeline.north_up_preprocessing.run_no_msb_north_up",
+            with patch("cme_pipeline.stages.preprocessing.data_preparation.prepare_source", side_effect=fake_prepare) as called, patch(
+                "cme_pipeline.stages.preprocessing.north_up_preprocessing.run_no_msb_north_up",
                 side_effect=self._fake_preprocess
             ):
                 execute_to_gates(config, until="preprocessing", run_dir=output)
@@ -79,7 +79,7 @@ class StandardRawInputTests(unittest.TestCase):
         with TemporaryDirectory() as folder:
             config = self._config(folder, raw_dir=Path(folder) / "missing")
             output = Path(folder) / "run"
-            with patch("cme_pipeline.data_preparation.prepare_source") as called:
+            with patch("cme_pipeline.stages.preprocessing.data_preparation.prepare_source") as called:
                 with self.assertRaises(FileNotFoundError):
                     execute_to_gates(config, until="preprocessing", run_dir=output)
             called.assert_not_called()

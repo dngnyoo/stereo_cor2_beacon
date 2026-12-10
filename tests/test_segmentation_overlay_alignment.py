@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from cme_pipeline import family_stage_diagnostics as diag
+from cme_pipeline.diagnostics import family_stage_diagnostics as diag
 
 
 def test_segmentation_overlay_alignment(monkeypatch, tmp_path):

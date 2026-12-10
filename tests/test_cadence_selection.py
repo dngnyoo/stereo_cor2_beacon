@@ -2,7 +2,7 @@
 import unittest
 from datetime import datetime, timedelta
 
-from cme_pipeline.cadence_selection import select_d7_pairs
+from cme_pipeline.stages.preprocessing.cadence_selection import select_d7_pairs
 
 
 def observation(minute_offset):

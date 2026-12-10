@@ -6,6 +6,7 @@ repo_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(repo_root))
 
 import unittest
+from tempfile import TemporaryDirectory
 from frozen_detection_fixture import load_frozen_detection_inputs
 import numpy as np
 import pandas as pd
@@ -20,6 +21,10 @@ class TestA5bTracking(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cfg = PipelineConfig()
+        output = TemporaryDirectory()
+        cls.addClassCleanup(output.cleanup)
+        cls.cfg.output_base_dir = output.name
+        cls.cfg.run_name = cls.__name__
         cls.ctx = PipelineContext(cls.cfg)
 
         cls.cfg_a5b = PipelineConfig()

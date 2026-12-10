@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from cme_pipeline.live_detection import (
+from cme_pipeline.stages.detection.live_detection import (
     _pure_hierarchy, _threshold, _outer_background_p95, run_detection,
 )
 
@@ -93,7 +93,7 @@ class TestDetectorCore(unittest.TestCase):
             self.assertTrue(np.all(states[0] == -1))
             self.assertTrue(np.all(states[1] == -1))
             self.assertEqual(json.loads((out / "detection_metadata.json").read_text())["detector"], "d4")
-            from cme_pipeline.detection_diagnostics import save_detection_diagnostics
+            from cme_pipeline.diagnostics.detection_diagnostics import save_detection_diagnostics
             images = save_detection_diagnostics(out, date="20240511", all_frames=True)
             self.assertEqual(len(images), 1)
             self.assertTrue(images[0].is_file())

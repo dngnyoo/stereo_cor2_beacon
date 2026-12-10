@@ -93,7 +93,7 @@ def main() -> None:
     if args.command in ("run", "run-standard"):
         from cme_pipeline.core.standard_config import StandardConfig
         from cme_pipeline.core.standard_config import resolve_execution
-        from cme_pipeline.standard_unified_orchestrator import (
+        from cme_pipeline.orchestration.standard_unified_orchestrator import (
             run_full_unified, run_from_parent_unified,
         )
 
@@ -203,7 +203,7 @@ def main() -> None:
 
             _write_json(summary_path, summary)
 
-        from cme_pipeline.standard_full_visualization import render_completed_run
+        from cme_pipeline.diagnostics.standard_full_visualization import render_completed_run
         report = render_completed_run(cfg, finished, args.visualize)
         print(f"Standard run outputs: {finished}")
         if any(item["status"] == "FAILED" for item in report.values()):
@@ -213,21 +213,21 @@ def main() -> None:
 
     if args.command == "plan":
         from cme_pipeline.core.standard_config import StandardConfig
-        from cme_pipeline.standard_plan import build_execution_plan
+        from cme_pipeline.orchestration.standard_plan import build_execution_plan
         import json
         cfg = StandardConfig.load(args.config)
         print(json.dumps(build_execution_plan(cfg, until=args.until, vis=args.visualize), indent=2))
         return
 
     if args.command == "export-mask-linkage":
-        from cme_pipeline.mask_linkage import export_saved_linkage
+        from cme_pipeline.stages.segmentation.mask_linkage import export_saved_linkage
         paths = export_saved_linkage(args.run_root, args.output_dir)
         for path in paths.values():
             print(path)
         return
 
     if args.command == "visualize":
-        from cme_pipeline.standard_full_visualization import visualize_saved_run
+        from cme_pipeline.diagnostics.standard_full_visualization import visualize_saved_run
         if args.run_dir and args.run_root:
             raise ValueError(
                 "Specify the Run directory only once"

@@ -10,7 +10,7 @@ import numpy as np
 from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.sparse_masks import masks_equal
-from cme_pipeline.standard_recovery_parent import resolve_gates_parent
+from cme_pipeline.orchestration.standard_recovery_parent import resolve_gates_parent
 from cme_pipeline.stages.recovery.v03_a5b_ownership_recovery import A5bOwnershipPARecoveryRunner
 from cme_pipeline.stages.recovery.v04_optimized_a5b_ownership_recovery import OptimizedA5bOwnershipPARecoveryRunner
 

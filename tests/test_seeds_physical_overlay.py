@@ -9,7 +9,7 @@ from astropy.io import fits
 from astropy.wcs import WCS
 from PIL import Image
 
-from scripts.visualize_seeds_overlay import (
+from cme_pipeline.diagnostics.visualize_seeds_overlay import (
     load_seeds, load_target_geometry, nearest_fits_radius, overlay_frame,
 )
 

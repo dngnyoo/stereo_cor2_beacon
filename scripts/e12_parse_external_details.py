@@ -4,8 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 import pandas as pd
-from scripts.parse_seeds_details import parse_detail, EVENT_KEYS, FRAME_KEYS
-from scripts.parse_mvcc import parse_morphology,parse_edges,FRAME_COLS,EDGE_COLS
+from cme_pipeline.stages.validation.parse_seeds_details import parse_detail, EVENT_KEYS, FRAME_KEYS
+from cme_pipeline.stages.validation.parse_mvcc import parse_morphology,parse_edges,FRAME_COLS,EDGE_COLS
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 

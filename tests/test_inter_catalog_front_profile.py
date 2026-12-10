@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from scripts.inter_catalog_front_profile import profile,metrics
+from cme_pipeline.stages.validation.inter_catalog_front_profile import profile,metrics
 
 def test_wrap_and_no_extrapolation():
     x=profile([350,0,10],[5,6,7],np.array([355.,5.,180.]),15)

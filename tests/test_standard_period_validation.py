@@ -1,6 +1,6 @@
 import pandas as pd
 import pytest
-from scripts.standard_period_validation import period_events,aggregate_frames
+from cme_pipeline.stages.validation.standard_period_validation import period_events,aggregate_frames
 
 def ev(ident,stamp):
     return dict(id=ident,start=pd.Timestamp(stamp),end=pd.Timestamp(stamp),pa=30.,intervals=[(20.,40.)],frames=1)

@@ -2,7 +2,7 @@
 import unittest
 import numpy as np
 
-from cme_pipeline.tracking_comparison import _frame_tracks
+from cme_pipeline.diagnostics.tracking_comparison import _frame_tracks
 
 
 class TestTrackingGeometry(unittest.TestCase):

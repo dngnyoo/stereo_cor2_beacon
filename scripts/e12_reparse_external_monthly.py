@@ -4,11 +4,11 @@ import hashlib
 from pathlib import Path
 import pandas as pd
 from scripts.e12_fetch_external_monthly import validate
-from scripts.parse_cactus_monthly import parse_monthly as cactus
-from scripts.parse_seeds_monthly import parse_monthly as seeds
+from cme_pipeline.stages.validation.parse_cactus_monthly import parse_monthly as cactus
+from cme_pipeline.stages.validation.parse_seeds_monthly import parse_monthly as seeds
 import json
 import calendar
-from scripts.parse_mvcc import daily_events
+from cme_pipeline.stages.validation.parse_mvcc import daily_events
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)

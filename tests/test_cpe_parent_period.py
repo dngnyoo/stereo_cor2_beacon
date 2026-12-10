@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from cme_pipeline.core.standard_config import StandardConfig
-from cme_pipeline import standard_upstream_parent as runner
+from cme_pipeline.orchestration import standard_upstream_parent as runner
 
 
 def test_period_parent_lineage(tmp_path, monkeypatch):

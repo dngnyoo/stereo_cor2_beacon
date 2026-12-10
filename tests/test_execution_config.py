@@ -4,7 +4,7 @@ import pytest
 
 from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.standard_config import resolve_execution
-from cme_pipeline.standard_plan import build_execution_plan
+from cme_pipeline.orchestration.standard_plan import build_execution_plan
 
 
 def config(**execution):

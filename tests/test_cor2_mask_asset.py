@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from astropy.io import fits
 
-from cme_pipeline.north_up_preprocessing import (
+from cme_pipeline.stages.preprocessing.north_up_preprocessing import (
     COR2A_MASK_SHA256, load_cor2_mask,
 )
 

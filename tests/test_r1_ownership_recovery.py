@@ -18,11 +18,11 @@ from cme_pipeline.stages.recovery.v02_apply_after_gates import ApplyRecoveryAfte
 from cme_pipeline.stages.recovery.v03_a5b_ownership_recovery import (
     run_a5b_ownership_recovery_for_tracks,
 )
-from cme_pipeline.standard_catalog_parent import execute_from_segmentation
-from cme_pipeline.standard_plan import build_plan
-from cme_pipeline.standard_recovery_parent import execute_from_gates
-from cme_pipeline.standard_seeds_validation_parent import execute_from_catalog
-from cme_pipeline.standard_segmentation_parent import execute_from_recovery
+from cme_pipeline.orchestration.standard_catalog_parent import execute_from_segmentation
+from cme_pipeline.orchestration.standard_plan import build_plan
+from cme_pipeline.orchestration.standard_recovery_parent import execute_from_gates
+from cme_pipeline.orchestration.standard_seeds_validation_parent import execute_from_catalog
+from cme_pipeline.orchestration.standard_segmentation_parent import execute_from_recovery
 
 from cme_pipeline.utils.geometry import minimal_circular_enclosing_arc
 

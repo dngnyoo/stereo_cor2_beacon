@@ -1,6 +1,6 @@
 from pathlib import Path
 import pandas as pd
-from cme_pipeline.external_validation_visualization import choose,xy,draw_sector,gif,render
+from cme_pipeline.diagnostics.external_validation_visualization import choose,xy,draw_sector,gif,render
 
 
 def test_selection():

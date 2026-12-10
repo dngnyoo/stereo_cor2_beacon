@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from scripts.inter_catalog_agreement import load_gottingen
+from cme_pipeline.stages.validation.inter_catalog_agreement import load_gottingen
 
 START=pd.Timestamp("2007-01-01",tz="UTC")
 END=pd.Timestamp("2026-11-29",tz="UTC")

@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 from astropy.wcs import WCS
 
-from cme_pipeline.live_tracking_input import load_live_tracking_input, observation_usable
+from cme_pipeline.stages.tracking.live_tracking_input import load_live_tracking_input, observation_usable
 
 
 class TestLiveTrackingInput(unittest.TestCase):

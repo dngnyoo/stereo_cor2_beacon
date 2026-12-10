@@ -10,12 +10,12 @@ from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 from urllib.error import HTTPError
 import pandas as pd
-from scripts.fetch_cactus_monthly import month_url as cactus_url
-from scripts.fetch_seeds_monthly import month_url as seeds_url, FILES
-from scripts.fetch_mvcc import MONTHLY
-from scripts.parse_cactus_monthly import parse_monthly as cactus_parse
-from scripts.parse_seeds_monthly import parse_monthly as seeds_parse
-from scripts.parse_mvcc import daily_events
+from cme_pipeline.stages.validation.fetch_cactus_monthly import month_url as cactus_url
+from cme_pipeline.stages.validation.fetch_seeds_monthly import month_url as seeds_url, FILES
+from cme_pipeline.stages.validation.fetch_mvcc import MONTHLY
+from cme_pipeline.stages.validation.parse_cactus_monthly import parse_monthly as cactus_parse
+from cme_pipeline.stages.validation.parse_seeds_monthly import parse_monthly as seeds_parse
+from cme_pipeline.stages.validation.parse_mvcc import daily_events
 
 def digest(b): return hashlib.sha256(b).hexdigest()
 def now(): return datetime.now(timezone.utc).isoformat()

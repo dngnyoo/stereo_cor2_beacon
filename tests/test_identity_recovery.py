@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 import numpy as np
-from cme_pipeline.standard_recovery_parent import identity_masks
-from cme_pipeline.standard_segmentation_parent import validate_saved_masks
+from cme_pipeline.orchestration.standard_recovery_parent import identity_masks
+from cme_pipeline.orchestration.standard_segmentation_parent import validate_saved_masks
 
 def test_identity_exact_ownership():
     owners = np.zeros((3,64,64), dtype=np.int32)

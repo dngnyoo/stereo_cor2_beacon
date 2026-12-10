@@ -1,5 +1,5 @@
 import pandas as pd
-from scripts.catalog_subset_validation import native_mvcc, contains, supplemental
+from cme_pipeline.stages.validation.catalog_subset_validation import native_mvcc, contains, supplemental
 
 def test_native_subsets(tmp_path):
     p=tmp_path/"mvcc_events.csv"
@@ -35,7 +35,7 @@ def test_supplemental_containment():
 
 
 def test_nearest_cpa_no_cutoff_and_wrap():
-    from scripts.catalog_subset_validation import nearest_cpa
+    from cme_pipeline.stages.validation.catalog_subset_validation import nearest_cpa
     t=pd.Timestamp("2010-12-12T05:00:00Z")
     a=[dict(id="a",start=t,pa=80,intervals=[(70,90)]),
        dict(id="b",start=t+pd.Timedelta(minutes=30),pa=350,intervals=[(340,360)])]
@@ -51,7 +51,7 @@ def test_nearest_cpa_no_cutoff_and_wrap():
     assert sm["within_30_deg_reference"]==1/3
 
 def test_nearest_multi_and_reuse():
-    from scripts.catalog_subset_validation import nearest_cpa
+    from cme_pipeline.stages.validation.catalog_subset_validation import nearest_cpa
     t=pd.Timestamp("2010-12-12T05:00:00Z")
     a=[dict(id="a",start=t,pa=90,intervals=None)]
     b=[dict(id="r1",start=t,pa_values=(0,100)),
@@ -79,7 +79,7 @@ def test_time_only_and_missing_geometry(tmp_path):
         assert pd.isna(x.loc[mode,"agreement_dice"])
 
 def test_time_assignment_cardinality():
-    from scripts.catalog_subset_validation import compare_time
+    from cme_pipeline.stages.validation.catalog_subset_validation import compare_time
     t=pd.Timestamp("2010-12-12T05:00:00Z")
     a=[dict(id="a",start=t),dict(id="b",start=t+pd.Timedelta(minutes=100))]
     b=[dict(id="x",start=t+pd.Timedelta(minutes=95)),dict(id="y",start=t+pd.Timedelta(minutes=195))]

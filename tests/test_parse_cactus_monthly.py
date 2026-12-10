@@ -1,7 +1,7 @@
 """Regression using observed December 2010 CACTus records."""
 import unittest
 
-from scripts.parse_cactus_monthly import parse_monthly
+from cme_pipeline.stages.validation.parse_cactus_monthly import parse_monthly
 
 SAMPLE = """# Instrument: SECCHI| Detector: cor2
   first cor2: 2010/11/30  00:24:00.005 20101130_002400_04c2A.fts

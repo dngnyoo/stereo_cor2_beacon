@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
-from scripts.inter_catalog_global_frames import cactus_anchor_rows,global_score
-from scripts.inter_catalog_global_masks import binned_front,front_region
+from cme_pipeline.stages.validation.inter_catalog_global_frames import cactus_anchor_rows,global_score
+from cme_pipeline.stages.validation.inter_catalog_global_masks import binned_front,front_region
 
 def test_cactus_liftoff_only():
     t=pd.Timestamp("2010-12-12T05:00Z")

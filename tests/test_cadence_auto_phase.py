@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from cme_pipeline.cadence_selection import (
+from cme_pipeline.stages.preprocessing.cadence_selection import (
     DEFAULT_PHASE_SEC, infer_d7_phase, select_d7_pairs,
 )
 

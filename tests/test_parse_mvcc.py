@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from scripts.parse_mvcc import daily_events, normalize, parse_date
+from cme_pipeline.stages.validation.parse_mvcc import daily_events, normalize, parse_date
 
 ROW = ["2287","A","1508.6938_0Ac","2010-12-12","05:24:00","FP","85","107","81",
        "266","-16","105","-11","notes","1508.7250_0Bc","1508.6938_0Ac",

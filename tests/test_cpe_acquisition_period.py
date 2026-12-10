@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from cme_pipeline import data_preparation as prep
+from cme_pipeline.stages.preprocessing import data_preparation as prep
 
 
 def test_period_acquisition(monkeypatch, tmp_path):

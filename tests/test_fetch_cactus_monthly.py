@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts.fetch_cactus_monthly import acquire, month_url
+from cme_pipeline.stages.validation.fetch_cactus_monthly import acquire, month_url
 
 RAW = b"""# Instrument: SECCHI| Detector: cor2
   first cor2: 2010/11/30 00:24:00.005 20101130_002400_04c2A.fts

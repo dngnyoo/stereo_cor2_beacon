@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
-from scripts.inter_catalog_global_frames import global_score,evaluate
+from cme_pipeline.stages.validation.inter_catalog_global_frames import global_score,evaluate
 
 def test_split_invariance():
     a=[(30,20,8),(50,20,8)]
@@ -53,7 +53,7 @@ def test_no_false_zero_for_competing_timestamps():
     assert sum(x["status"]=="SCORED" for x in rows)==1
 
 def test_common_anchor_grid():
-    from scripts.inter_catalog_global_frames import common_anchor_scores
+    from cme_pipeline.stages.validation.inter_catalog_global_frames import common_anchor_scores
     t=pd.Timestamp("2010-12-12T05:00Z")
     u=t+pd.Timedelta(minutes=30)
     v=u+pd.Timedelta(minutes=30)

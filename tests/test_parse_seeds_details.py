@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.parse_seeds_details import parse_detail, parse_directory
+from cme_pipeline.stages.validation.parse_seeds_details import parse_detail, parse_directory
 
 
 DETAIL = b"""#DATE_CREATED: 2011/09/01 21:43:25

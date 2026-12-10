@@ -8,7 +8,7 @@ import numpy as np
 from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.stage_lineage import StageArtifacts
 from cme_pipeline.core.run_layout import _write_json
-from cme_pipeline.standard_unified_orchestrator import run_from_parent_unified
+from cme_pipeline.orchestration.standard_unified_orchestrator import run_from_parent_unified
 
 
 def main():

@@ -7,7 +7,7 @@ import numpy as np
 
 from cme_pipeline.core.run_layout import initialize_run
 from cme_pipeline.core.standard_config import StandardConfig
-from cme_pipeline.standard_segmentation_parent import (
+from cme_pipeline.orchestration.standard_segmentation_parent import (
     validate_saved_masks, execute_from_recovery
 )
 

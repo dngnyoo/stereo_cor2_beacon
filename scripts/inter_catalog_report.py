@@ -4,11 +4,11 @@ import argparse,json,hashlib,itertools
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from scripts.inter_catalog_ours import read_legacy,own_events,external_events
-from scripts.inter_catalog_agreement import compare_pa
-from scripts.inter_catalog_global_frames import cactus_anchor_rows
-from scripts.validate_cactus import sector,merge_intervals
-from cme_pipeline.external_validation_visualization import gif
+from cme_pipeline.stages.validation.inter_catalog_ours import read_legacy,own_events,external_events
+from cme_pipeline.stages.validation.inter_catalog_agreement import compare_pa
+from cme_pipeline.stages.validation.inter_catalog_global_frames import cactus_anchor_rows
+from cme_pipeline.stages.validation.validate_cactus import sector,merge_intervals
+from cme_pipeline.diagnostics.external_validation_visualization import gif
 
 def long_frames(common,cactus,area):
     pieces=[]

@@ -12,8 +12,8 @@ from tempfile import TemporaryDirectory
 from urllib.error import HTTPError
 import pandas as pd
 
-from scripts.fetch_mvcc import BASE, fetch
-from scripts.parse_mvcc import (
+from cme_pipeline.stages.validation.fetch_mvcc import BASE, fetch
+from cme_pipeline.stages.validation.parse_mvcc import (
     daily_events, detail_id, safe_name, parse_morphology, parse_edges,
     EVENT_COLS, FRAME_COLS, EDGE_COLS,
 )

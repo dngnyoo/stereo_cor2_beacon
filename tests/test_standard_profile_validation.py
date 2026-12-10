@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from cme_pipeline.standard_profile_validation import diagnostics,profile_settings
+from cme_pipeline.stages.validation.standard_profile_validation import diagnostics,profile_settings
 
 def test_profile_identical_and_missing():
     pa=np.array([[45.,135.,225.,315.]])

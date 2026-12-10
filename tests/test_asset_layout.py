@@ -15,7 +15,7 @@ def test_calibration_assets_present():
 
 
 def test_official_mask_configuration():
-    from cme_pipeline.north_up_preprocessing import (
+    from cme_pipeline.stages.preprocessing.north_up_preprocessing import (
         COR2A_MASK_SHA256, load_cor2_mask,
     )
 

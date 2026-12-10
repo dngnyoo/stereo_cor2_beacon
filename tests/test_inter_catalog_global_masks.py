@@ -1,5 +1,5 @@
 import numpy as np
-from scripts.inter_catalog_global_masks import pixel_iou,sector_mask
+from cme_pipeline.stages.validation.inter_catalog_global_masks import pixel_iou,sector_mask
 
 def test_pixel_valid_and_empty():
     a=np.array([True,True,False]);b=np.array([True,False,True])

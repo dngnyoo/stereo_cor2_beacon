@@ -8,7 +8,7 @@ import pandas as pd
 
 from cme_pipeline.core.run_layout import initialize_run
 from cme_pipeline.core.standard_config import StandardConfig
-from cme_pipeline.standard_recovery_parent import (
+from cme_pipeline.orchestration.standard_recovery_parent import (
     execute_from_gates, validate_saved_gate_decisions,
 )
 

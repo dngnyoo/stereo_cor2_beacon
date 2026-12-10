@@ -14,11 +14,11 @@ import yaml
 
 from cme_pipeline.core.run_layout import verify_stage, _hash_file
 from cme_pipeline.core.standard_config import StandardConfig
-from cme_pipeline.external_reference_acquisition import prepare
-from cme_pipeline.standard_external_validation_parent import (
+from cme_pipeline.stages.validation.external_reference_acquisition import prepare
+from cme_pipeline.orchestration.standard_external_validation_parent import (
     NAMES, KEYS, parameters, references, execute_external, MATCH_COLUMNS,
 )
-from cme_pipeline.standard_seeds_validation_parent import resolve_catalog_parent
+from cme_pipeline.orchestration.standard_seeds_validation_parent import resolve_catalog_parent
 
 DEFAULTS = dict(max_time_delta_sec=900, min_mean_iou=0.1,
                 min_common_frames=1, cactus_min_iou=0,

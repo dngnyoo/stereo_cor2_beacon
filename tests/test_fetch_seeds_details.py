@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.fetch_seeds_details import fetch_details
+from cme_pipeline.stages.validation.fetch_seeds_details import fetch_details
 
 
 class TestFetchSeedsDetails(unittest.TestCase):

@@ -1,5 +1,5 @@
 import pandas as pd
-from scripts.validate_mvcc import validate_mvcc
+from cme_pipeline.stages.validation.validate_mvcc import validate_mvcc
 
 
 def test_available_observation_not_detection_controls_denominator():

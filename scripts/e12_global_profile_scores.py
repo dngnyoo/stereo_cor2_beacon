@@ -8,9 +8,9 @@ from astropy.io import fits
 from astropy.wcs import WCS
 from cme_pipeline.core.run_layout import _hash_file
 from cme_pipeline.utils.geometry import compute_wcs_rasters
-from cme_pipeline.standard_profile_validation import diagnostics,METRICS
-from scripts.inter_catalog_global_masks import binned_front
-from scripts.inter_catalog_front_profile import profile
+from cme_pipeline.stages.validation.standard_profile_validation import diagnostics,METRICS
+from cme_pipeline.stages.validation.inter_catalog_global_masks import binned_front
+from cme_pipeline.stages.validation.inter_catalog_front_profile import profile
 
 BINS=(1,2,4,8)
 def times(s): return pd.to_datetime(s,utc=True,format="mixed")

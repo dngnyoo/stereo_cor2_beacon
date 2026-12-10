@@ -7,8 +7,8 @@ import pytest
 from cme_pipeline.core.sparse_masks import (
     SparseFrameMask, load_family_masks, masks_equal, save_sparse_masks,
 )
-from cme_pipeline.standard_recovery_parent import identity_masks
-from cme_pipeline.standard_segmentation_parent import validate_saved_masks
+from cme_pipeline.orchestration.standard_recovery_parent import identity_masks
+from cme_pipeline.orchestration.standard_segmentation_parent import validate_saved_masks
 
 
 def test_sparse_roundtrip_and_legacy(tmp_path):

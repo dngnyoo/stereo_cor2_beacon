@@ -3,13 +3,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from cme_pipeline.p16_qc_tracking_input import run
+from cme_pipeline.stages.detection.p16_qc_tracking_input import run
 
 
 @pytest.mark.parametrize("period", [False, True])
 def test_qc_scope(tmp_path, monkeypatch, period):
     from types import SimpleNamespace
-    from cme_pipeline import live_tracking_input
+    from cme_pipeline.stages.tracking import live_tracking_input
     src = tmp_path / "detection"
     pre = tmp_path / "pre"
     src.mkdir()

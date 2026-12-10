@@ -1,6 +1,6 @@
 import pandas as pd
-from scripts.inter_catalog_agreement import compare
-from scripts.validate_cactus import sector
+from cme_pipeline.stages.validation.inter_catalog_agreement import compare
+from cme_pipeline.stages.validation.validate_cactus import sector
 def event(i,t,c,w):
     return dict(id=i,start=pd.Timestamp(t,tz="UTC"),intervals=sector(c,w))
 def test_wrap_and_symmetric():
@@ -14,7 +14,7 @@ def test_wrap_and_symmetric():
 def test_empty():
     assert compare([],[],30,.1)[1]["agreement_dice"] is None
 
-from scripts.inter_catalog_agreement import compare_pa,load_gottingen
+from cme_pipeline.stages.validation.inter_catalog_agreement import compare_pa,load_gottingen
 
 def test_gottingen_pa_only(tmp_path):
     p=tmp_path/"total.csv"
@@ -40,13 +40,13 @@ def test_gottingen_ambiguities(tmp_path):
     assert s["matched"]==1 and s["mean_pa_delta_deg"]==0
 
 def test_seeds_empty_day():
-    from scripts.parse_seeds_monthly import parse_monthly
+    from cme_pipeline.stages.validation.parse_seeds_monthly import parse_monthly
     raw="2010/12/01 12:00:00 3 90 40 500 -------\n"
     assert parse_monthly(raw,date="20101202").empty
     assert len(parse_monthly(raw,date="20101201"))==1
 
 def test_mvcc_zero_width(tmp_path):
-    from scripts.parse_mvcc import parse_morphology
+    from cme_pipeline.stages.validation.parse_mvcc import parse_morphology
     p=tmp_path/"detail.txt"
     p.write_text("A id: event\nTimes for STA: 2\nCenter of Mass Time Series in STA\n20101221_092400 1 2 3 4 5 6 270 15.1 0\n20101221_093900 1 2 3 4 5 6 70.5 15.09 51\n")
     rejected=[]
@@ -55,13 +55,13 @@ def test_mvcc_zero_width(tmp_path):
     assert len(rejected)==1 and rejected[0]["reason"]=="ZERO_ANGULAR_WIDTH"
 
 def test_time_candidates_order():
-    from scripts.inter_catalog_agreement import time_candidates
+    from cme_pipeline.stages.validation.inter_catalog_agreement import time_candidates
     a=[dict(start=pd.Timestamp("2011-01-01 12:00",tz="UTC"))]
     b=[dict(start=pd.Timestamp("2011-01-01 "+x,tz="UTC")) for x in ("12:30","09:00","11:30")]
     assert [(i,j) for i,j,x,y in time_candidates(a,b,30)]==[(0,0),(0,2)]
 
 def test_zero_height_policies(tmp_path):
-    from scripts.parse_mvcc import parse_morphology
+    from cme_pipeline.stages.validation.parse_mvcc import parse_morphology
     p=tmp_path/"detail.txt"
     p.write_text("A id: event\nTimes for STA: 2\nCenter of Mass Time Series in STA\n20101221_092400 1 2 3 4 5 6 90 0 40\n20101221_093900 1 2 3 4 5 6 70 15 51\n")
     row={"event_id":"eventc"}

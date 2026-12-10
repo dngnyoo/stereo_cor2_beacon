@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 from urllib.parse import quote
 import pandas as pd
-from scripts.fetch_seeds_monthly import month_url,fetch_asset
+from cme_pipeline.stages.validation.fetch_seeds_monthly import month_url,fetch_asset
 from scripts.e12_fetch_external_details import atomic
 
 SCOPE="20070101_20261128"

@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from cme_pipeline.core.standard_config import StandardConfig
-from cme_pipeline.standard_plan import build_plan
+from cme_pipeline.orchestration.standard_plan import build_plan
 
 
 class StandardPlanTests(unittest.TestCase):

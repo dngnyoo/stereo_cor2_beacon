@@ -4,7 +4,7 @@ from unittest.mock import patch
 import json
 import pandas as pd
 import pytest
-from cme_pipeline.standard_external_validation_parent import parameters, references, execute_external
+from cme_pipeline.orchestration.standard_external_validation_parent import parameters, references, execute_external
 from cme_pipeline.core.run_layout import verify_stage
 
 
@@ -33,7 +33,7 @@ def test_unavailable_is_not_zero(tmp_path):
     frames=parent/"frames.csv"
     frames.write_text("event_id,timestamp\n")
     meta={"outputs":{"height_time":{"path":"frames.csv"}}}
-    with patch("cme_pipeline.standard_external_validation_parent.resolve_catalog_parent",
+    with patch("cme_pipeline.orchestration.standard_external_validation_parent.resolve_catalog_parent",
                return_value=(parent,meta,parent,frames,pd.DataFrame(),pd.DataFrame(),pd.DataFrame())):
         out=execute_external(cfg,input_run=parent,until="validation",run_dir=tmp_path/"out")
     result=verify_stage(out,"validation")

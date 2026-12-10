@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+from tempfile import TemporaryDirectory
 from frozen_detection_fixture import load_frozen_detection_inputs
 import numpy as np
 
@@ -17,6 +18,10 @@ class TestA5bNR2TrackingStage(unittest.TestCase):
     def setUpClass(cls):
         cls.cfg = PipelineConfig()
         cls.cfg.tracking.method = "a5b_nr2"
+        output = TemporaryDirectory()
+        cls.addClassCleanup(output.cleanup)
+        cls.cfg.output_base_dir = output.name
+        cls.cfg.run_name = cls.__name__
         cls.ctx = PipelineContext(cls.cfg)
         stage = PAWidthWeightedCPAScoreAwareTrackingStage()
         cls.raw_out = stage.run(load_frozen_detection_inputs(cls.cfg, cls.ctx), cls.cfg, cls.ctx)

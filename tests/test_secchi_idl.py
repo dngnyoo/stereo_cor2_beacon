@@ -3,7 +3,7 @@ import pytest
 from astropy.io import fits
 from astropy.wcs import WCS
 
-from cme_pipeline.secchi_idl import (
+from cme_pipeline.stages.preprocessing.secchi_idl import (
     parse_ip_operations, correct_sebip, get_biasmean, trim_image,
     block_reduce, calibrate_no_msb,
 )

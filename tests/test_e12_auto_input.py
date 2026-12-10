@@ -8,8 +8,8 @@ import pytest
 import requests
 from astropy.io import fits
 
-from cme_pipeline import e12_input
-from cme_pipeline.data_preparation import download_cor2
+from cme_pipeline.stages.preprocessing import e12_input
+from cme_pipeline.stages.preprocessing.data_preparation import download_cor2
 
 
 def make_fits(root, source, stamp, *, shape=(256, 256), offset=0):

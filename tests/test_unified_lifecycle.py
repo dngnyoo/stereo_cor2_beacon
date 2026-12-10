@@ -7,7 +7,7 @@ from cme_pipeline.core.run_layout import (
     check_stage_destination,
 )
 from cme_pipeline.core.standard_config import StandardConfig
-from cme_pipeline import standard_unified_orchestrator as orch
+from cme_pipeline.orchestration import standard_unified_orchestrator as orch
 
 
 def test_reject_missing_predecessor(tmp_path):

@@ -3,7 +3,7 @@ from pathlib import Path
 from unittest.mock import patch
 import numpy as np
 import pandas as pd
-from cme_pipeline.p16_spatial_diagnostics import run
+from cme_pipeline.stages.detection.p16_spatial_diagnostics import run
 
 def test_p16_visualization_modes_preserve_metrics(tmp_path):
     pre = tmp_path / "pre"
@@ -20,7 +20,7 @@ def test_p16_visualization_modes_preserve_metrics(tmp_path):
     (det/"detection_metadata.json").write_text(json.dumps(dict(
         detector="d4",input_dir=str(pre),requested_date="20240503",denoiser="gaussian")))
     scores = np.arange(256).reshape(16,16)/100
-    with patch("cme_pipeline.p16_spatial_diagnostics._smooth_and_z",return_value=(np.zeros((256,256)),None,None,None)), patch("cme_pipeline.p16_spatial_diagnostics._scores",return_value=(scores,np.ones((16,16),bool))):
+    with patch("cme_pipeline.stages.detection.p16_spatial_diagnostics._smooth_and_z",return_value=(np.zeros((256,256)),None,None,None)), patch("cme_pipeline.stages.detection.p16_spatial_diagnostics._scores",return_value=(scores,np.ones((16,16),bool))):
         for mode in ("off","diagnostic","all"):
             run(det,tmp_path/mode,visualize=mode,focus_pair=3)
     original = (tmp_path/"all/p16_spatial_metrics.csv").read_bytes()

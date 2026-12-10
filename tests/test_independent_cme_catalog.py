@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from cme_pipeline.stages.segmentation.cme_catalog import (
+from cme_pipeline.stages.catalog.cme_catalog import (
     build_cme_catalog, save_cme_catalog,
 )
 

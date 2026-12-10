@@ -1,6 +1,6 @@
 import pandas as pd
 import pytest
-from cme_pipeline.standard_global_validation import eligible_anchors,evaluate_global
+from cme_pipeline.stages.validation.standard_global_validation import eligible_anchors,evaluate_global
 
 def test_eligible_and_global(tmp_path):
     stamps=["2010-12-12T05:00:00Z","2010-12-12T05:30:00Z","2010-12-12T06:00:00Z"]

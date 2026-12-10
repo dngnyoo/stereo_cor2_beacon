@@ -7,7 +7,7 @@ import numpy as np
 from astropy.io import fits
 from astropy.wcs import WCS
 
-from cme_pipeline.north_up_preprocessing import calibrate_no_msb, target_north_up_wcs
+from cme_pipeline.stages.preprocessing.north_up_preprocessing import calibrate_no_msb, target_north_up_wcs
 
 
 def wcs_header(n=256):

@@ -1,6 +1,6 @@
 """Offline acceptance tests for immutable per-date raw FITS reuse."""
 
-from cme_pipeline.data_preparation import download_cor2
+from cme_pipeline.stages.preprocessing.data_preparation import download_cor2
 
 
 class FakeResponse:

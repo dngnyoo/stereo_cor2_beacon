@@ -2,8 +2,8 @@ from types import SimpleNamespace as NS
 import numpy as np
 import pandas as pd
 import pytest
-from cme_pipeline.continuous_catalog import evaluation_views, observation_geometry
-from cme_pipeline.stages.segmentation.cme_catalog import build_cme_catalog
+from cme_pipeline.stages.catalog.continuous_catalog import evaluation_views, observation_geometry
+from cme_pipeline.stages.catalog.cme_catalog import build_cme_catalog
 
 
 def test_catalog_frame_radius():

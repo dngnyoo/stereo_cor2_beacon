@@ -1,7 +1,7 @@
 from pathlib import Path
 import pandas as pd
 from PIL import Image
-from scripts.visualize_mvcc_overlay import edge_segments, overlay_frame
+from cme_pipeline.diagnostics.visualize_mvcc_overlay import edge_segments, overlay_frame
 
 
 def test_edge_segments_wrap_and_gap():

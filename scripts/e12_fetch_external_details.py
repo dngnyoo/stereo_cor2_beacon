@@ -8,9 +8,9 @@ from urllib.parse import quote
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError
 import pandas as pd
-from scripts.fetch_seeds_monthly import month_url
-from scripts.fetch_mvcc import BASE
-from scripts.parse_mvcc import safe_name,detail_id
+from cme_pipeline.stages.validation.fetch_seeds_monthly import month_url
+from cme_pipeline.stages.validation.fetch_mvcc import BASE
+from cme_pipeline.stages.validation.parse_mvcc import safe_name,detail_id
 
 def sha(b): return hashlib.sha256(b).hexdigest()
 def atomic(path,b):

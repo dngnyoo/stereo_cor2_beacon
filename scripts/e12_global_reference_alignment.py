@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from scripts.inter_catalog_spatial_agreement import seeds_frames, convert_height_origin
+from cme_pipeline.stages.validation.inter_catalog_spatial_agreement import seeds_frames, convert_height_origin
 
 TOL=60
 NS=10**9

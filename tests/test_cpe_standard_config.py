@@ -2,7 +2,7 @@ import pytest
 import yaml
 
 from cme_pipeline.core.standard_config import StandardConfig
-from cme_pipeline.standard_runner import execute_to_gates
+from cme_pipeline.orchestration.standard_runner import execute_to_gates
 
 
 def load(tmp_path, experiment):

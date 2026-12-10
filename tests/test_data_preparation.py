@@ -9,7 +9,7 @@ from pathlib import Path
 from astropy.io import fits
 import numpy as np
 
-from cme_pipeline.data_preparation import (
+from cme_pipeline.stages.preprocessing.data_preparation import (
     inspect_fits, list_fits, prepare_source, validate_date,
 )
 

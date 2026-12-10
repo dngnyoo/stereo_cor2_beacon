@@ -1,7 +1,7 @@
 """SEEDS monthly TXT parser regression using a real user-provided sample."""
 import unittest
 
-from scripts.parse_seeds_monthly import parse_monthly
+from cme_pipeline.stages.validation.parse_seeds_monthly import parse_monthly
 
 SAMPLE = """2010/12/11 20:24:00   2 280  30   207 -------
 2010/12/12 04:54:00   8  91 138   499     5.7

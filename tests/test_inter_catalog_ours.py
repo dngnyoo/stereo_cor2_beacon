@@ -1,5 +1,5 @@
 import pandas as pd
-from scripts.inter_catalog_ours import own_events
+from cme_pipeline.stages.validation.inter_catalog_ours import own_events
 
 def test_own_event_union_and_onset():
     x=pd.DataFrame(dict(event_id=["a","a"],stamp=pd.to_datetime(["2010-12-12T01:00Z","2010-12-12T02:00Z"],utc=True),cpa_deg=[20,90],angular_width_deg=[10,10]))
@@ -9,7 +9,7 @@ def test_own_event_union_and_onset():
 
 def test_legacy_checked(tmp_path):
     import pytest
-    from scripts.inter_catalog_ours import read_legacy
+    from cme_pipeline.stages.validation.inter_catalog_ours import read_legacy
     (tmp_path/"tables").mkdir()
     (tmp_path/"acquisition/preprocessed").mkdir(parents=True)
     stamp="2010-12-12T05:24:24.006000+00:00"
@@ -23,8 +23,8 @@ def test_legacy_checked(tmp_path):
     with pytest.raises(ValueError,match="timestamps disagree"):read_legacy(tmp_path,"20101212")
 
 def test_external_events_nullable_intervals(tmp_path):
-    from scripts.inter_catalog_ours import external_events
-    from scripts.inter_catalog_agreement import compare_pa
+    from cme_pipeline.stages.validation.inter_catalog_ours import external_events
+    from cme_pipeline.stages.validation.inter_catalog_agreement import compare_pa
     stamp="2010-12-12T08:08:15+00:00"
     p=tmp_path/"gottingen_normalized_events.csv"
     pd.DataFrame(dict(id=["single","multi","sector"],start=[stamp]*3,end=[stamp]*3,

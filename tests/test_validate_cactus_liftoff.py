@@ -3,7 +3,7 @@ import unittest
 
 import pandas as pd
 
-from scripts.validate_cactus import validate_cactus
+from cme_pipeline.stages.validation.validate_cactus import validate_cactus
 
 
 def ref(duration=2):

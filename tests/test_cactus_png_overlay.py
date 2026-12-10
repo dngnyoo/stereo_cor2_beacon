@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 from PIL import Image
 
-from scripts.visualize_cactus_overlay import active_events, load_cactus, overlay_frame
+from cme_pipeline.diagnostics.visualize_cactus_overlay import active_events, load_cactus, overlay_frame
 
 
 class TestCactusOverlay(unittest.TestCase):

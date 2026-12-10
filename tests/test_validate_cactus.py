@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from scripts.validate_cactus import angular_iou, sector, validate_cactus
+from cme_pipeline.stages.validation.validate_cactus import angular_iou, sector, validate_cactus
 
 
 def ref(*rows):

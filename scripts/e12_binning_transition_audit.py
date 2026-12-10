@@ -9,8 +9,8 @@ import numpy as np
 from astropy.wcs import WCS
 from scipy.ndimage import zoom, binary_erosion
 
-from cme_pipeline.secchi_idl import calibrate_no_msb, block_reduce
-from cme_pipeline.north_up_preprocessing import (
+from cme_pipeline.stages.preprocessing.secchi_idl import calibrate_no_msb, block_reduce
+from cme_pipeline.stages.preprocessing.north_up_preprocessing import (
     load_cor2_mask, downsample_static_mask, historical_central_occulter,
     target_north_up_wcs, reproject_historical,
 )

@@ -1,7 +1,7 @@
 """Offline tests for general dual-archive inventory behavior."""
 from pathlib import Path
 
-from cme_pipeline import dual_archive
+from cme_pipeline.stages.preprocessing import dual_archive
 
 
 def test_dual_archive_selects_science_and_fallback_beacon(tmp_path, monkeypatch):

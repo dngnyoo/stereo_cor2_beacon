@@ -1,6 +1,7 @@
 """Unit tests for Experiment 07: A5b End-to-End CME Segmentation Pipeline & Compatibility Adapter."""
 
 import unittest
+from tempfile import TemporaryDirectory
 from frozen_detection_fixture import load_frozen_detection_inputs
 import warnings
 from pathlib import Path
@@ -18,6 +19,10 @@ class TestA5bEndToEnd(unittest.TestCase):
     def setUpClass(cls):
         cls.repo_root = Path(__file__).resolve().parent.parent
         cls.cfg = PipelineConfig()
+        output = TemporaryDirectory()
+        cls.addClassCleanup(output.cleanup)
+        cls.cfg.output_base_dir = output.name
+        cls.cfg.run_name = cls.__name__
         cls.ctx = PipelineContext(cls.cfg)
 
     def test_a5b_adapter_contract_integrity(self):

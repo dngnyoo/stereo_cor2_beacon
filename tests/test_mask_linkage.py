@@ -9,7 +9,7 @@ from astropy.io import fits
 
 from cme_pipeline.core.run_layout import initialize_run, complete_stage, _hash_file
 from cme_pipeline.core.sparse_masks import SparseFrameMask, save_sparse_masks
-from cme_pipeline.mask_linkage import write_linkage
+from cme_pipeline.stages.segmentation.mask_linkage import write_linkage
 
 
 @pytest.fixture

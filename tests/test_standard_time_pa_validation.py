@@ -1,6 +1,6 @@
 import pandas as pd
 import pytest
-from cme_pipeline.standard_time_pa_validation import evaluate_time_pa,gottingen_display,time_pa_settings
+from cme_pipeline.stages.validation.standard_time_pa_validation import evaluate_time_pa,gottingen_display,time_pa_settings
 
 def test_multi_pa_and_coverage(tmp_path):
     p=tmp_path/"got.csv"

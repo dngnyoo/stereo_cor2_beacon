@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from cme_pipeline.family_stage_diagnostics import _family_id, _indices, _xy, _palette
+from cme_pipeline.diagnostics.family_stage_diagnostics import _family_id, _indices, _xy, _palette
 
 
 class FamilyStageDiagnosticTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class FamilyStageDiagnosticTests(unittest.TestCase):
         self.assertAlmostEqual(y, 147.5)
 
     def test_palette_is_contrasting_and_does_not_repeat_at_20(self):
-        from cme_pipeline.family_colors import track_color
+        from cme_pipeline.diagnostics.family_colors import track_color
         self.assertNotEqual(track_color(1), track_color(21))
         self.assertNotEqual(track_color(15), "#c7c7c7")
         self.assertEqual(_palette("FAM_T21"), track_color(21))

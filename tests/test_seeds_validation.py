@@ -3,7 +3,7 @@ import unittest
 
 import pandas as pd
 
-from scripts.validate_seeds import _read_seeds, validate_seeds
+from cme_pipeline.stages.validation.validate_seeds import _read_seeds, validate_seeds
 
 
 class TestSeedsValidation(unittest.TestCase):

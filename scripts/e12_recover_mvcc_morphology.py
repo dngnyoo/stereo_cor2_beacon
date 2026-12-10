@@ -5,9 +5,9 @@ import json
 import time
 from pathlib import Path
 from urllib.parse import quote
-from scripts.fetch_mvcc import BASE
-from scripts.fetch_seeds_monthly import fetch_asset
-from scripts.parse_mvcc import safe_name
+from cme_pipeline.stages.validation.fetch_mvcc import BASE
+from cme_pipeline.stages.validation.fetch_seeds_monthly import fetch_asset
+from cme_pipeline.stages.validation.parse_mvcc import safe_name
 from scripts.e12_fetch_external_details import atomic
 import pandas as pd
 

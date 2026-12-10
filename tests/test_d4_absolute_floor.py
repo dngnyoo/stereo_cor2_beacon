@@ -1,7 +1,7 @@
 """D4 parameter validation and rejection of retired methods."""
 import unittest
 
-from cme_pipeline.live_detection import run_detection
+from cme_pipeline.stages.detection.live_detection import run_detection
 
 
 class TestD4AbsoluteFloor(unittest.TestCase):
