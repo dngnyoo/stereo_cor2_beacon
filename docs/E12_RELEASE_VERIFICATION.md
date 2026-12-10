@@ -130,3 +130,7 @@ Regression at the refactored revision reported 389 passed, 3 historical
 skips, 10 warnings, and 12 subtests passed. The replay did not rerun the
 annual evaluation. The recorded numerical results cover the audited
 2010 replay and the completed stages of the 2024 control.
+
+The F12 follow-up fixed the zero-track error and replayed the 2024 control
+through Validation. The input still has zero eligible evaluation pairs.
+See the [final audit](E12_FINAL_REPOSITORY_AUDIT.md) for results.
