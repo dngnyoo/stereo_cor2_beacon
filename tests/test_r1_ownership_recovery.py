@@ -73,7 +73,7 @@ SEEDS_20101212_CSV = Path("/home/aababc/stereo_cor2_clean/data/catalogs/seeds/20
 
 
 def test_r1_defaults_and_explicit_r0_compatibility(tmp_path: Path):
-    std_cfg = StandardConfig.load(REPO_ROOT / "configs/20101212_full.yaml")
+    std_cfg = StandardConfig.load(REPO_ROOT / "tests/fixtures/configs/20101212_full.yaml")
     assert std_cfg.method("recovery") == "signed_dynamic_pa_a5b_ownership"
     implicit = tmp_path / "implicit.yaml"
     implicit.write_text('experiment:\n  date: "20101212"\n')
@@ -84,7 +84,7 @@ def test_r1_defaults_and_explicit_r0_compatibility(tmp_path: Path):
 
 
 def test_r1_method_selection_and_config_validation(tmp_path: Path):
-    r1_cfg_path = REPO_ROOT / "configs/20101212_r1_a5b_ownership.yaml"
+    r1_cfg_path = REPO_ROOT / "tests/fixtures/configs/20101212_r1_a5b_ownership.yaml"
     std_cfg = StandardConfig.load(r1_cfg_path)
     assert std_cfg.method("recovery") == "signed_dynamic_pa_a5b_ownership"
 
@@ -530,7 +530,7 @@ def test_production_r1_tie_break_connectivity_and_finalized_history():
 
 
 def test_r1_standard_plan_compatibility():
-    cfg = StandardConfig.load(REPO_ROOT / "configs/20101212_r1_a5b_ownership.yaml")
+    cfg = StandardConfig.load(REPO_ROOT / "tests/fixtures/configs/20101212_r1_a5b_ownership.yaml")
     plan = build_plan(cfg, "validation")
     rec_step = [s for s in plan["stages"] if s["name"] == "recovery"][0]
     assert rec_step["method"] == "signed_dynamic_pa_a5b_ownership"
