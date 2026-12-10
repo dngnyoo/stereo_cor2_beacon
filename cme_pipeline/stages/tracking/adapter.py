@@ -129,7 +129,7 @@ def adapt_tracking_output(
 
     # 2. Standardize track_states_df columns cleanly without conflating IDs
     df = raw_output.track_states_df.copy()
-    if df.empty:
+    if df.empty and raw_output.tracking_method not in {"a5b", "a5b_nr2"}:
         adapted.track_states_df = df
         return adapted
 

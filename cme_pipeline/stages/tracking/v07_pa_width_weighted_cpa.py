@@ -10,7 +10,7 @@ Preserves all A4 multi-component, leading-front, adaptive ROI, and causal contin
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -724,11 +724,26 @@ class PAWidthWeightedCPAAdaptiveROITrackingStage(PipelineStage):
             f"Decisions logged: {len(all_decision_records)}, Contested allocations: {len(contested_allocation_rows)}."
         )
 
-        df_track_states = pd.DataFrame(track_state_rows)
-        df_comp_states = pd.DataFrame(comp_state_rows)
-        df_leading_front = pd.DataFrame(leading_front_rows)
-        df_decisions = pd.DataFrame([asdict_rec(r) for r in all_decision_records])
-        df_contested = pd.DataFrame(contested_allocation_rows)
+        df_track_states = pd.DataFrame(track_state_rows, columns=[
+            "experiment", "track_id", "pair_index", "timestamp", "state", "central_pa",
+            "tracked_cpa", "roi_center_pa", "roi_half_width", "front_radius",
+            "leading_front_state", "leading_front_comp_id", "num_patches", "num_components",
+            "radial_displacement",
+        ])
+        df_comp_states = pd.DataFrame(comp_state_rows, columns=[
+            "pair_index", "timestamp", "track_id", "component_id", "num_patches", "cpa",
+            "r_min", "r_front", "do_cnt", "adj_cnt", "match_score", "is_leading_front",
+        ])
+        df_leading_front = pd.DataFrame(leading_front_rows, columns=[
+            "pair_index", "timestamp", "track_id", "leading_front_state",
+            "leading_front_radius", "responsible_comp_id", "radial_displacement",
+        ])
+        df_decisions = pd.DataFrame([asdict_rec(r) for r in all_decision_records],
+                                    columns=[field.name for field in fields(MultiComponentDecisionRecord)])
+        df_contested = pd.DataFrame(contested_allocation_rows, columns=[
+            "pair_index", "timestamp", "comp_id", "total_patches", "track_id", "prev_pa_width",
+            "allocated_patches", "tracked_cpa",
+        ])
 
         out = TrackingOutput(
             manifest_df=man_df,

@@ -121,7 +121,11 @@ class IdentityAssociationStage(PipelineStage):
             "pair_index", "parent_pair_index", "parent_track_id", "child_track_id",
             "child_is_newborn", "parent_family_id", "direct_overlap", "decision",
         ])
-        df_track_membership = pd.DataFrame(track_membership_rows)
+        df_track_membership = pd.DataFrame(track_membership_rows, columns=[
+            "pair_index", "timestamp", "track_id", "component_id", "family_id",
+            "membership_status", "link_type", "parent_track_id", "direct_overlap",
+            "is_solar_root_anchor", "decision", "rationale",
+        ])
 
         if context.write_legacy_stage_outputs:
             stage_dir = context.stages_dir / self.name

@@ -25,7 +25,7 @@ def validate_saved_gate_decisions(summary: pd.DataFrame, saved_ids: dict,
                                   association, *, config) -> tuple[list[str], list[int]]:
     """Check saved pure Gate decision integrity, never recompute the Gates."""
     needed = {"family_id", "status", "anchor_count", "max_detected_patches"}
-    if summary.empty or not needed.issubset(summary.columns):
+    if not needed.issubset(summary.columns):
         raise ValueError("Missing required saved Gate summary columns")
     if summary.family_id.isna().any() or summary.family_id.duplicated().any():
         raise ValueError("Missing or duplicate Gate Family IDs")

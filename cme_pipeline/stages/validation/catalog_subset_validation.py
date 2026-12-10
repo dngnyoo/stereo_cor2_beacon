@@ -212,4 +212,13 @@ def supplemental(by_day, sources, days, tolerance, max_pa, min_iou=.3):
                 sm["reference_containment_fraction"] = sum(values)/len(bb) if bb else None
             summaries.append(dict(base,status="SCORED" if aa and bb else "NO_EVALUABLE_EVENTS",**sm))
             pairs.extend(dict(base,**r) for r in rr)
-    return pd.DataFrame(summaries),pd.DataFrame(pairs),pd.DataFrame(audit)
+    pair_columns = ["catalog_a", "catalog_b", "policy", "common_days", "event_a",
+                    "event_b", "onset_delta_min", "signed_delta_min", "eligible", "matched"]
+    audit_columns = ["id", "date", "time", "measurement_status", "CPA", "width",
+                     "valid_time", "valid_pa", "valid_width", "time_pa_evaluable",
+                     "angular_evaluable", "zero_cpa", "pa_360", "event_type", "notes",
+                     "cross_event_id", "sepAngle", "Vrad", "Vexp", "Mproj", "Mdeproj",
+                     "latitude", "longitude"]
+    return (pd.DataFrame(summaries),
+            pd.DataFrame(pairs, columns=None if pairs else pair_columns),
+            pd.DataFrame(audit, columns=None if audit else audit_columns))

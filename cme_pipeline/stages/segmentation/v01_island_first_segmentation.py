@@ -158,7 +158,10 @@ class IslandFirstSegmentationStage(PipelineStage):
                 "last_pair": max(act_pairs) if act_pairs else np.nan,
             })
 
-        df_fam_stats = pd.DataFrame(fam_stat_rows).sort_values("total_segmented_pixels", ascending=False)
+        df_fam_stats = pd.DataFrame(fam_stat_rows, columns=[
+            "family_id", "total_segmented_pixels", "max_segmented_pixels", "n_active_pairs",
+            "first_pair", "last_pair",
+        ]).sort_values("total_segmented_pixels", ascending=False)
 
         # Authoritative arrays and tables
         df_pixel_summary.to_csv(

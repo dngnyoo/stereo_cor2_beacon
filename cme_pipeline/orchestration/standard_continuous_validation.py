@@ -184,6 +184,8 @@ def execute_continuous(config, *, input_run, until, run_dir,
     ref_days = day_range(first, next_day)
     tables, coverage, by_day, availability, sources = collect_references(ref_days, catalogs, settings)
     global_rows, report = align_period(raw, anchors, tables, coverage, settings)
+    if anchors.empty:
+        report["observation_status"] = "NO_ELIGIBLE_OBSERVATIONS"
     report["limitations"] = ("Continuous eligible RD anchors; report-union remains an absence proxy. "
         "Only successfully acquired, non-partial morphology anchor dates are scored for MVCC; loaded reference onset scope is finite. "
         "CACTus liftoff proxy, not visibility. No pixel ground truth.")

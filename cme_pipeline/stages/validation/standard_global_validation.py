@@ -75,4 +75,7 @@ def score_aligned(m, aligned, a):
             rec["mean_"+k]=float(v.mean()) if len(v) else None
             rec["n_"+k]=len(v)
         summaries.append(rec)
-    return pd.DataFrame(rows),dict(settings=a,anchors=len(anchors),results=summaries,limitations="Daily supplied reference scope only; cross-day coverage not guaranteed. CACTus liftoff proxy, not visibility. Report-union assumes missing report is empty. No mask ground truth. Existing event metrics unchanged.")
+    columns = ["pair_index", "anchor_stamp", "catalog_a", "catalog_b", "events_a",
+               "events_b", "policy_a", "policy_b", "stamp_a", "stamp_b",
+               "metric_family", "status", "angular_iou", "region_iou", "reason"]
+    return pd.DataFrame(rows, columns=None if rows else columns),dict(settings=a,anchors=len(anchors),results=summaries,limitations="Daily supplied reference scope only; cross-day coverage not guaranteed. CACTus liftoff proxy, not visibility. Report-union assumes missing report is empty. No mask ground truth. Existing event metrics unchanged.")

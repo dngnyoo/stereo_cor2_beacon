@@ -420,6 +420,13 @@ def execute_tracking(run, config, cfg, detector_dir, pre_size, inputs, extra_pro
         "pre_size": pre_size,
         **extra_provenance,
     }
+    if tracked.total_tracks == 0:
+        observations = tracked.manifest_df
+        eligible = observations["usable_detection"] & observations["warmup_or_eval"].eq("EVALUATION")
+        tracking_meta["eligible_evaluation_pairs"] = int(eligible.sum())
+        tracking_meta["empty_result_status"] = (
+            "NO_TRACKS" if eligible.any() else "NO_ELIGIBLE_OBSERVATIONS"
+        )
     (track_ctx.run_dir / "tracking_metadata.json").write_text(json.dumps(tracking_meta, indent=2))
     tracking_artifacts = {
         "track_states": track_ctx.tables_dir / "live_tracking_states.csv",

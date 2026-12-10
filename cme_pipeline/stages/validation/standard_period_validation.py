@@ -123,7 +123,10 @@ def aggregate_frames(tables):
     daily=[];monthly=[]
     for day,g in long.groupby("date"):daily.append(summarize(g).assign(date=day))
     for month,g in long.groupby(long.date.str[:6]):monthly.append(summarize(g).assign(month=month))
-    return long,summarize(long),pd.concat(daily,ignore_index=True) if daily else pd.DataFrame(),pd.concat(monthly,ignore_index=True) if monthly else pd.DataFrame()
+    period = summarize(long)
+    daily_summary = pd.concat(daily, ignore_index=True) if daily else period.assign(date="")
+    monthly_summary = pd.concat(monthly, ignore_index=True) if monthly else period.assign(month="")
+    return long, period, daily_summary, monthly_summary
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)

@@ -38,8 +38,16 @@ def save_joint_recovery(result, assoc, admitted, tracks, directory):
     np.save(directory/"recovered_patch_masks_pipeline_b_full_day.npy",union)
     np.save(directory/"recovery_ownership_masks.npy",owner)
     save_sparse_masks(directory/"family_recovered_patch_masks.npz",families)
-    pd.DataFrame(result.track_frame_records).to_csv(directory/"r1_track_frames.csv",index=False)
-    pd.DataFrame(result.contested_records).to_csv(directory/"r1_contested_patches.csv",index=False)
+    pd.DataFrame(result.track_frame_records, columns=[
+        "f_idx", "pair_index", "track_id", "r_gate_min", "r_gate_max", "bg_pa_s",
+        "bg_pa_e", "bg_c_pa", "bg_span", "tracked_cpa_used", "prev_obs_pa_width",
+        "effective_pa_width", "width_fallback_used", "n_seed", "n_roi",
+        "n_provisional", "n_allocated", "n_removed_conn", "n_final",
+    ]).to_csv(directory/"r1_track_frames.csv",index=False)
+    pd.DataFrame(result.contested_records, columns=[
+        "f_idx", "pair_index", "row", "col", "patch_pa", "patch_rad", "orig_owner",
+        "claimant_track_ids", "n_claimants", "winner_track_id", "winner_norm_dist",
+    ]).to_csv(directory/"r1_contested_patches.csv",index=False)
     if hasattr(result,"profile_seconds"):
         (directory/"r1_profile.json").write_text(json.dumps(result.profile_seconds,indent=2)+"\n")
     return int(union.sum())

@@ -169,7 +169,14 @@ class FamilySizeGateStage(PipelineStage):
             })
 
         admitted_track_ids = sorted(list(set(admitted_track_ids)))
-        df_fam_summary = pd.DataFrame(family_summary_rows).sort_values("max_detected_patches", ascending=False)
+        df_fam_summary = pd.DataFrame(family_summary_rows, columns=[
+            "family_id", "status", "rejection_reason", "member_count", "anchor_count",
+            "member_track_ids", "anchor_track_ids", "first_pair_index", "last_pair_index",
+            "n_active_pairs", "n_size_qualified_pairs", "longest_consecutive_size_qualified",
+            "consecutive_size_qualified_enabled", "size_qualified_pairs",
+            "size_qualified_persistence_enabled", "min_required_observed_pairs",
+            "min_required_detected_patches", "max_detected_patches", "max_detected_pair",
+        ]).sort_values("max_detected_patches", ascending=False)
         df_size_decisions = df_fam_summary[
             ["family_id", "status", "rejection_reason", "member_count", "anchor_count",
              "n_active_pairs", "n_size_qualified_pairs",

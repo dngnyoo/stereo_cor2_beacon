@@ -232,7 +232,12 @@ def resolve_tracking_parent(config, input_run):
             or np.any(labels[~usable] != -1)
             or np.any((owned > 0) & ~active)):
         raise ValueError("Saved tracking input inconsistent with Detection")
-    if observed.empty or not observed["pair_index"].isin(detected.manifest_df["pair_index"]).all():
+    required_states = {"state", "track_id", "pair_index", "birth_r_min_px"}
+    total_tracks = int(provenance["total_tracks"])
+    if (not required_states.issubset(observed.columns)
+            or not observed["pair_index"].isin(detected.manifest_df["pair_index"]).all()
+            or (observed.empty and (total_tracks != 0 or owned.any()))
+            or (not observed.empty and total_tracks == 0)):
         raise ValueError("Invalid Tracking state rows")
     detected = replace(detected, patch_activation_grid4=active,
                        raw_component_labels=labels.astype(np.int32))
@@ -314,8 +319,8 @@ def restore_association(membership: pd.DataFrame, edges: pd.DataFrame,
     """
     required = {"pair_index", "track_id", "family_id", "is_solar_root_anchor",
                 "membership_status", "link_type"}
-    if membership.empty or not required.issubset(membership.columns):
-        raise ValueError("Saved Association membership has missing columns or no observations")
+    if not required.issubset(membership.columns):
+        raise ValueError("Saved Association membership has missing columns")
     if membership[list(("pair_index", "track_id"))].duplicated().any():
         raise ValueError("Duplicate pair/track membership")
     observed = tracking.track_states_df
