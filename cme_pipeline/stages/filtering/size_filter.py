@@ -207,4 +207,3 @@ class SizeFilterStage(PipelineStage):
             size_gate_decisions_df=df_size_decisions,
             min_detected_patches=min_det_threshold,
         )
-

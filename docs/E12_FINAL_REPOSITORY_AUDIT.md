@@ -89,3 +89,42 @@ The dependency manifest was preserved.
   paths. The 97 RD pairs, 22 tracks, 11 admitted families, 22,715 Identity
   pixels and 51,175 R1 pixels reproduced. The 13 Validation CSVs were
   rechecked after finalizing the empty Validation schemas.
+
+## F13 naming and dependency verification
+
+The comparison baseline is `d12a639`. The name migration adds
+`cme_pipeline/stages/filtering/`; `cme_pipeline/stages/gates/` contains
+historical import aliases. The [migration guide](ALGORITHM_NAMING_MIGRATION.md)
+supersedes the method names and Stage 05 paths in the earlier inventory.
+
+A new Python 3.12 environment was installed from `requirements-dev.txt`
+after removing Numba, psutil, scikit-image, SunPy, OpenCV and the direct
+urllib3 requirement. Tracked imports, dynamic import sites, CLI and research
+scripts were checked. Requests installs urllib3 transitively. The existing
+environment's dependencies were preserved.
+
+- The two canonical plans and the legacy `--until gates` alias passed.
+  The effective canonical YAML settings matched the checkpoint after
+  translating names. The new CLI and saved run metadata use `filtering`
+  and `05_filtering/`.
+- The 2010-12-12 Identity runs through Validation and ownership-based
+  runs through Catalog matched the checkpoint for 14 NPY arrays,
+  4 NPZ files and 53 CSV tables. Array comparison checked shape, dtype and
+  values. Table comparison normalized equivalent root and stage paths.
+  The benchmark reproduced 97 RD pairs, 22 tracks, 11 admitted families,
+  22,715 Identity pixels and 51,175 ownership-based pixels.
+- Legacy YAMLs also completed. A saved F12 `05_gates/` run was reused
+  through the legacy alias, and a new `05_filtering/` run was reused
+  through both CLI stage spellings. The historical and canonical reference
+  selections produced identical recovery and segmentation union arrays.
+  The optimized implementation produced the same two arrays on this input.
+  Reference selection is recorded in the effective configuration.
+- The 2024 control continued to report `NO_ELIGIBLE_OBSERVATIONS` with
+  zero eligible pairs and completed Validation. The synthetic regression
+  with an eligible frame and zero tracks verified `NO_TRACKS` independently.
+- Saved-run rendering produced 7 Filtering, 7 Recovery and 1 Catalog
+  figure. External catalog validation completed in the new environment.
+- Full pytest in the new environment reported 403 passed, 3 historical
+  skips, 10 warnings and 12 subtests passed. `pip check`, `compileall`
+  and `git diff --check` passed. Protected asset hashes and local research
+  file inventories matched; the Main, RET and Seed refs stayed unchanged.

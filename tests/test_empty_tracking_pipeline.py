@@ -75,3 +75,46 @@ def test_empty_ours_scores_against_observed_reference():
     assert empty.empty
     assert "status" in empty
     assert report["anchors"] == 0
+
+
+@pytest.mark.parametrize("usable,expected", [
+    (True, "NO_TRACKS"),
+    (False, "NO_ELIGIBLE_OBSERVATIONS"),
+])
+def test_tracking_metadata_distinguishes_empty_observations(tmp_path, monkeypatch, usable, expected):
+    import json
+
+    from cme_pipeline.core.standard_config import StandardConfig
+    from cme_pipeline.orchestration import standard_runner
+
+    cfg = PipelineConfig()
+    cfg.tracking.method = "a5b_nr2"
+    cfg.output_base_dir = str(tmp_path)
+    cfg.run_name = "empty-metadata-fixture"
+    fixture = load_frozen_detection_inputs(cfg, PipelineContext(cfg))
+    manifest = fixture.manifest_df.iloc[:1].assign(
+        usable_detection=usable, warmup_or_eval="EVALUATION",
+        observation_status="VALID" if usable else "WARMUP",
+    )
+    detected = replace(
+        fixture,
+        manifest_df=manifest,
+        frame_cache=[dict(fixture.frame_cache[0], usable_detection=usable,
+                          observation_status="VALID" if usable else "WARMUP")],
+        patch_activation_grid4=np.zeros((1, 64, 64), dtype=bool),
+        raw_component_labels=np.full((1, 64, 64), 0 if usable else -1, dtype=np.int32),
+    )
+    monkeypatch.setattr(standard_runner, "load_live_tracking_input", lambda _: detected)
+    monkeypatch.setattr(standard_runner, "complete_stage", lambda *args: None)
+    run = tmp_path / "runs" / "empty"
+    standard = StandardConfig(tmp_path / "cfg.yaml", {
+        "experiment": {"date": "20101212"}, "tracking": {"method": "score_weighted"},
+    })
+    tracked, outputs = standard_runner.execute_tracking(
+        run, standard, cfg, tmp_path, {"enabled": False}, {}, {},
+    )
+    meta = json.loads((run / outputs["tracking_provenance"]).read_text())
+    assert tracked.total_tracks == 0
+    assert meta["method"] == "score_weighted"
+    assert meta["eligible_evaluation_pairs"] == int(usable)
+    assert meta["empty_result_status"] == expected

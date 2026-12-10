@@ -768,4 +768,3 @@ class DistanceBasedTrackingStage(PipelineStage):
         setattr(out, "contested_allocation_df", df_contested)
 
         return adapt_tracking_output(out, max_birth_radius_px=birth_gate_px)
-

@@ -58,4 +58,3 @@ class BirthFilterStage(PipelineStage):
             rejected_family_reasons=rejected_reasons,
             max_birth_radius_px=r_max_gate,
         )
-

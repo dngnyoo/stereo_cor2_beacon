@@ -147,4 +147,3 @@ class IdentityAssociationStage(PipelineStage):
             track_membership_df=df_track_membership,
             candidate_family_count=len(family_members),
         )
-
