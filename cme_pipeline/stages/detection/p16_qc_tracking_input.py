@@ -5,6 +5,8 @@ converted into unavailable observations. Existing D4 files are untouched.
 """
 from __future__ import annotations
 
+from cme_pipeline.core.algorithm_names import execution_method
+
 import argparse
 import json
 from pathlib import Path
@@ -21,7 +23,7 @@ def run(detection_dir, metrics_csv, output_dir, *, cutoff=1.5, date=None):
     if not np.isfinite(cutoff) or cutoff <= 0:
         raise ValueError("Cutoff must be finite and positive")
     meta = json.loads((src/"detection_metadata.json").read_text())
-    if meta.get("detector") != "d4":
+    if execution_method("detection", meta.get("detector", "")) != "d4":
         raise ValueError("D4 input required")
     day = str(date or meta["requested_date"])
     if day != str(meta["requested_date"]):

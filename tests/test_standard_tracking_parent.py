@@ -28,7 +28,7 @@ class TrackingParentGuardTests(unittest.TestCase):
             initialize_run(parent, cfg.data, "sample", {})
             child = Path(tmp) / "child"
             with self.assertRaises(ValueError):
-                execute_from_tracking(cfg, input_run=parent, until="gates",
+                execute_from_tracking(cfg, input_run=parent, until="filtering",
                                       run_dir=child)
             self.assertFalse(child.exists())
 

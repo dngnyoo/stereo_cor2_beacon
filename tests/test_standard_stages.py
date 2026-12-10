@@ -12,7 +12,7 @@ class StandardStageTests(unittest.TestCase):
     def test_order_and_contracts(self):
         self.assertEqual(len(STAGES), 9)
         self.assertEqual(len(set(s.folder for s in STAGES)), 9)
-        self.assertEqual(stages_until("gates")[-1].name.value, "gates")
+        self.assertEqual(stages_until("filtering")[-1].name.value, "filtering")
 
     def test_visualization_precedence(self):
         cfg = {"visualization": {"default": "off"},

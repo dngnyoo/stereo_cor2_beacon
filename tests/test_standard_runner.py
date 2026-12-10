@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 
 from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.run_layout import verify_stage
-from cme_pipeline.orchestration.standard_runner import execute_to_gates
+from cme_pipeline.orchestration.standard_runner import execute_upstream
 
 
 class StandardRunnerTests(unittest.TestCase):
@@ -41,7 +41,7 @@ class StandardRunnerTests(unittest.TestCase):
     def test_one_run_one_stage_and_checksum(self):
         with TemporaryDirectory() as tmp:
             cfg, run = self._setup(tmp)
-            output = execute_to_gates(cfg, until="preprocessing", run_dir=run)
+            output = execute_upstream(cfg, until="preprocessing", run_dir=run)
             self.assertEqual(run, output)
             self.assertTrue((run / "01_preprocessing" / "data" / "01_rd_manifest.csv").exists())
             self.assertFalse((run / "02_detection").exists())
@@ -49,13 +49,13 @@ class StandardRunnerTests(unittest.TestCase):
             manifest = json.loads((run / "run_manifest.json").read_text())
             self.assertEqual(manifest["stages"]["preprocessing"], "COMPLETED")
             with self.assertRaises(FileExistsError):
-                execute_to_gates(cfg, until="preprocessing", run_dir=run)
+                execute_upstream(cfg, until="preprocessing", run_dir=run)
 
     def test_visualization_not_silently_skipped(self):
         with TemporaryDirectory() as tmp:
             cfg, run = self._setup(tmp)
             with self.assertRaises(NotImplementedError):
-                execute_to_gates(cfg, until="preprocessing", run_dir=run, visualize="all")
+                execute_upstream(cfg, until="preprocessing", run_dir=run, visualize="all")
             self.assertFalse(run.exists())
 
     def test_missing_input_cannot_create_run(self):
@@ -63,7 +63,7 @@ class StandardRunnerTests(unittest.TestCase):
             cfg, run = self._setup(tmp)
             (Path(tmp) / "preprocessed_fixture").rename(Path(tmp) / "unavailable")
             with self.assertRaises(FileNotFoundError):
-                execute_to_gates(cfg, until="preprocessing", run_dir=run)
+                execute_upstream(cfg, until="preprocessing", run_dir=run)
             self.assertFalse(run.exists())
 
 

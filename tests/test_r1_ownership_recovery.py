@@ -13,14 +13,14 @@ import pytest
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.run_layout import verify_stage
 from cme_pipeline.core.standard_config import StandardConfig
-from cme_pipeline.core.stage import AssociationOutput, BirthGateOutput, SizeGateOutput, TrackingOutput
-from cme_pipeline.stages.recovery.v02_apply_after_gates import ApplyRecoveryAfterGatesStage
-from cme_pipeline.stages.recovery.v03_a5b_ownership_recovery import (
-    run_a5b_ownership_recovery_for_tracks,
+from cme_pipeline.core.stage import AssociationOutput, BirthFilterOutput, SizeFilterOutput, TrackingOutput
+from cme_pipeline.stages.recovery.recovery_stage import RecoveryStage
+from cme_pipeline.stages.recovery.ownership_based_reference import (
+    recover_ownership_reference,
 )
 from cme_pipeline.orchestration.standard_catalog_parent import execute_from_segmentation
 from cme_pipeline.orchestration.standard_plan import build_plan
-from cme_pipeline.orchestration.standard_recovery_parent import execute_from_gates
+from cme_pipeline.orchestration.standard_recovery_parent import execute_from_filtering
 from cme_pipeline.orchestration.standard_seeds_validation_parent import execute_from_catalog
 from cme_pipeline.orchestration.standard_segmentation_parent import execute_from_recovery
 
@@ -65,7 +65,7 @@ def _build_frame_cache_entry(geom, frame_index, pair, signal):
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FROZEN_GATES_20101212 = Path(
-    "/home/aababc/stereo_cor2_catalog/runs/20101212_external_e2e_001/stage_runs/05_gates"
+    "/home/aababc/stereo_cor2_catalog/runs/20101212_external_e2e_001/stage_runs/05_filtering"
 )
 RESEARCH_R1_DIR = REPO_ROOT / "experiments/recovery_research/R1_a5b_ownership"
 RESEARCH_R0_DIR = REPO_ROOT / "experiments/recovery_research/R0_baseline"
@@ -74,21 +74,21 @@ SEEDS_20101212_CSV = Path("/home/aababc/stereo_cor2_clean/data/catalogs/seeds/20
 
 def test_canonical_defaults_and_explicit_recovery_compatibility(tmp_path: Path):
     std_cfg = StandardConfig.load(REPO_ROOT / "tests/fixtures/configs/20101212_full.yaml")
-    assert std_cfg.method("recovery") == "signed_dynamic_pa_a5b_ownership"
+    assert std_cfg.implementation_method("recovery") == "signed_dynamic_pa_a5b_ownership"
     implicit = tmp_path / "implicit.yaml"
     implicit.write_text('experiment:\n  date: "20101212"\n')
     implicit_cfg = StandardConfig.load(implicit)
-    assert implicit_cfg.method("tracking") == "a5b_nr2"
+    assert implicit_cfg.method("tracking") == "score_weighted"
     assert implicit_cfg.method("recovery") == "identity"
     explicit = tmp_path / "legacy.yaml"
     explicit.write_text('experiment:\n  date: "20101212"\nrecovery:\n  method: signed_dynamic_pa\n')
-    assert StandardConfig.load(explicit).method("recovery") == "signed_dynamic_pa"
+    assert StandardConfig.load(explicit).method("recovery") == "pa_based"
 
 
 def test_r1_method_selection_and_config_validation(tmp_path: Path):
     r1_cfg_path = REPO_ROOT / "tests/fixtures/configs/20101212_r1_a5b_ownership.yaml"
     std_cfg = StandardConfig.load(r1_cfg_path)
-    assert std_cfg.method("recovery") == "signed_dynamic_pa_a5b_ownership"
+    assert std_cfg.implementation_method("recovery") == "signed_dynamic_pa_a5b_ownership"
 
     # Reject min_pa_width_deg on R0 and invalid min_pa_width_deg on R1
     bad_r0 = tmp_path / "bad_r0.yaml"
@@ -97,7 +97,7 @@ def test_r1_method_selection_and_config_validation(tmp_path: Path):
         'recovery:\n  method: signed_dynamic_pa\n  inner_radius_px: 16.326\n  min_pa_width_deg: 8.0\n'
     )
     with pytest.raises(ValueError, match="Unsupported Recovery parameters"):
-        execute_from_gates(
+        execute_from_filtering(
             StandardConfig.load(bad_r0),
             input_run=tmp_path / "missing",
             until="recovery",
@@ -110,7 +110,7 @@ def test_r1_method_selection_and_config_validation(tmp_path: Path):
         'recovery:\n  method: signed_dynamic_pa_a5b_ownership\n  inner_radius_px: 16.326\n  min_pa_width_deg: -1.0\n'
     )
     with pytest.raises(ValueError, match="min_pa_width_deg"):
-        execute_from_gates(
+        execute_from_filtering(
             StandardConfig.load(bad_r1),
             input_run=tmp_path / "missing",
             until="recovery",
@@ -155,7 +155,7 @@ def test_production_r1_ownership_order_tie_connectivity_and_history():
         _build_frame_cache_entry(geom, 1, 2, sig1),
     ]
 
-    res_12 = run_a5b_ownership_recovery_for_tracks(
+    res_12 = recover_ownership_reference(
         df_states=df_states,
         patch_labels_all=own,
         grid4_all=own > 0,
@@ -168,7 +168,7 @@ def test_production_r1_ownership_order_tie_connectivity_and_history():
         track_ownership_all=own,
         track_order=[1, 2],
     )
-    res_21 = run_a5b_ownership_recovery_for_tracks(
+    res_21 = recover_ownership_reference(
         df_states=df_states,
         patch_labels_all=own,
         grid4_all=own > 0,
@@ -191,7 +191,7 @@ def test_production_r1_ownership_order_tie_connectivity_and_history():
     # Exclusive ownership
     assert not np.any(res_12.track_final_masks[1] & res_12.track_final_masks[2])
 
-    # 2. Verify ApplyRecoveryAfterGatesStage produces consistent Track and Family masks
+    # 2. Verify RecoveryStage produces consistent Track and Family masks
     man_df = pd.DataFrame({"pair_index": [1, 2]})
     tr = TrackingOutput(
         manifest_df=man_df,
@@ -224,8 +224,8 @@ def test_production_r1_ownership_order_tie_connectivity_and_history():
         track_membership_df=pd.DataFrame(),
         candidate_family_count=3,
     )
-    birth = BirthGateOutput(association_output=assoc, birth_gated_family_ids=["FAM_T01", "FAM_T02"])
-    gated = SizeGateOutput(
+    birth = BirthFilterOutput(association_output=assoc, birth_gated_family_ids=["FAM_T01", "FAM_T02"])
+    gated = SizeFilterOutput(
         birth_gate_output=birth,
         admitted_family_ids=["FAM_T01", "FAM_T02"],
         admitted_track_ids=[1, 2],
@@ -248,7 +248,7 @@ def test_production_r1_ownership_order_tie_connectivity_and_history():
         )()
         cfg = PipelineConfig()
         cfg.recovery.method = "signed_dynamic_pa_a5b_ownership"
-        out = ApplyRecoveryAfterGatesStage().run(gated, cfg, ctx)
+        out = RecoveryStage().run(gated, cfg, ctx)
         assert out.recovered_track_ownership_masks is not None
         assert np.array_equal(out.recovered_patch_masks, res_12.union_mask)
         assert np.array_equal(out.family_recovered_patch_masks["rec_FAM_T01"], res_12.track_final_masks[1])
@@ -306,7 +306,7 @@ def test_standard_pipeline_r1_exact_parity_and_r0_compat(tmp_path: Path):
 
     # 1. Execute standard R1 chain: gates -> recovery -> segmentation -> catalog -> validation
     cfg_r1 = _make_std_cfg("signed_dynamic_pa_a5b_ownership", {"min_pa_width_deg": 8.0})
-    r1_rec_run = execute_from_gates(
+    r1_rec_run = execute_from_filtering(
         cfg_r1, input_run=FROZEN_GATES_20101212, until="recovery", run_dir=tmp_path / "r1_rec"
     )
     r1_seg_run = execute_from_recovery(
@@ -370,7 +370,7 @@ def test_standard_pipeline_r1_exact_parity_and_r0_compat(tmp_path: Path):
 
     # 2. Execute standard R0 chain to verify R0 backward compatibility
     cfg_r0 = _make_std_cfg("signed_dynamic_pa")
-    r0_rec_run = execute_from_gates(
+    r0_rec_run = execute_from_filtering(
         cfg_r0, input_run=FROZEN_GATES_20101212, until="recovery", run_dir=tmp_path / "r0_rec"
     )
     r0_seg_run = execute_from_recovery(
@@ -389,7 +389,7 @@ def test_standard_pipeline_r1_exact_parity_and_r0_compat(tmp_path: Path):
     # 3. Verify dynamic PA history & track-frame diagnostics parity with research R1
     frozen = load_frozen_benchmark(REPO_ROOT / "experiments/recovery_research/configs/recovery_experiment_20101212.yaml")
     tr = frozen.association_output.tracking_output
-    prod_r1 = run_a5b_ownership_recovery_for_tracks(
+    prod_r1 = recover_ownership_reference(
         df_states=tr.track_states_df,
         patch_labels_all=tr.patch_component_labels,
         grid4_all=tr.patch_activation_grid4,
@@ -450,7 +450,7 @@ def test_production_r1_tie_break_connectivity_and_finalized_history():
     ])
     df_tie["pa_min"] = cpa_mid - 10.0
     df_tie["pa_max"] = cpa_mid + 10.0
-    res_tie = run_a5b_ownership_recovery_for_tracks(
+    res_tie = recover_ownership_reference(
         df_states=df_tie,
         patch_labels_all=own_tie,
         grid4_all=own_tie > 0,
@@ -507,7 +507,7 @@ def test_production_r1_tie_break_connectivity_and_finalized_history():
             "front_radius": 60.0,
         },
     ])
-    res_conn = run_a5b_ownership_recovery_for_tracks(
+    res_conn = recover_ownership_reference(
         df_states=df_conn,
         patch_labels_all=own_conn,
         grid4_all=own_conn > 0,
@@ -535,4 +535,5 @@ def test_r1_standard_plan_compatibility():
     cfg = StandardConfig.load(REPO_ROOT / "tests/fixtures/configs/20101212_r1_a5b_ownership.yaml")
     plan = build_plan(cfg, "validation")
     rec_step = [s for s in plan["stages"] if s["name"] == "recovery"][0]
-    assert rec_step["method"] == "signed_dynamic_pa_a5b_ownership"
+    assert rec_step["method"] == "ownership_based"
+    assert rec_step["implementation"] == "reference"

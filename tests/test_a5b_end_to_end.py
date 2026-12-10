@@ -9,9 +9,9 @@ import numpy as np
 
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.context import PipelineContext
-from cme_pipeline.stages.tracking.v07_pa_width_weighted_cpa import PAWidthWeightedCPAAdaptiveROITrackingStage
+from cme_pipeline.stages.tracking.distance_based import DistanceBasedTrackingStage
 from cme_pipeline.stages.tracking.adapter import adapt_tracking_output
-from cme_pipeline.stages.tracking.a5b_pipeline_adapter import adapt_a5b_tracking_output
+from cme_pipeline.stages.tracking.tracking_adapter import adapt_tracking_output_for_pipeline
 
 
 class TestA5bEndToEnd(unittest.TestCase):
@@ -27,7 +27,7 @@ class TestA5bEndToEnd(unittest.TestCase):
 
     def test_a5b_adapter_contract_integrity(self):
         """Verify canonical adapter preserves component/track separation and populates required downstream fields."""
-        stage = PAWidthWeightedCPAAdaptiveROITrackingStage()
+        stage = DistanceBasedTrackingStage()
         raw_out = stage.run(load_frozen_detection_inputs(self.cfg, self.ctx), self.cfg, self.ctx)
         adapted_out = adapt_tracking_output(raw_out)
 
@@ -46,25 +46,25 @@ class TestA5bEndToEnd(unittest.TestCase):
         )
 
     def test_legacy_a5b_wrapper_backwards_compatibility(self):
-        """Verify legacy adapt_a5b_tracking_output preserves Exp 07 runner backwards compatibility cleanly."""
-        stage = PAWidthWeightedCPAAdaptiveROITrackingStage()
+        """Verify legacy adapt_tracking_output_for_pipeline preserves Exp 07 runner backwards compatibility cleanly."""
+        stage = DistanceBasedTrackingStage()
         raw_out = stage.run(load_frozen_detection_inputs(self.cfg, self.ctx), self.cfg, self.ctx)
         with warnings.catch_warnings(record=True):
             warnings.simplefilter("always")
-            legacy_out = adapt_a5b_tracking_output(raw_out)
+            legacy_out = adapt_tracking_output_for_pipeline(raw_out)
         df = legacy_out.track_states_df
         self.assertTrue((df["component_id"] == df["track_id"]).all())
         self.assertTrue(np.array_equal(legacy_out.patch_component_labels, raw_out.track_ownership_masks))
 
     def test_a5b_track_count_is_21_under_default_config(self):
         """Verify A5b track count across full 32 frames is 21 under default outward_gate=False (Exp 06 parity)."""
-        stage = PAWidthWeightedCPAAdaptiveROITrackingStage()
+        stage = DistanceBasedTrackingStage()
         raw_out = stage.run(load_frozen_detection_inputs(self.cfg, self.ctx), self.cfg, self.ctx)
         self.assertEqual(raw_out.total_tracks, 21, "A5b default outward_gate=False must converge to 21 tracks")
 
     def test_predicted_only_tracks_have_zero_patches(self):
         """Verify that tracks in PREDICTED_ONLY state contribute 0 observed ownership patches."""
-        stage = PAWidthWeightedCPAAdaptiveROITrackingStage()
+        stage = DistanceBasedTrackingStage()
         raw_out = stage.run(load_frozen_detection_inputs(self.cfg, self.ctx), self.cfg, self.ctx)
         own = raw_out.track_ownership_masks
         man_df = raw_out.manifest_df

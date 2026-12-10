@@ -40,8 +40,8 @@ def _ensure_defaults_registered() -> None:
     if _DEFAULTS_INITIALIZED:
         return
 
-    from cme_pipeline.stages.tracking.v07_pa_width_weighted_cpa import PAWidthWeightedCPAAdaptiveROITrackingStage
-    from cme_pipeline.stages.tracking.v12_score_aware_redesigned_a5b import PAWidthWeightedCPAScoreAwareTrackingStage
+    from cme_pipeline.stages.tracking.distance_based import DistanceBasedTrackingStage
+    from cme_pipeline.stages.tracking.score_weighted import ScoreWeightedTrackingStage
 
     shared_params = frozenset({
         "patch_size",
@@ -69,22 +69,22 @@ def _ensure_defaults_registered() -> None:
 
     register_tracking_method(
         TrackingMethodSpec(
-            canonical_name="a5b",
-            stage_cls=PAWidthWeightedCPAAdaptiveROITrackingStage,
-            aliases=("pa_width_weighted_cpa", "weighted_cpa", "v07_pa_width_weighted_cpa"),
+            canonical_name="distance_based",
+            stage_cls=DistanceBasedTrackingStage,
+            aliases=("a5b", "pa_width_weighted_cpa", "weighted_cpa", "v07_pa_width_weighted_cpa"),
             supported_parameters=shared_params | frozenset({"min_pa_width_deg"}),
             default_parameters={**shared_defaults, "min_pa_width_deg": 8.0},
-            description="A5b PA-Width-Normalized CPA Distance Multi-Component Tracking (20 tracks w/ outward_gate=True).",
+            description="PA-width-normalized CPA distance for multi-component tracking.",
         )
     )
     register_tracking_method(
         TrackingMethodSpec(
-            canonical_name="a5b_nr2",
-            stage_cls=PAWidthWeightedCPAScoreAwareTrackingStage,
-            aliases=("score_aware_redesigned_a5b", "nr2"),
+            canonical_name="score_weighted",
+            stage_cls=ScoreWeightedTrackingStage,
+            aliases=("a5b_nr2", "score_aware_redesigned_a5b", "nr2"),
             supported_parameters=shared_params | frozenset({"min_pa_width_deg", "score_weight_beta"}),
             default_parameters={**shared_defaults, "min_pa_width_deg": 8.0, "score_weight_beta": 1.0},
-            description="Experimental A5b-NR2: score-aware contested Voronoi arbitration with redesigned evidence.",
+            description="Evidence-weighted arbitration for contested component ownership.",
         )
     )
 

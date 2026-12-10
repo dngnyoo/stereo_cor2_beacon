@@ -85,7 +85,7 @@ def grouped(tmp_path):
 
     gates = make_run(
         root / "stage_runs/gates",
-        ["tracking", "association", "gates"],
+        ["tracking", "association", "filtering"],
         parent=first,
     )
 
@@ -100,7 +100,7 @@ def grouped(tmp_path):
         ("detection", first),
         ("tracking", gates),
         ("association", gates),
-        ("gates", gates),
+        ("filtering", gates),
         ("recovery", downstream),
         ("segmentation", downstream),
         ("catalog", downstream),
@@ -116,7 +116,7 @@ def test_grouped_stage_resolution(grouped):
     root, first, gates, downstream = grouped
 
     assert resolve_stage_run(root, "detection") == first
-    assert resolve_stage_run(root, "gates") == gates
+    assert resolve_stage_run(root, "filtering") == gates
     assert resolve_stage_run(root, "catalog") == downstream
     assert len(completed_stage_runs(root)) == 9
 
@@ -173,7 +173,7 @@ def test_ablation_upstream_only(tmp_path, grouped):
     )
 
     assert resolve_stage_run(root, "preprocessing") == first
-    assert resolve_stage_run(root, "gates") == gates
+    assert resolve_stage_run(root, "filtering") == gates
     assert resolve_stage_run(root, "catalog") == child
 
     available = completed_stage_runs(
@@ -436,7 +436,7 @@ def test_v2_reader_legacy_fallback(tmp_path):
 
 @pytest.mark.parametrize(
     "parent_stage",
-    ["detection", "tracking", "association", "gates"],
+    ["detection", "tracking", "association", "filtering"],
 )
 def test_v2_external_parent_scope(tmp_path, parent_stage):
     from cme_pipeline.core.run_layout import (

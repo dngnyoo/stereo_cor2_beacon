@@ -129,7 +129,7 @@ def _plot(stage: str, run: Path, destination: Path, mode="diagnostic") -> list[P
         ax.scatter(df["pair_index"], df["track_id"], s=8, alpha=.65)
         ax.set(xlabel="RD pair index", ylabel="Track ID",
                title="Association — observed Track / Family membership")
-    elif stage == "gates":
+    elif stage == "filtering":
         df = pd.read_csv(_artifact(run, meta, "gate_decisions"))
         if df.empty or not {"family_id", "status", "max_detected_patches"}.issubset(df):
             raise ValueError("Gate decision table cannot be visualized")
@@ -329,7 +329,7 @@ def render_full_stage(config, stage: str, run: Path, top_run: Path,
             fig.savefig(qc_plot, dpi=145)
             plt.close(fig)
             paths.append(qc_plot)
-    elif stage in ("gates", "recovery", "segmentation"):
+    elif stage in ("filtering", "recovery", "segmentation"):
         from cme_pipeline.diagnostics.family_stage_diagnostics import render_stage
         paths = render_stage(config, stage, run, destination, mode)
         paths.extend(_plot(stage, run, destination))

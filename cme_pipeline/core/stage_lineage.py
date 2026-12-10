@@ -2,7 +2,8 @@
 import json
 from pathlib import Path
 
-from cme_pipeline.core.run_layout import verify_stage, stage_config
+from cme_pipeline.core.algorithm_names import stage_name, stage_statuses
+from cme_pipeline.core.run_layout import verify_stage, stage_config, _saved_metadata_path
 from cme_pipeline.core.standard_stages import STAGE_BY_NAME
 
 
@@ -39,7 +40,7 @@ def _summary_stage_root(root, stage):
 
     rows = [
         row for row in summary.get("steps", [])
-        if row.get("stage") == stage
+        if stage_name(row.get("stage")) == stage
         and row.get("status") == "COMPLETED"
     ]
 
@@ -70,7 +71,7 @@ def _parent_scope(manifest, inherited_limit=None):
     limit = inherited_limit
 
     if parent and manifest.get("schema_version") == 2:
-        stage = provenance.get("input_stage")
+        stage = stage_name(provenance.get("input_stage"))
 
         if stage not in STAGE_BY_NAME:
             raise ValueError("V2 parent requires a valid input_stage")
@@ -87,6 +88,7 @@ def _parent_scope(manifest, inherited_limit=None):
 
 def resolve_stage_run(root, stage):
     """Find the nearest verified stage in a Run or explicit ancestry."""
+    stage = stage_name(stage)
     if stage not in STAGE_BY_NAME:
         raise ValueError(f"Unknown stage: {stage}")
 
@@ -113,7 +115,7 @@ def resolve_stage_run(root, stage):
             summary = _load_run_summary(current)
             local = [
                 row for row in summary.get("steps", [])
-                if row.get("stage") == stage
+                if stage_name(row.get("stage")) == stage
                 and row.get("status") == "COMPLETED"
             ]
 
@@ -122,7 +124,7 @@ def resolve_stage_run(root, stage):
                 continue
 
             if (current / "ablation_summary.json").is_file():
-                if STAGE_BY_NAME[stage].ordinal > STAGE_BY_NAME["gates"].ordinal:
+                if STAGE_BY_NAME[stage].ordinal > STAGE_BY_NAME["filtering"].ordinal:
                     raise ValueError(
                         f"No completed {stage} in ablation Run {current}"
                     )
@@ -141,7 +143,7 @@ def resolve_stage_run(root, stage):
 
         manifest = json.loads(manifest_path.read_text())
 
-        if manifest["stages"].get(stage) == "COMPLETED":
+        if stage_statuses(manifest).get(stage) == "COMPLETED":
             verify_stage(current, stage)
             return current
 
@@ -209,7 +211,7 @@ def completed_stage_runs(root, *, include_ancestry=False):
         if manifest_path.is_file():
             manifest = json.loads(manifest_path.read_text())
 
-            for stage, status in manifest["stages"].items():
+            for stage, status in stage_statuses(manifest).items():
                 if stage in STAGE_BY_NAME and status == "COMPLETED":
                     if (max_inherited_ordinal is None
                             or STAGE_BY_NAME[stage].ordinal <= max_inherited_ordinal):
@@ -243,7 +245,7 @@ def completed_stage_runs(root, *, include_ancestry=False):
 
             rows = [
                 row for row in summary.get("steps", [])
-                if row.get("stage") == stage
+                if stage_name(row.get("stage")) == stage
                 and row.get("status") == "COMPLETED"
             ]
 
@@ -253,7 +255,7 @@ def completed_stage_runs(root, *, include_ancestry=False):
 
         if (include_ancestry
                 and (current / "ablation_summary.json").is_file()):
-            gates_ordinal = STAGE_BY_NAME["gates"].ordinal
+            gates_ordinal = STAGE_BY_NAME["filtering"].ordinal
 
             max_inherited_ordinal = (
                 gates_ordinal if max_inherited_ordinal is None
@@ -282,6 +284,7 @@ def resolve_input_run(root, until, *, continuous=False):
 
     Explicit standalone Run inputs retain the original CLI policy.
     """
+    until = stage_name(until)
     root = Path(root).expanduser().resolve()
 
     if (root / "run_manifest.json").is_file():
@@ -294,8 +297,8 @@ def resolve_input_run(root, until, *, continuous=False):
         required = {
             "tracking": "detection",
             "association": "detection",
-            "gates": "detection",
-            "recovery": "gates",
+            "filtering": "detection",
+            "recovery": "filtering",
             "segmentation": "recovery",
             "catalog": "segmentation",
             "validation": "catalog",
@@ -304,8 +307,8 @@ def resolve_input_run(root, until, *, continuous=False):
         required = {
             "tracking": "detection",
             "association": "tracking",
-            "gates": "association",
-            "recovery": "gates",
+            "filtering": "association",
+            "recovery": "filtering",
             "segmentation": "recovery",
             "catalog": "segmentation",
             "validation": "catalog",
@@ -325,7 +328,7 @@ def resolve_input_run(root, until, *, continuous=False):
     # Do not silently select a grouped child beyond the requested parent.
     completed = [
         stage for stage in STAGE_BY_NAME
-        if manifest["stages"].get(stage) == "COMPLETED"
+        if stage_statuses(manifest).get(stage) == "COMPLETED"
     ]
 
     if not completed or completed[-1] != parent_stage:
@@ -351,16 +354,11 @@ class StageArtifacts:
     }
 
     def __init__(self, root, stage):
-        self.stage = stage
+        self.stage = stage_name(stage)
         self.root = resolve_stage_run(root, stage)
 
-        path = (
-            self.root / STAGE_BY_NAME[stage].folder
-            / "metadata.json"
-        )
-
-        # resolve_stage_run has already verified registered files.
-        self.metadata = json.loads(path.read_text())
+        # Read the original metadata after resolve_stage_run verifies its files.
+        self.metadata = json.loads(_saved_metadata_path(self.root, self.stage).read_text())
 
     def path(self, key):
         outputs = self.metadata["outputs"]

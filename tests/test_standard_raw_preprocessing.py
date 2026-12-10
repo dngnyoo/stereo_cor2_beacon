@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.run_layout import verify_stage
-from cme_pipeline.orchestration.standard_runner import execute_to_gates, PREPROCESSING_FILES
+from cme_pipeline.orchestration.standard_runner import execute_upstream, PREPROCESSING_FILES
 
 
 class StandardRawInputTests(unittest.TestCase):
@@ -50,7 +50,7 @@ class StandardRawInputTests(unittest.TestCase):
                 "cme_pipeline.stages.preprocessing.north_up_preprocessing.run_no_msb_north_up",
                 side_effect=self._fake_preprocess
             ):
-                self.assertEqual(execute_to_gates(config, until="preprocessing", run_dir=output), output)
+                self.assertEqual(execute_upstream(config, until="preprocessing", run_dir=output), output)
             self.assertEqual(called.call_count, 1)
             self.assertEqual(verify_stage(output, "preprocessing")["implementation"],
                              "dual_archive_rd:raw_local")
@@ -70,7 +70,7 @@ class StandardRawInputTests(unittest.TestCase):
                 "cme_pipeline.stages.preprocessing.north_up_preprocessing.run_no_msb_north_up",
                 side_effect=self._fake_preprocess
             ):
-                execute_to_gates(config, until="preprocessing", run_dir=output)
+                execute_upstream(config, until="preprocessing", run_dir=output)
             self.assertEqual(called.call_count, 1)
             self.assertEqual(verify_stage(output, "preprocessing")["implementation"],
                              "dual_archive_rd:raw_download")
@@ -81,7 +81,7 @@ class StandardRawInputTests(unittest.TestCase):
             output = Path(folder) / "run"
             with patch("cme_pipeline.stages.preprocessing.data_preparation.prepare_source") as called:
                 with self.assertRaises(FileNotFoundError):
-                    execute_to_gates(config, until="preprocessing", run_dir=output)
+                    execute_upstream(config, until="preprocessing", run_dir=output)
             called.assert_not_called()
             self.assertFalse(output.exists())
 

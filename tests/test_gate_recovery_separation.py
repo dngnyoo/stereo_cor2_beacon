@@ -9,9 +9,9 @@ import numpy as np
 import pandas as pd
 
 from cme_pipeline.core.config import PipelineConfig
-from cme_pipeline.core.stage import AssociationOutput, BirthGateOutput, TrackingOutput
-from cme_pipeline.stages.gates.v01_family_size_gate import FamilySizeGateStage
-from cme_pipeline.stages.recovery.v02_apply_after_gates import ApplyRecoveryAfterGatesStage
+from cme_pipeline.core.stage import AssociationOutput, BirthFilterOutput, TrackingOutput
+from cme_pipeline.stages.filtering.size_filter import SizeFilterStage
+from cme_pipeline.stages.recovery.recovery_stage import RecoveryStage
 
 
 class TestIndependentGateAndRecovery(unittest.TestCase):
@@ -46,7 +46,7 @@ class TestIndependentGateAndRecovery(unittest.TestCase):
                 edges_df=pd.DataFrame(), track_membership_df=pd.DataFrame(),
                 candidate_family_count=1,
             )
-            birth = BirthGateOutput(
+            birth = BirthFilterOutput(
                 association_output=assoc, birth_gated_family_ids=["FAM_T01"]
             )
             cfg = PipelineConfig()
@@ -54,11 +54,11 @@ class TestIndependentGateAndRecovery(unittest.TestCase):
             cfg.size_gate.min_detected_patches = 2
             cfg.size_gate.min_observed_pairs = 3
             with patch(
-                "cme_pipeline.stages.recovery.v01_signed_pa_recovery."
-                "run_dynamic_patch_recovery_for_tracks",
+                "cme_pipeline.stages.recovery.pa_based."
+                "recover_by_pa",
                 side_effect=AssertionError("Gate invoked Recovery unexpectedly"),
             ):
-                gated = FamilySizeGateStage().run(birth, cfg, ctx)
+                gated = SizeFilterStage().run(birth, cfg, ctx)
             self.assertEqual(gated.admitted_family_ids, ["FAM_T01"])
             self.assertIsNone(gated.recovered_patch_masks)
             self.assertEqual(gated.total_recovered_patches, 0)
@@ -66,11 +66,11 @@ class TestIndependentGateAndRecovery(unittest.TestCase):
             fake = np.zeros_like(own, dtype=bool)
             fake[:, 10, 10] = True
             with patch(
-                "cme_pipeline.stages.recovery.v02_apply_after_gates."
-                "DynamicPARecoveryRunner",
+                "cme_pipeline.stages.recovery.recovery_stage."
+                "PABasedRecoveryRunner",
                 return_value=lambda ids: fake.copy(),
             ) as runner_factory:
-                recovered = ApplyRecoveryAfterGatesStage().run(gated, cfg, ctx)
+                recovered = RecoveryStage().run(gated, cfg, ctx)
             runner_factory.assert_called_once()
             self.assertEqual(recovered.total_recovered_patches, 3)
             self.assertTrue(np.array_equal(recovered.recovered_patch_masks, fake))

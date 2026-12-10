@@ -7,7 +7,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from cme_pipeline.stages.detection.live_detection import _scores, _smooth_and_z
+from cme_pipeline.stages.detection.detection import _scores, _smooth_and_z
 
 
 def save_detection_diagnostics(

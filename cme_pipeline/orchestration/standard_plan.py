@@ -1,9 +1,7 @@
-"""Read-only preflight for the new nine-stage architecture.
-
-Use as: python -m cme_pipeline.orchestration.standard_plan --config FILE --until gates
-The execution adapter is not yet wired; this command never creates a run.
-"""
+"""Preview a canonical E12 execution without creating a run."""
 from __future__ import annotations
+
+from cme_pipeline.core.algorithm_names import REFERENCE, stage_name
 
 import argparse
 import json
@@ -15,7 +13,7 @@ def build_plan(config: StandardConfig, until: str, vis: str | None = None) -> di
     return {
         "config": str(config.path),
         "date": str(config.data["experiment"]["date"]),
-        "until": until,
+        "until": stage_name(until),
         "creates_run": False,
         "automatic_cross_run_reuse": False,
         "stages": [
@@ -23,10 +21,13 @@ def build_plan(config: StandardConfig, until: str, vis: str | None = None) -> di
                 "name": s.name.value,
                 "folder": s.folder,
                 "method": config.method(s.name.value),
+                **({"implementation": "reference"}
+                   if s.name.value == "recovery" and config.implementation_method("recovery") == REFERENCE
+                   else {}),
                 "visualization": config.vis_mode(s.name.value, vis),
                 "required_inputs": list(s.requires),
                 "required_outputs": list(s.produces),
-            } for s in stages_until(until)
+            } for s in stages_until(stage_name(until))
         ],
     }
 

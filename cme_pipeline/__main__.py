@@ -12,6 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from cme_pipeline.core.algorithm_names import stage_name
 
 
 def parse_args() -> argparse.Namespace:
@@ -29,9 +30,9 @@ def parse_args() -> argparse.Namespace:
         description="Run the nine-stage pipeline using a standard YAML, or branch from an explicit completed parent. Existing run directories are never overwritten."
     )
     standard_run_parser.add_argument("--config", required=True,
-                                     help="Standard YAML (configs/default.yaml or configs/recovery_r1.yaml).")
-    standard_run_parser.add_argument("--until", default=None, choices=(
-        "preprocessing", "detection", "tracking", "association", "gates", "recovery", "segmentation", "catalog", "validation",
+                                     help="Standard YAML (configs/default.yaml or configs/recovery.yaml).")
+    standard_run_parser.add_argument("--until", default=None, type=stage_name, choices=(
+        "preprocessing", "detection", "tracking", "association", "filtering", "recovery", "segmentation", "catalog", "validation",
     ))
     standard_run_parser.add_argument("--input-run", default=None,
                                      help="Completed parent Run directory; select its stage with --input-stage.")
@@ -39,8 +40,8 @@ def parse_args() -> argparse.Namespace:
                                      help="Unique name for one new folder under runs/")
     standard_run_parser.add_argument(
         "--input-stage", default=None,
-        choices=("detection", "tracking", "association",
-                 "gates", "recovery", "segmentation", "catalog"),
+        type=stage_name, choices=("detection", "tracking", "association",
+                 "filtering", "recovery", "segmentation", "catalog"),
         help="Override execution.input_stage in the YAML."
     )
     standard_run_parser.add_argument("--visualize", choices=("off", "diagnostic", "all"),
@@ -52,8 +53,8 @@ def parse_args() -> argparse.Namespace:
         "plan", help="Validate standard YAML and print stage plan; performs no execution."
     )
     plan_parser.add_argument("--config", required=True, help="Standard YAML to inspect.")
-    plan_parser.add_argument("--until", default=None, choices=(
-        "preprocessing", "detection", "tracking", "association", "gates",
+    plan_parser.add_argument("--until", default=None, type=stage_name, choices=(
+        "preprocessing", "detection", "tracking", "association", "filtering",
         "recovery", "segmentation", "catalog", "validation",
     ))
     plan_parser.add_argument("--visualize", choices=("off", "diagnostic", "all"),
@@ -70,8 +71,8 @@ def parse_args() -> argparse.Namespace:
     )
     saved_viz.add_argument("--run-root", default=None,
                            help="Full-run directory or explicit-parent stage run directory.")
-    saved_viz.add_argument("--stages", nargs="+", choices=(
-        "preprocessing", "detection", "tracking", "association", "gates",
+    saved_viz.add_argument("--stages", nargs="+", type=stage_name, choices=(
+        "preprocessing", "detection", "tracking", "association", "filtering",
         "recovery", "segmentation", "catalog", "validation"),
                             help="Selected stages; default: all available completed stages, including ancestors.")
     saved_viz.add_argument("--mode", choices=("diagnostic", "all"), default="diagnostic",
@@ -93,6 +94,7 @@ def main() -> None:
     if args.command in ("run", "run-standard"):
         from cme_pipeline.core.standard_config import StandardConfig
         from cme_pipeline.core.standard_config import resolve_execution
+        from cme_pipeline.core.algorithm_names import stage_statuses
         from cme_pipeline.orchestration.standard_unified_orchestrator import (
             run_full_unified, run_from_parent_unified,
         )
@@ -141,7 +143,7 @@ def main() -> None:
 
                 completed = [
                     stage for stage in STAGE_BY_NAME
-                    if manifest["stages"].get(stage) == "COMPLETED"
+                    if stage_statuses(manifest).get(stage) == "COMPLETED"
                 ]
 
                 if not completed:
@@ -153,8 +155,8 @@ def main() -> None:
                     required = {
                         "tracking": "detection",
                         "association": "detection",
-                        "gates": "detection",
-                        "recovery": "gates",
+                        "filtering": "detection",
+                        "recovery": "filtering",
                         "segmentation": "recovery",
                         "catalog": "segmentation",
                         "validation": "catalog",
@@ -240,7 +242,7 @@ def main() -> None:
                 "Usage: visualize RUN_DIR"
             )
 
-        visualize_saved_run(root, stages=args.stages, mode=args.mode,
+        visualize_saved_run(root, stages=[stage_name(s) for s in args.stages] if args.stages else None, mode=args.mode,
                             output_dir=args.output_dir)
         return
 

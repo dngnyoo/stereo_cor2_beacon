@@ -5,6 +5,7 @@ Legacy computation functions are invoked unchanged; this adapter owns the new
 single-run folder, snapshots, stage artifact contracts and gate-only execution.
 """
 from __future__ import annotations
+from cme_pipeline.core.algorithm_names import canonical_method
 
 import json
 import shutil
@@ -19,15 +20,15 @@ from cme_pipeline.core.run_layout import begin_stage, prepare_stage_run
 from cme_pipeline.core.run_layout import initialize_run, complete_stage
 from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.standard_stages import stages_until, STAGE_BY_NAME
-from cme_pipeline.stages.detection.live_detection import run_detection
+from cme_pipeline.stages.detection.detection import run_detection
 from cme_pipeline.stages.tracking.live_tracking_input import load_live_tracking_input
 from cme_pipeline.stages.detection.p16_qc_tracking_input import run as apply_spatial_qc
 from cme_pipeline.stages.tracking.registry import get_tracking_stage, get_tracking_spec
 from cme_pipeline.stages.tracking.adapter import adapt_tracking_output
-from cme_pipeline.stages.gates.pre_tracking_component_size import filter_small_components
-from cme_pipeline.stages.association.v01_identity_association import IdentityAssociationStage
-from cme_pipeline.stages.gates.v01_birth_radius_gate import FamilyBirthRadiusGateStage
-from cme_pipeline.stages.gates.v01_family_size_gate import FamilySizeGateStage
+from cme_pipeline.stages.filtering.pre_tracking_component_size import filter_small_components
+from cme_pipeline.stages.association.identity import IdentityAssociationStage
+from cme_pipeline.stages.filtering.birth_filter import BirthFilterStage
+from cme_pipeline.stages.filtering.size_filter import SizeFilterStage
 
 
 PREPROCESSING_FILES = {
@@ -79,7 +80,7 @@ def _preprocess_import(root: Path, source: Path) -> tuple[Path, dict[str, str]]:
     return dest, outputs
 
 
-def execute_to_gates(
+def execute_upstream(
     config: StandardConfig, *, until: str, run_dir: str | Path,
     visualize: str | None = None,
     p16_visualize: str | None = None,
@@ -97,7 +98,7 @@ def execute_to_gates(
 
     data = config.data
     period_start = data["experiment"].get("start_date")
-    if period_start is not None and until not in ("preprocessing", "detection", "tracking", "association", "gates"):
+    if period_start is not None and until not in ("preprocessing", "detection", "tracking", "association", "filtering"):
         raise NotImplementedError("CPE currently supports stages through gates")
     info = data.get("input") or {}
     if not isinstance(info, dict):
@@ -149,16 +150,16 @@ def execute_to_gates(
     metrics = (Path(info["spatial_metrics_csv"]).expanduser().resolve()
                if info.get("spatial_metrics_csv") else None)
 
-    if config.method("preprocessing") != "dual_archive_rd":
+    if config.implementation_method("preprocessing") != "dual_archive_rd":
         raise ValueError("Only preprocessing dual_archive_rd is supported (importing its saved RD)")
-    if config.method("detection") != "d4":
+    if config.implementation_method("detection") != "d4":
         raise ValueError("Only D4 detection is supported in the first integrated baseline")
-    tracking_method = config.method("tracking")
+    tracking_method = config.implementation_method("tracking")
     if tracking_method not in ("a5b", "a5b_nr2"):
         raise ValueError("Supported standard tracking methods: a5b, a5b_nr2")
-    if config.method("association") != "identity":
+    if config.implementation_method("association") != "identity":
         raise ValueError("Only identity association is supported")
-    if config.method("gates") != "consecutive_size_qualified":
+    if config.implementation_method("filtering") != "consecutive_size_qualified":
         raise ValueError("Only consecutive_size_qualified gates are supported")
 
     det = _params(config, "detection")
@@ -187,7 +188,7 @@ def execute_to_gates(
         raise ValueError("Only 8-connectivity pre-size is supported")
     if int(pre_size.get("min_component_patches", 8)) < 1:
         raise ValueError("Invalid pre-size patch count")
-    if (_params(config, "gates").get("outward_split") or {}).get("enabled", False):
+    if (_params(config, "filtering").get("outward_split") or {}).get("enabled", False):
         raise ValueError("Outward split is not part of the baseline")
 
     date = str(data["experiment"]["date"])
@@ -362,9 +363,9 @@ def execute_to_gates(
     cfg.tracking.method = tracking_method
     cfg.tracking.parameters = dict(tr_params)
     cfg.association.method = "identity"
-    gates = _params(config, "gates")
-    cfg.birth_gate.max_birth_radius_px = float(gates.get("birth_max_radius_px", 30))
-    persistence = gates.get("persistence") or {}
+    filtering = _params(config, "filtering")
+    cfg.birth_gate.max_birth_radius_px = float(filtering.get("birth_max_radius_px", 30))
+    persistence = filtering.get("persistence") or {}
     if persistence.get("method", "consecutive_size_qualified") != "consecutive_size_qualified":
         raise ValueError("Unsupported gate persistence method")
     cfg.size_gate.min_detected_patches = int(persistence.get("min_detected_patches", 10))
@@ -388,9 +389,9 @@ def execute_to_gates(
     if len(order) == 4:
         return run
 
-    begin_next("gates", "association")
+    begin_next("filtering", "association")
 
-    execute_gates(run, config, cfg, associated, {"family_membership": assoc_outputs["family_membership"]})
+    execute_filtering(run, config, cfg, associated, {"family_membership": assoc_outputs["family_membership"]})
     return run
 
 
@@ -415,7 +416,7 @@ def execute_tracking(run, config, cfg, detector_dir, pre_size, inputs, extra_pro
     tracked.track_states_df.to_csv(track_ctx.tables_dir / "live_tracking_states.csv", index=False)
     tracked.manifest_df.to_csv(track_ctx.tables_dir / "live_observation_manifest.csv", index=False)
     tracking_meta = {
-        "requested_date": date, "method": tracking_method, "detection_dir": str(detector_dir),
+        "requested_date": date, "method": canonical_method("tracking", tracking_method), "detection_dir": str(detector_dir),
         "total_tracks": int(tracked.total_tracks), "parameters": tracked.tracking_parameters,
         "pre_size": pre_size,
         **extra_provenance,
@@ -466,27 +467,27 @@ def execute_association(run, config, cfg, tracked, inputs):
     return associated, outputs
 
 
-def execute_gates(run, config, cfg, associated, inputs):
+def execute_filtering(run, config, cfg, associated, inputs):
     """Apply birth and size gates and register their scientific products."""
-    gate_ctx = _context(run, "gates")
-    birth = FamilyBirthRadiusGateStage().run(associated, cfg, gate_ctx)
-    size = FamilySizeGateStage().run(birth, cfg, gate_ctx)
-    admitted = gate_ctx.run_dir / "admitted_families.json"
+    filter_ctx = _context(run, "filtering")
+    birth = BirthFilterStage().run(associated, cfg, filter_ctx)
+    size = SizeFilterStage().run(birth, cfg, filter_ctx)
+    admitted = filter_ctx.run_dir / "admitted_families.json"
     admitted.write_text(json.dumps({
         "family_ids": sorted(size.admitted_family_ids),
         "track_ids": sorted(size.admitted_track_ids),
     }, indent=2))
-    qualified = gate_ctx.run_dir / "qualified_pairs.csv"
+    qualified = filter_ctx.run_dir / "qualified_pairs.csv"
     size.family_summary_df[["family_id", "size_qualified_pairs",
                             "longest_consecutive_size_qualified"]].to_csv(qualified, index=False)
     outputs = _stage_outputs(run, {
-        "gate_decisions": gate_ctx.tables_dir / "04_full_day_family_summary.csv",
-        "size_gate_decisions": gate_ctx.tables_dir / "05_full_day_size_gate_decisions.csv",
+        "gate_decisions": filter_ctx.tables_dir / "04_full_day_family_summary.csv",
+        "size_gate_decisions": filter_ctx.tables_dir / "05_full_day_size_gate_decisions.csv",
         "admitted_family_ids": admitted,
         "qualified_pair_ranges": qualified,
     })
-    complete_stage(run, "gates", inputs, outputs,
-                   "birth+consecutive_size_qualified", _params(config, "gates"))
+    complete_stage(run, "filtering", inputs, outputs,
+                   "birth+consecutive_size_qualified", _params(config, "filtering"))
 
 
 def finalize_detection(run, pre_outputs, target, raw_dir, detector_dir, det, qc, metrics, computed_metrics, date):
@@ -539,3 +540,7 @@ def finalize_detection(run, pre_outputs, target, raw_dir, detector_dir, det, qc,
     complete_stage(run, "detection", {"rd": pre_outputs["rd"], "valid_mask": pre_outputs["valid_mask"]},
                    det_outputs, "d4", det)
     return det_outputs
+
+
+execute_to_gates = execute_upstream
+execute_gates = execute_filtering

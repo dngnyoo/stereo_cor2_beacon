@@ -6,6 +6,10 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
+from cme_pipeline.core.algorithm_names import (
+    canonical_method, execution_method, stage_name, stage_provenance_names,
+    stage_statuses, translate_config,
+)
 from cme_pipeline.core.standard_stages import STAGE_BY_NAME
 
 
@@ -24,6 +28,13 @@ def _hash_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _saved_metadata_path(root, stage):
+    path = root / STAGE_BY_NAME[stage].folder / "metadata.json"
+    if stage == "filtering" and not path.exists():
+        return root / "05_gates" / "metadata.json"
+    return path
+
+
 def initialize_run(root: str | Path, config: Mapping[str, Any],
                    revision: str, provenance: Mapping[str, Any],
                    *, schema_version: int = 1) -> Path:
@@ -33,10 +44,10 @@ def initialize_run(root: str | Path, config: Mapping[str, Any],
     if schema_version not in (1, 2):
         raise ValueError(f"Unsupported Run schema: {schema_version}")
     root.mkdir(parents=True)
-    _write_json(root / "config_snapshot.json", dict(config))
+    _write_json(root / "config_snapshot.json", translate_config(config, canonical=True))
     _write_json(root / "run_manifest.json", {
         "schema_version": schema_version, "created_at": datetime.now(timezone.utc).isoformat(),
-        "source_revision": revision, "input_provenance": dict(provenance),
+        "source_revision": revision, "input_provenance": stage_provenance_names(provenance),
         "stages": {name: "NOT_RUN" for name in STAGE_BY_NAME},
     })
     return root
@@ -64,8 +75,8 @@ def begin_stage(root, stage, config, revision, provenance):
         "status": "RUNNING",
         "started_at": datetime.now(timezone.utc).isoformat(),
         "source_revision": revision,
-        "input_provenance": dict(provenance),
-        "effective_config": dict(config),
+        "input_provenance": stage_provenance_names(provenance),
+        "effective_config": translate_config(config, canonical=True),
     })
 
     manifest["stages"][stage] = "RUNNING"
@@ -101,29 +112,31 @@ def fail_stage(root, stage, error):
 def stage_provenance(root, stage):
     """Read Stage-specific provenance with historical V1 fallback."""
     root = Path(root).resolve()
+    stage = stage_name(stage)
     manifest = json.loads((root / "run_manifest.json").read_text())
 
     if manifest.get("schema_version") == 2:
         metadata = json.loads(
-            (root / STAGE_BY_NAME[stage].folder / "metadata.json").read_text()
+            _saved_metadata_path(root, stage).read_text()
         )
-        return metadata["input_provenance"]
+        return stage_provenance_names(metadata["input_provenance"])
 
-    return manifest.get("input_provenance") or {}
+    return stage_provenance_names(manifest.get("input_provenance") or {})
 
 
 def stage_config(root, stage):
     """Read the actual saved configuration for a completed Stage."""
     root = Path(root).resolve()
+    stage = stage_name(stage)
     manifest = json.loads((root / "run_manifest.json").read_text())
 
     if manifest.get("schema_version") == 2:
         metadata = json.loads(
-            (root / STAGE_BY_NAME[stage].folder / "metadata.json").read_text()
+            _saved_metadata_path(root, stage).read_text()
         )
-        return metadata["effective_config"]
+        return translate_config(metadata["effective_config"])
 
-    return json.loads((root / "config_snapshot.json").read_text())
+    return translate_config(json.loads((root / "config_snapshot.json").read_text()))
 
 
 def complete_stage(root: str | Path, stage: str, inputs: Mapping[str, str],
@@ -154,9 +167,11 @@ def complete_stage(root: str | Path, stage: str, inputs: Mapping[str, str],
         if not path.is_relative_to(root) or not path.is_file():
             raise ValueError(f"Output must be a file inside run: {path}")
         output_info[name] = {"path": str(path.relative_to(root)), "sha256": _hash_file(path)}
+    saved_parameters = dict(parameters)
+    saved_parameters = translate_config({stage: saved_parameters}, canonical=True)[stage]
     _write_json(metadata_path, {
         **previous,
-        "stage": stage, "implementation": implementation, "parameters": dict(parameters),
+        "stage": stage, "implementation": canonical_method(stage, implementation), "parameters": saved_parameters,
         "inputs": dict(inputs), "outputs": output_info, "status": "COMPLETED",
         **({"completed_at": datetime.now(timezone.utc).isoformat()}
            if manifest.get("schema_version") == 2 else {}),
@@ -167,14 +182,15 @@ def complete_stage(root: str | Path, stage: str, inputs: Mapping[str, str],
 
 def verify_stage(root: str | Path, stage: str) -> dict[str, Any]:
     root = Path(root).resolve()
+    stage = stage_name(stage)
     spec = STAGE_BY_NAME[stage]
-    metadata = json.loads((root / spec.folder / "metadata.json").read_text())
+    metadata = json.loads(_saved_metadata_path(root, stage).read_text())
     manifest = json.loads((root / "run_manifest.json").read_text())
 
     if manifest.get("schema_version") == 2:
-        if (manifest["stages"][stage] != "COMPLETED"
+        if (stage_statuses(manifest).get(stage) != "COMPLETED"
                 or metadata.get("status") != "COMPLETED"
-                or metadata.get("stage") != stage):
+                or stage_name(metadata.get("stage")) != stage):
             raise ValueError(f"Stage is not completed: {stage}")
 
         missing = set(spec.produces) - set(metadata["outputs"])
@@ -185,6 +201,21 @@ def verify_stage(root: str | Path, stage: str) -> dict[str, Any]:
         file = (root / item["path"]).resolve()
         if not file.is_relative_to(root) or not file.is_file() or _hash_file(file) != item["sha256"]:
             raise ValueError(f"Corrupt or missing artifact: {stage}/{name}")
+    implementation = metadata.get("implementation")
+    if isinstance(implementation, str):
+        if stage == "filtering" and implementation == "filtering":
+            metadata["implementation"] = "birth+consecutive_size_qualified"
+        else:
+            reference = (
+                stage == "recovery" and implementation.startswith("ownership_based")
+                and stage_config(root, stage).get("recovery", {}).get("method")
+                == "signed_dynamic_pa_a5b_ownership"
+            )
+            metadata["implementation"] = execution_method(stage, implementation, reference=reference)
+    parameters = metadata.get("parameters")
+    if isinstance(parameters, dict) and isinstance(parameters.get("method"), str):
+        metadata["parameters"] = translate_config({stage: parameters})[stage]
+    metadata["stage"] = stage
     return metadata
 
 

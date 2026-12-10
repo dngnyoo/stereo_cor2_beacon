@@ -8,12 +8,12 @@ from datetime import datetime, timedelta
 
 import numpy as np
 
-from cme_pipeline.stages.tracking.a5b_nr_scoring import (
+from cme_pipeline.stages.tracking.evidence_scoring import (
     circular_diff_deg,
     compute_angular_consistency,
     compute_detection_confidence,
     compute_kinematic_consistency,
-    compute_nr_score,
+    compute_evidence_score,
     compute_spatial_continuity,
 )
 
@@ -135,16 +135,16 @@ class TestA5bNRScoring(unittest.TestCase):
 
     def test_geometric_mean_nr_score(self):
         # Balanced perfect score
-        s_perfect = compute_nr_score(1.0, 1.0, 1.0, 1.0)
+        s_perfect = compute_evidence_score(1.0, 1.0, 1.0, 1.0)
         self.assertAlmostEqual(s_perfect, 1.0, places=5)
 
         # Typical candidate score
-        s_typical = compute_nr_score(0.8, 0.7, 0.9, 0.6)
+        s_typical = compute_evidence_score(0.8, 0.7, 0.9, 0.6)
         expected = (0.8 * 0.7 * 0.9 * 0.6) ** 0.25
         self.assertAlmostEqual(s_typical, expected, places=5)
 
         # Extreme non-contact weak signal candidate: NO zero-collapse
-        s_weak = compute_nr_score(0.05, 0.1, 0.15, 0.5)
+        s_weak = compute_evidence_score(0.05, 0.1, 0.15, 0.5)
         self.assertGreater(s_weak, 0.0)
         self.assertLess(s_weak, s_typical)
 

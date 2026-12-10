@@ -5,6 +5,7 @@ The adapter/runner must validate the contracts before marking a stage complete.
 """
 from __future__ import annotations
 
+from cme_pipeline.core.algorithm_names import stage_name as canonical_stage_name
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -16,7 +17,7 @@ class StageName(str, Enum):
     DETECTION = "detection"
     TRACKING = "tracking"
     ASSOCIATION = "association"
-    GATES = "gates"
+    FILTERING = "filtering"
     RECOVERY = "recovery"
     SEGMENTATION = "segmentation"
     CATALOG = "catalog"
@@ -45,12 +46,12 @@ STAGES: tuple[StageSpec, ...] = (
               ("hierarchical_detection", "thresholding", "frame_qc")),
     StageSpec(StageName.TRACKING, 3, ("patch_activation", "component_labels", "frame_qc", "geometry"),
               ("track_states", "track_ownership", "tracking_provenance"),
-              ("pre_size_gate", "a5b_tracking", "strict_continuity")),
+              ("pre_size_gate", "tracking", "strict_continuity")),
     StageSpec(StageName.ASSOCIATION, 4, ("track_states", "track_ownership"),
               ("family_membership", "association_decisions"), ("identity_association",)),
-    StageSpec(StageName.GATES, 5, ("family_membership", "track_states", "track_ownership", "geometry"),
+    StageSpec(StageName.FILTERING, 5, ("family_membership", "track_states", "track_ownership", "geometry"),
               ("gate_decisions", "admitted_family_ids", "qualified_pair_ranges"),
-              ("birth_gate", "size_qualified_persistence")),
+              ("birth_filter", "size_qualified_persistence_filter")),
     StageSpec(StageName.RECOVERY, 6, ("admitted_family_ids", "track_ownership", "rd"),
               ("recovered_patch_masks", "recovery_metrics"), ("recovery",)),
     StageSpec(StageName.SEGMENTATION, 7, ("recovered_patch_masks", "rd", "valid_mask"),
@@ -66,6 +67,7 @@ VIS_MODES = frozenset({"off", "diagnostic", "all"})
 
 
 def stages_until(until: str) -> tuple[StageSpec, ...]:
+    until = canonical_stage_name(until)
     if until not in STAGE_BY_NAME:
         raise ValueError(f"Unknown stage {until!r}; choose {', '.join(STAGE_BY_NAME)}")
     return STAGES[:STAGE_BY_NAME[until].ordinal]
@@ -87,6 +89,7 @@ def resolve_visualization_mode(
     stage_name: str, *, config: Mapping, cli_override: Optional[str] = None
 ) -> str:
     """CLI > stage config > shared config > off. Never alter science hashes."""
+    stage_name = canonical_stage_name(stage_name)
     if stage_name not in STAGE_BY_NAME:
         raise ValueError(f"Unknown stage: {stage_name}")
     shared = config.get("visualization", {}) or {}
@@ -98,6 +101,7 @@ def resolve_visualization_mode(
 
 def stage_data_path(run_dir: str | Path, stage_name: str) -> Path:
     """Within-run output location; no cross-run auto-discovery."""
+    stage_name = canonical_stage_name(stage_name)
     if stage_name not in STAGE_BY_NAME:
         raise ValueError(f"Unknown stage: {stage_name}")
     return Path(run_dir) / STAGE_BY_NAME[stage_name].folder / "data"

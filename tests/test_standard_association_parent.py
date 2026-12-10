@@ -63,7 +63,7 @@ class AssociationParentTests(unittest.TestCase):
             initialize_run(parent, config.data, "synthetic", {})
             child = Path(temp) / "child"
             with self.assertRaises(ValueError):
-                execute_from_association(config, input_run=parent, until="gates",
+                execute_from_association(config, input_run=parent, until="filtering",
                                          run_dir=child)
             self.assertFalse(child.exists())
 

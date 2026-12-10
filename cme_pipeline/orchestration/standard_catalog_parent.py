@@ -15,7 +15,7 @@ import pandas as pd
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.sparse_masks import SparseFrameMask, active_items, load_family_masks
 from cme_pipeline.core.run_layout import prepare_stage_run, check_stage_destination, verify_stage, initialize_run, complete_stage, stage_config, stage_provenance
-from cme_pipeline.core.stage import BirthGateOutput, SizeGateOutput, SegmentationOutput
+from cme_pipeline.core.stage import BirthFilterOutput, SizeFilterOutput, SegmentationOutput
 from cme_pipeline.orchestration.standard_segmentation_parent import resolve_recovery_parent
 from cme_pipeline.orchestration.standard_runner import _revision, _context, _params, _stage_outputs
 from cme_pipeline.stages.catalog.cme_catalog import build_cme_catalog
@@ -40,7 +40,7 @@ def resolve_segmentation_parent(config, input_run):
     if provenance.get("input_stage") != "recovery" or not provenance.get("input_run"):
         raise ValueError("Segmentation Run lacks an explicit Recovery parent")
     recovery_root = Path(provenance["input_run"]).expanduser().resolve()
-    rec_root, rec_meta, gates, gates_meta, assoc, family_summary, admitted, tracks, rec_union, rec_families = (
+    rec_root, rec_meta, filtering, gates_meta, assoc, family_summary, admitted, tracks, rec_union, rec_families = (
         resolve_recovery_parent(config, recovery_root)
     )
     def file_for(key):
@@ -50,7 +50,7 @@ def resolve_segmentation_parent(config, input_run):
         return file
     report = json.loads(file_for("segmentation_metrics").read_text())
     if (Path(report["input_recovery_run"]).resolve() != rec_root
-            or Path(report["input_gates_run"]).resolve() != gates
+            or Path(report["input_gates_run"]).resolve() != filtering
             or report.get("upstream_recomputed") is not False
             or int(report["recovery_patches"]) != int(rec_union.sum())):
         raise ValueError("Segmentation provenance inconsistent with Recovery")
@@ -99,17 +99,17 @@ def resolve_segmentation_parent(config, input_run):
         if int(row.total_segmented_pixels) != counts[row.family_id]:
             raise ValueError("Family pixel summary disagree with saved masks")
 
-    gate_settings = _params(config, "gates")
+    filter_settings = _params(config, "filtering")
     cfg = PipelineConfig()
     cfg.date_str = int(config.data["experiment"]["date"])
-    cfg.birth_gate.max_birth_radius_px = float(gate_settings.get("birth_max_radius_px", 30.0))
+    cfg.birth_gate.max_birth_radius_px = float(filter_settings.get("birth_max_radius_px", 30.0))
     cfg.size_gate.min_detected_patches = int(
-        (gate_settings.get("persistence") or {}).get("min_detected_patches", 10))
+        (filter_settings.get("persistence") or {}).get("min_detected_patches", 10))
     birth_pass = sorted(family_summary.loc[
         family_summary["anchor_count"].astype(int) > 0, "family_id"].astype(str))
-    birth = BirthGateOutput(association_output=assoc, birth_gated_family_ids=birth_pass,
+    birth = BirthFilterOutput(association_output=assoc, birth_gated_family_ids=birth_pass,
                             max_birth_radius_px=cfg.birth_gate.max_birth_radius_px)
-    size = SizeGateOutput(
+    size = SizeFilterOutput(
         birth_gate_output=birth, admitted_family_ids=admitted, admitted_track_ids=tracks,
         family_summary_df=family_summary,
         size_gate_decisions_df=family_summary[["family_id", "status", "rejection_reason"]].copy(),
@@ -120,7 +120,7 @@ def resolve_segmentation_parent(config, input_run):
         size_gate_output=size, final_pixel_segmentation_union=union,
         family_pixel_masks=family, framewise_pixel_summary_df=framewise,
         family_pixel_statistics_df=family_stats, total_segmented_pixels=int(union.sum()))
-    return parent, metadata, recovery_root, gates, segmentation
+    return parent, metadata, recovery_root, filtering, segmentation
 
 
 def execute_from_segmentation(config, *, input_run, until, run_dir,
@@ -130,7 +130,7 @@ def execute_from_segmentation(config, *, input_run, until, run_dir,
     if config.vis_mode("catalog", visualize) != "off":
         raise NotImplementedError("Catalog visualization integration is not yet supported")
     settings = _params(config, "catalog")
-    if config.method("catalog") != "event_kinematics":
+    if config.implementation_method("catalog") != "event_kinematics":
         raise ValueError("Only the canonical event_kinematics catalog is supported")
     allowed = {"method", "rsun_px", "solar_radius_km", "visualization"}
     if set(settings) - allowed:
@@ -144,7 +144,7 @@ def execute_from_segmentation(config, *, input_run, until, run_dir,
     solar_km = float(settings.get("solar_radius_km", 695700.0))
     if (not period and (not math.isfinite(rsun) or rsun <= 0)) or not math.isfinite(solar_km) or solar_km <= 0:
         raise ValueError("Invalid positive solar radius or solar_radius_km")
-    parent, parent_meta, recovery_root, gates_root, segmentation = resolve_segmentation_parent(
+    parent, parent_meta, recovery_root, filtering_root, segmentation = resolve_segmentation_parent(
         config, input_run)
     destination = check_stage_destination(
         run_dir, "catalog", unified=unified
@@ -170,7 +170,7 @@ def execute_from_segmentation(config, *, input_run, until, run_dir,
     prepare_stage_run(destination, "catalog", config.data, _revision(), {
         "mode": "explicit_input_run", "input_run": str(parent),
         "input_stage": "segmentation",
-        "recovery_ancestor": str(recovery_root), "gates_ancestor": str(gates_root),
+        "recovery_ancestor": str(recovery_root), "gates_ancestor": str(filtering_root),
         "segmentation_outputs": parent_meta["outputs"],
         "solar_radius_px": rsun, "solar_radius_km": solar_km,
     }, unified=unified)
@@ -192,7 +192,7 @@ def execute_from_segmentation(config, *, input_run, until, run_dir,
     report_path = ctx.run_dir / "catalog_summary.json"
     report_path.write_text(json.dumps({
         "input_segmentation_run": str(parent),
-        "method": "event_kinematics",
+        "method": "catalog",
         "events": int(len(events)), "frame_measurements": int(len(frames)),
         "solar_radius_px": rsun, "solar_radius_km": solar_km,
         "upstream_recomputed": False,

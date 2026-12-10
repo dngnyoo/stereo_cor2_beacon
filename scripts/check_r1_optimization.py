@@ -10,9 +10,9 @@ import numpy as np
 from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.sparse_masks import masks_equal
-from cme_pipeline.orchestration.standard_recovery_parent import resolve_gates_parent
-from cme_pipeline.stages.recovery.v03_a5b_ownership_recovery import A5bOwnershipPARecoveryRunner
-from cme_pipeline.stages.recovery.v04_optimized_a5b_ownership_recovery import OptimizedA5bOwnershipPARecoveryRunner
+from cme_pipeline.orchestration.standard_recovery_parent import resolve_filtering_parent
+from cme_pipeline.stages.recovery.ownership_based_reference import ReferenceOwnershipRecoveryRunner
+from cme_pipeline.stages.recovery.ownership_based import OwnershipBasedRecoveryRunner
 
 def compare(a,b):
     for key in ("union_mask","shared_ownership_masks"):
@@ -34,7 +34,7 @@ def main():
     args.out.mkdir(parents=True,exist_ok=False)
     snap=args.gates/"config_snapshot.json"
     config=StandardConfig(snap,json.loads(snap.read_text()))
-    _,_,assoc,_,_,tracks,_,_=resolve_gates_parent(config,args.gates)
+    _,_,assoc,_,_,tracks,_,_=resolve_filtering_parent(config,args.gates)
     tr=assoc.tracking_output
     tr.geometry.occulter_inner_radius_px=args.inner_radius_px
     cfg=PipelineConfig()
@@ -44,7 +44,7 @@ def main():
     cfg.recovery.min_pa_width_deg=8.0
     timings={}
     results=[]
-    for key,runner in [("original",A5bOwnershipPARecoveryRunner),("optimized",OptimizedA5bOwnershipPARecoveryRunner)]:
+    for key,runner in [("original",ReferenceOwnershipRecoveryRunner),("optimized",OwnershipBasedRecoveryRunner)]:
         print("Running",key,flush=True)
         start=perf_counter()
         results.append(runner(tr,cfg).run_with_details(tracks))

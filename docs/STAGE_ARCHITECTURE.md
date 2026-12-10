@@ -9,11 +9,11 @@ scientific implementation, and register the resulting artifacts.
 | Stage package | Input and scientific operation | Primary result |
 | --- | --- | --- |
 | `preprocessing` | Audited or acquired FITS, calibration, cadence and North-up running differences | RD arrays, masks, WCS and manifest |
-| `detection` | RD, valid pixels and observation status; D4 and spatial QC | Patch activations, labels, scores and QC |
-| `tracking` | QC-filtered detections and geometry; A5b-NR2 allocation | Track state tables and ownership masks |
+| `detection` | RD, valid pixels and observation status; detection and spatial QC | Patch activations, labels, scores and QC |
+| `tracking` | QC-filtered detections and geometry; score_weighted allocation | Track state tables and ownership masks |
 | `association` | Track states and ownership; Identity family association | Family membership and decisions |
-| `gates` | Families, tracks and geometry; birth and persistence checks | Admitted families and qualified pairs |
-| `recovery` | Admitted support and RD; Identity or optimized R1 | Recovered family patch support |
+| `filtering` | Families, tracks and geometry; Birth, Size and Persistence Filters | Admitted families and qualified pairs |
+| `recovery` | Admitted support and RD; Identity or optimized ownership-based recovery | Recovered family patch support |
 | `segmentation` | Recovered support, RD and valid pixels; island-first segmentation | Family and union pixel masks, observation linkage |
 | `catalog` | Segmentation, pair timing and geometry; event and kinematic measurements | Event, frame and kinematics tables |
 | `validation` | Saved catalog outputs and external references; coverage and agreement scoring | Match, coverage and evaluation tables |

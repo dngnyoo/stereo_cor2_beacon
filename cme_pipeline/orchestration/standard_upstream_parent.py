@@ -1,5 +1,6 @@
 """Restore verified upstream artifacts and execute Tracking, Association and Gates from saved parents."""
 from __future__ import annotations
+from cme_pipeline.core.algorithm_names import execution_method
 
 import json
 from dataclasses import replace
@@ -17,7 +18,7 @@ from cme_pipeline.core.run_layout import (
 )
 from cme_pipeline.core.stage import TrackingOutput, AssociationOutput
 from cme_pipeline.orchestration.standard_runner import (
-    _revision, _params, execute_tracking, execute_association, execute_gates,
+    _revision, _params, execute_tracking, execute_association, execute_filtering,
 )
 from cme_pipeline.stages.tracking.live_tracking_input import load_live_tracking_input
 from cme_pipeline.stages.tracking.registry import get_tracking_spec
@@ -32,7 +33,7 @@ def resolve_detection_parent(config: StandardConfig, parent: str | Path) -> tupl
     if manifest["stages"].get("detection") != "COMPLETED":
         raise ValueError("Input Run has no completed Detection stage")
     metadata = verify_stage(root, "detection")
-    if metadata["implementation"] != "d4" or config.method("detection") != "d4":
+    if metadata["implementation"] != "d4" or config.implementation_method("detection") != "d4":
         raise ValueError("Input Run detector and selected detector must both be D4")
     # The parent's immutable detection settings are authoritative. No silent
     # scientific changes while reusing a result already computed elsewhere.
@@ -55,7 +56,7 @@ def resolve_detection_parent(config: StandardConfig, parent: str | Path) -> tupl
                                  ("end_date", "evaluation_end_date")):
         if config.data["experiment"].get(config_key) != detector_meta.get(meta_key):
             raise ValueError("Detector metadata period mismatch")
-    if detector_meta.get("detector") != "d4":
+    if execution_method("detection", detector_meta.get("detector", "")) != "d4":
         raise ValueError("Parent detector is not D4")
     return root, detector, metadata
 
@@ -79,7 +80,7 @@ def execute_from_detection(
         raise ValueError("Output must differ from parent input Run")
 
     tr = _params(config, "tracking")
-    method = config.method("tracking")
+    method = config.implementation_method("tracking")
     if method not in ("a3", "a4", "a5b", "a5b_nr2"):
         raise ValueError("Supported input-run Tracking methods: a3, a4, a5b, a5b_nr2")
     params = tr.get("parameters") or {}
@@ -94,14 +95,14 @@ def execute_from_detection(
         raise ValueError("Pre-size must be a mapping with connectivity 8")
     if int(pre.get("min_component_patches", 8)) < 1:
         raise ValueError("Invalid pre-size minimum")
-    if config.method("association") != "identity":
+    if config.implementation_method("association") != "identity":
         raise ValueError("Only Identity Association supported")
-    if config.method("gates") != "consecutive_size_qualified":
+    if config.implementation_method("filtering") != "consecutive_size_qualified":
         raise ValueError("Only consecutive size-qualified gate supported")
-    gates = _params(config, "gates")
-    if (gates.get("outward_split") or {}).get("enabled", False):
+    filtering = _params(config, "filtering")
+    if (filtering.get("outward_split") or {}).get("enabled", False):
         raise ValueError("Outward Split excluded from standard baseline")
-    pers = gates.get("persistence") or {}
+    pers = filtering.get("persistence") or {}
     if pers.get("method", "consecutive_size_qualified") != "consecutive_size_qualified":
         raise ValueError("Unsupported persistence method")
 
@@ -125,7 +126,7 @@ def execute_from_detection(
     cfg.tracking.method = method
     cfg.tracking.parameters = dict(params)
     cfg.association.method = "identity"
-    cfg.birth_gate.max_birth_radius_px = float(gates.get("birth_max_radius_px", 30))
+    cfg.birth_gate.max_birth_radius_px = float(filtering.get("birth_max_radius_px", 30))
     cfg.size_gate.min_detected_patches = int(pers.get("min_detected_patches", 10))
     cfg.size_gate.min_observed_pairs = int(pers.get("min_observed_pairs", 3))
     cfg.size_gate.size_qualified_persistence = True
@@ -155,11 +156,11 @@ def execute_from_detection(
         return run
 
     begin_internal_stage(
-        run, "gates", "association",
+        run, "filtering", "association",
         config.data, revision, unified=unified,
     )
 
-    execute_gates(run, config, cfg, associated, {"family_membership": assoc_files["family_membership"]})
+    execute_filtering(run, config, cfg, associated, {"family_membership": assoc_files["family_membership"]})
     return run
 
 
@@ -176,7 +177,7 @@ def resolve_tracking_parent(config, input_run):
         raise ValueError("Tracking input date mismatch")
     if (old.get("tracking") or {}) != _params(config, "tracking"):
         raise ValueError("Parent Tracking configuration differs from this experiment")
-    if meta["implementation"] != config.method("tracking"):
+    if meta["implementation"] != config.implementation_method("tracking"):
         raise ValueError("Parent Tracking method mismatch")
     origin = stage_provenance(parent, "tracking")
     if manifest["stages"].get("detection") == "COMPLETED":
@@ -193,7 +194,7 @@ def resolve_tracking_parent(config, input_run):
         return p
     provenance = json.loads(output("tracking_provenance").read_text())
     if (str(provenance.get("requested_date")) != str(config.data["experiment"]["date"])
-            or provenance.get("method") != config.method("tracking")
+            or execution_method("tracking", provenance.get("method", "")) != config.implementation_method("tracking")
             or Path(provenance["detection_dir"]).resolve() != det_dir):
         raise ValueError("Tracking metadata incompatible with its Detection ancestor")
     observed = pd.read_csv(output("track_states"))
@@ -250,7 +251,7 @@ def resolve_tracking_parent(config, input_run):
         geometry=detected.geometry,
         total_tracks=int(provenance["total_tracks"]),
         track_ownership_masks=np.asarray(owned, dtype=np.int32),
-        tracking_method=config.method("tracking"),
+        tracking_method=config.implementation_method("tracking"),
         tracking_parameters=provenance.get("parameters"),
         dataset_metadata=detected.dataset_metadata,
     )
@@ -265,12 +266,12 @@ def execute_from_tracking(config, *, input_run, until, run_dir,
     for item in order[3:]:
         if config.vis_mode(item.name.value, visualize) != "off":
             raise NotImplementedError("Visualization is not integrated")
-    if config.method("association") != "identity" or config.method("gates") != "consecutive_size_qualified":
+    if config.implementation_method("association") != "identity" or config.implementation_method("filtering") != "consecutive_size_qualified":
         raise ValueError("Only Identity/Consecutive-Qualified Gates supported")
-    gates = _params(config, "gates")
-    if (gates.get("outward_split") or {}).get("enabled", False):
+    filtering = _params(config, "filtering")
+    if (filtering.get("outward_split") or {}).get("enabled", False):
         raise ValueError("Outward Split is excluded")
-    pers = gates.get("persistence") or {}
+    pers = filtering.get("persistence") or {}
     if pers.get("method", "consecutive_size_qualified") != "consecutive_size_qualified":
         raise ValueError("Unsupported gate persistence method")
     parent, tracking, parent_meta, detection_run, extra = resolve_tracking_parent(config, input_run)
@@ -282,9 +283,9 @@ def execute_from_tracking(config, *, input_run, until, run_dir,
                     for file in extra}
     cfg = PipelineConfig()
     cfg.date_str = int(config.data["experiment"]["date"])
-    cfg.tracking.method = config.method("tracking")
+    cfg.tracking.method = config.implementation_method("tracking")
     cfg.association.method = "identity"
-    cfg.birth_gate.max_birth_radius_px = float(gates.get("birth_max_radius_px", 30))
+    cfg.birth_gate.max_birth_radius_px = float(filtering.get("birth_max_radius_px", 30))
     cfg.size_gate.min_detected_patches = int(pers.get("min_detected_patches", 10))
     cfg.size_gate.min_observed_pairs = int(pers.get("min_observed_pairs", 3))
     cfg.size_gate.size_qualified_persistence = True
@@ -301,11 +302,11 @@ def execute_from_tracking(config, *, input_run, until, run_dir,
     if len(order) == 4:
         return target
     begin_internal_stage(
-        target, "gates", "association",
+        target, "filtering", "association",
         config.data, revision, unified=unified,
     )
 
-    execute_gates(target, config, cfg, assoc, {"family_membership": outputs["family_membership"]})
+    execute_filtering(target, config, cfg, assoc, {"family_membership": outputs["family_membership"]})
     return target
 
 
@@ -376,7 +377,7 @@ def resolve_association_parent(config, input_run):
     if manifest["stages"].get("association") != "COMPLETED":
         raise ValueError("Input Run has no completed Association stage")
     stage = verify_stage(parent, "association")
-    if stage.get("implementation") != "identity" or config.method("association") != "identity":
+    if stage.get("implementation") != "identity" or config.implementation_method("association") != "identity":
         raise ValueError("Only saved Identity Association is currently supported")
     old = stage_config(parent, "association")
     if str(old["experiment"]["date"]) != str(config.data["experiment"]["date"]):
@@ -404,14 +405,14 @@ def resolve_association_parent(config, input_run):
 
     membership = pd.read_csv(artifact("family_membership"))
     edges = pd.read_csv(artifact("association_decisions"))
-    gate_radius = float((_params(config, "gates")).get("birth_max_radius_px", 30.0))
+    gate_radius = float((_params(config, "filtering")).get("birth_max_radius_px", 30.0))
     association = restore_association(
         membership, edges, tracking, birth_radius_px=gate_radius
     )
     # The saved anchor flag represents the *original* association threshold,
     # and must agree with original tracking birth radii. The new Gate threshold
     # is applied separately above, enabling parameter sweeps.
-    original_radius = float((old.get("gates") or {}).get("birth_max_radius_px", 30.0))
+    original_radius = float((old.get("filtering") or {}).get("birth_max_radius_px", 30.0))
     original_anchor_ids = {
         tid for tid, group in membership.groupby("track_id")
         if bool(group["is_solar_root_anchor"].iloc[0])
@@ -428,33 +429,33 @@ def execute_from_association(config, *, input_run, until, run_dir,
                              visualize=None, unified=False):
     if len(stages_until(until)) != 5:
         raise ValueError("Association input currently supports --until gates only")
-    if config.vis_mode("gates", visualize) != "off":
+    if config.vis_mode("filtering", visualize) != "off":
         raise NotImplementedError("Gate visualization is not integrated")
-    gates = _params(config, "gates")
-    if config.method("gates") != "consecutive_size_qualified":
+    filtering = _params(config, "filtering")
+    if config.implementation_method("filtering") != "consecutive_size_qualified":
         raise ValueError("Only consecutive-size-qualified Gates supported")
-    if (gates.get("outward_split") or {}).get("enabled", False):
+    if (filtering.get("outward_split") or {}).get("enabled", False):
         raise ValueError("Outward split is not part of the baseline")
-    persistence = gates.get("persistence") or {}
+    persistence = filtering.get("persistence") or {}
     if persistence.get("method", "consecutive_size_qualified") != "consecutive_size_qualified":
         raise ValueError("Unsupported persistence method")
     parent, stage, tracking_root, tracking_meta, detection_root, assoc = resolve_association_parent(
         config, input_run
     )
     output = check_stage_destination(
-        run_dir, "gates", unified=unified
+        run_dir, "filtering", unified=unified
     )
     cfg = PipelineConfig()
     cfg.date_str = int(config.data["experiment"]["date"])
     cfg.association.method = "identity"
-    cfg.birth_gate.max_birth_radius_px = float(gates.get("birth_max_radius_px", 30.0))
+    cfg.birth_gate.max_birth_radius_px = float(filtering.get("birth_max_radius_px", 30.0))
     cfg.size_gate.min_detected_patches = int(persistence.get("min_detected_patches", 10))
     cfg.size_gate.min_observed_pairs = int(persistence.get("min_observed_pairs", 3))
     cfg.size_gate.size_qualified_persistence = True
     cfg.size_gate.consecutive_size_qualified = True
     if cfg.size_gate.min_detected_patches < 1 or cfg.size_gate.min_observed_pairs < 1:
-        raise ValueError("Gate persistence thresholds must be >=1")
-    prepare_stage_run(output, "gates", config.data, _revision(), {
+        raise ValueError("Filtering persistence thresholds must be >=1")
+    prepare_stage_run(output, "filtering", config.data, _revision(), {
         "mode": "explicit_input_run",
         "input_run": str(parent),
         "input_stage": "association",
@@ -463,7 +464,7 @@ def execute_from_association(config, *, input_run, until, run_dir,
         "input_outputs": stage["outputs"],
         "tracking_outputs": tracking_meta["outputs"],
     }, unified=unified)
-    execute_gates(output, config, cfg, assoc, {
+    execute_filtering(output, config, cfg, assoc, {
         "parent_run": str(parent),
         "family_membership": stage["outputs"]["family_membership"]["path"],
     })

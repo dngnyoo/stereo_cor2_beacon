@@ -34,16 +34,16 @@ Beacon layout and the required warmup days. To replay original audited E12
 inputs, use the paired `input.e12_archive_csv` and `input.e12_phase_csv`
 settings described in [E12 configuration](docs/E12_CONFIGURATION.md).
 
-## Run optimized R1 on the same Gates
+## Run ownership-based recovery from saved Filtering
 
 ```bash
-python -m cme_pipeline run --config configs/recovery_r1.yaml \
-    --input-run runs/e12_identity --input-stage gates \
+python -m cme_pipeline run --config configs/recovery.yaml \
+    --input-run runs/e12_identity --input-stage filtering \
     --until catalog --run-name e12_r1_catalog
 ```
 
-The parent run must contain completed Gates. For a custom date interval,
-use matching Identity and R1 configurations. Keep the parent run available
+The parent run must contain completed Filtering. For a custom date interval,
+use matching Identity and ownership-based configurations. Keep the parent run available
 for lineage resolution and visualization.
 
 ## Inspect outputs and visualize
@@ -69,7 +69,7 @@ Both canonical YAMLs default to visualization off.
 ## Validate a saved Catalog
 
 ```bash
-python -m cme_pipeline run --config configs/recovery_r1.yaml \
+python -m cme_pipeline run --config configs/recovery.yaml \
     --input-run runs/e12_r1_catalog --input-stage catalog \
     --until validation --run-name e12_r1_validation
 ```

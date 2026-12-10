@@ -5,6 +5,7 @@ Official GMU SEEDS frame measurements must be prepared independently by the
 existing acquisition/parser scripts. Reference data never changes detection.
 """
 from __future__ import annotations
+from cme_pipeline.core.algorithm_names import execution_method
 
 import json
 import math
@@ -22,7 +23,7 @@ from cme_pipeline.stages.validation.validate_seeds import _read_seeds, _read_det
 
 def validation_parameters(config):
     settings = _params(config, "validation")
-    if config.method("validation") != "seeds":
+    if config.implementation_method("validation") != "seeds":
         raise ValueError("Stage 09 currently supports SEEDS only")
     allowed = {"method", "catalogs", "seeds_frames_csv", "max_time_delta_sec",
                "min_mean_iou", "min_common_frames", "visualization"}
@@ -74,7 +75,7 @@ def resolve_catalog_parent(config, input_run, *, include_observations=False, inc
     if ancestry.get("input_stage") != "segmentation" or not ancestry.get("input_run"):
         raise ValueError("Catalog lacks an explicit Segmentation parent")
     seg_parent = Path(ancestry["input_run"]).expanduser().resolve()
-    seg_root, seg_meta, recovery_root, gates_root, seg_output = resolve_segmentation_parent(
+    seg_root, seg_meta, recovery_root, filtering_root, seg_output = resolve_segmentation_parent(
         config, seg_parent
     )
 
@@ -87,7 +88,7 @@ def resolve_catalog_parent(config, input_run, *, include_observations=False, inc
 
     report = json.loads(artifact("catalog_metrics").read_text())
     if (Path(report["input_segmentation_run"]).resolve() != seg_root
-            or report.get("method") != "event_kinematics"
+            or execution_method("catalog", report.get("method", "")) != "event_kinematics"
             or report.get("upstream_recomputed") is not False):
         raise ValueError("Catalog provenance inconsistent with Segmentation")
     events = pd.read_csv(artifact("events"))
@@ -110,11 +111,11 @@ def resolve_catalog_parent(config, input_run, *, include_observations=False, inc
 def execute_from_catalog(config, *, input_run, until, run_dir,
                          visualize=None, unified=False):
     if "start_date" in config.data["experiment"]:
-        if config.method("validation") != "external_catalogs":
+        if config.implementation_method("validation") != "external_catalogs":
             raise ValueError("CPE requires external_catalogs validation")
         from cme_pipeline.orchestration.standard_continuous_validation import execute_continuous
         return execute_continuous(config, input_run=input_run, until=until, run_dir=run_dir, visualize=visualize, unified=unified)
-    if config.method("validation") == "external_catalogs":
+    if config.implementation_method("validation") == "external_catalogs":
         from cme_pipeline.orchestration.standard_external_validation_parent import execute_external
         return execute_external(config, input_run=input_run, until=until,
                                 run_dir=run_dir, visualize=visualize, unified=unified)

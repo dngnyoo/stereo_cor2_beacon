@@ -16,9 +16,9 @@ input:
 visualization:
   default: 'off'
 preprocessing:
-  method: dual_archive_rd
+  method: preprocessing
 detection:
-  method: d4
+  method: detection
   denoiser: gaussian
   score_mode: abs
   gaussian_sigma: 1.0
@@ -30,7 +30,7 @@ detection:
     global_activation_threshold: 0.7
     normalized_weighted_tile_variance_min: 1.5
 tracking:
-  method: a5b_nr2
+  method: score_weighted
   pre_size:
     connectivity: 8
     min_component_patches: 8
@@ -42,7 +42,8 @@ tracking:
     score_weight_beta: 1.0
 association:
   method: identity
-gates:
+filtering:
+  method: filtering
   birth_max_radius_px: 30.0
   persistence:
     method: consecutive_size_qualified
@@ -53,11 +54,11 @@ gates:
 recovery:
   method: identity
 segmentation:
-  method: island_first
+  method: segmentation
 catalog:
-  method: event_kinematics
+  method: catalog
 validation:
-  method: external_catalogs
+  method: validation
   catalogs: [SEEDS, CACTus, MVCC]
   acquisition:
     mode: auto

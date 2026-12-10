@@ -14,9 +14,9 @@ from cme_pipeline.orchestration.standard_recovery_parent import (
     validate_saved_gate_decisions,
 )
 from cme_pipeline.orchestration.standard_upstream_parent import restore_association
-from cme_pipeline.stages.association.v01_identity_association import IdentityAssociationStage
-from cme_pipeline.stages.gates.v01_birth_radius_gate import FamilyBirthRadiusGateStage
-from cme_pipeline.stages.gates.v01_family_size_gate import FamilySizeGateStage
+from cme_pipeline.stages.association.identity import IdentityAssociationStage
+from cme_pipeline.stages.filtering.birth_filter import BirthFilterStage
+from cme_pipeline.stages.filtering.size_filter import SizeFilterStage
 from cme_pipeline.stages.tracking.adapter import adapt_tracking_output
 from cme_pipeline.stages.tracking.registry import get_tracking_stage
 
@@ -43,8 +43,8 @@ def test_empty_tracking_outputs_survive_saved_schema(tmp_path, method):
     associated = IdentityAssociationStage().run(tracked, cfg, ctx)
     membership = pd.read_csv(ctx.tables_dir / "02_full_day_e1_track_states.csv")
     restored = restore_association(membership, associated.edges_df, tracked, birth_radius_px=30)
-    birth = FamilyBirthRadiusGateStage().run(restored, cfg, ctx)
-    FamilySizeGateStage().run(birth, cfg, ctx)
+    birth = BirthFilterStage().run(restored, cfg, ctx)
+    SizeFilterStage().run(birth, cfg, ctx)
     summary = pd.read_csv(ctx.tables_dir / "04_full_day_family_summary.csv")
     admitted, tracks = validate_saved_gate_decisions(
         summary, {"family_ids": [], "track_ids": []}, restored, config=None

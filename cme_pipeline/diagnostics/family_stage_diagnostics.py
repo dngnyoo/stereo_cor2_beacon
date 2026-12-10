@@ -39,13 +39,13 @@ def _load(run, stage):
     first = resolve_stage_run(run, "preprocessing")
     pre = _saved(first, "preprocessing", "rd").parent
     track = resolve_stage_run(run, "tracking")
-    gates = resolve_stage_run(run, "gates")
+    gates = resolve_stage_run(run, "filtering")
     manifest = pd.read_csv(pre / "01_rd_manifest.csv")
     rd = np.load(pre / "north_up_RD_DNs_per_second.npy", mmap_mode="r")
     valid = np.load(pre / "north_up_pair_valid_masks.npy", mmap_mode="r")
     owners = np.load(_saved(track, "tracking", "track_ownership"), mmap_mode="r")
     states = pd.read_csv(_saved(track, "tracking", "track_states"))
-    decisions = pd.read_csv(_saved(gates, "gates", "gate_decisions"))
+    decisions = pd.read_csv(_saved(gates, "filtering", "gate_decisions"))
     if not {"pair_index", "track_id", "state"}.issubset(states):
         raise ValueError("Tracking states are missing required columns")
     if not {"family_id", "status", "max_detected_patches"}.issubset(decisions):
@@ -166,7 +166,7 @@ def render_stage(config, stage, run, destination, mode):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.patches import Patch
-    if stage not in ("gates", "recovery", "segmentation"):
+    if stage not in ("filtering", "recovery", "segmentation"):
         raise ValueError(stage)
     manifest, rd, valid, owners, states, decisions, rasters, center, families = _load(run, stage)
     by_family = decisions.set_index("family_id")
@@ -183,7 +183,7 @@ def render_stage(config, stage, run, destination, mode):
                       [int(fid[5:]) for fid in admitted]).sum()),
                   "active_families": len(active),
                   "active_admitted_families": len(active & admitted)}
-        if stage != "gates":
+        if stage != "filtering":
             frame_masks = {fid: data[i] for fid, data in families.items()}
             occupied = np.zeros_like(next(iter(frame_masks.values()))) if frame_masks else (
                 np.zeros((64,64), bool) if stage == "recovery" else np.zeros((256,256), bool))
@@ -208,7 +208,7 @@ def render_stage(config, stage, run, destination, mode):
     destination.mkdir(parents=True, exist_ok=False)
     summary = pd.DataFrame(rows)
     summary.to_csv(destination / "frame_metrics.csv", index=False)
-    if stage == "gates":
+    if stage == "filtering":
         decisions.to_csv(destination / "family_gate_decisions.csv", index=False)
     (destination / "family_palette.json").write_text(json.dumps({
         fid: _palette(fid) for fid in sorted(by_family.index.astype(str))}, indent=2) + "\n")
@@ -220,7 +220,7 @@ def render_stage(config, stage, run, destination, mode):
         tracks = _frame_tracks(observed, rasters["patch_pa"], rasters["patch_rad"])
         observed_states = states[(states.pair_index == pair) & states.state.eq("OBSERVED")]
         state_lookup = {int(r.track_id): r for _, r in observed_states.iterrows()}
-        panels = ("candidates", "admitted") if stage == "gates" else (
+        panels = ("candidates", "admitted") if stage == "filtering" else (
             ("observed", "observed_plus_recovered") if stage == "recovery"
             else ("original_rd", "mask_only", "families"))
         fig, axes = plt.subplots(1, len(panels),
@@ -238,7 +238,7 @@ def render_stage(config, stage, run, destination, mode):
                            {"original_rd": "Original north-up RD",
                             "families": "RD + segmentation overlay"}.get(
                                 panel, panel.replace("_", " ").title()))
-            if stage == "gates":
+            if stage == "filtering":
                 for t in tracks:
                     fid = _family_id(t["track_id"])
                     if fid not in by_family.index:
@@ -311,7 +311,7 @@ def render_stage(config, stage, run, destination, mode):
         fig.suptitle(f"{stage.capitalize()} | Pair {pair} | "
                      f"{pd.to_datetime(manifest.iloc[i]['end_time'],utc=True).strftime('%Y-%m-%d %H:%M UTC')}\n"
                      f"Admitted families={len(admitted)} | " +
-                     (f"Overlap={counts.get('overlap_pixels_or_patches',0)}" if stage != "gates"
+                     (f"Overlap={counts.get('overlap_pixels_or_patches',0)}" if stage != "filtering"
                       else f"Active candidates={counts['active_families']}"), fontsize=12)
         fig.colorbar(im, ax=[axes[0], axes[2]] if stage == "segmentation" else axes,
                      shrink=.68, label="RD (DN/s)")

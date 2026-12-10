@@ -5,7 +5,7 @@ import pandas as pd
 
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.stage import DetectionOutput
-from cme_pipeline.stages.gates.pre_tracking_component_size import filter_small_components
+from cme_pipeline.stages.filtering.pre_tracking_component_size import filter_small_components
 
 
 class TestPreTrackingComponentGate(unittest.TestCase):

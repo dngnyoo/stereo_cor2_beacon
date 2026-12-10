@@ -56,7 +56,7 @@ def test_reject_self_inheritance(tmp_path):
             "test",
             {
                 "input_run": str(root),
-                "input_stage": "gates",
+                "input_stage": "filtering",
             },
             unified=True,
         )
@@ -83,7 +83,7 @@ def test_failed_stage_recording(tmp_path, monkeypatch):
 
     monkeypatch.setattr(
         orch,
-        "execute_to_gates",
+        "execute_upstream",
         injected_failure,
     )
 
@@ -168,7 +168,7 @@ def test_unified_full_stage_order(tmp_path, monkeypatch):
     completed = []
 
     def prep(config, *, until, run_dir, visualize, p16_visualize, unified):
-        assert until == "gates"
+        assert until == "filtering"
         assert visualize == p16_visualize == "off"
         assert unified and run_dir == root
         run_dir.mkdir()
@@ -185,12 +185,12 @@ def test_unified_full_stage_order(tmp_path, monkeypatch):
             completed.append(stage)
         return call
 
-    monkeypatch.setattr(orch, "execute_to_gates", prep)
+    monkeypatch.setattr(orch, "execute_upstream", prep)
     monkeypatch.setattr(orch, "verify_stage", lambda root, stage: None)
     monkeypatch.setattr(stage_lineage, "completed_stage_runs",
                         lambda root: dict.fromkeys(completed, root))
     for attr, stage in (
-        ("execute_from_gates", "recovery"),
+        ("execute_from_filtering", "recovery"),
         ("execute_from_recovery", "segmentation"),
         ("execute_from_segmentation", "catalog"),
         ("execute_from_catalog", "validation"),
@@ -217,7 +217,7 @@ def test_failure_before_run_initialization(tmp_path, monkeypatch):
     def fail(*args, **kwargs):
         raise RuntimeError("synthetic failure")
 
-    monkeypatch.setattr(orch, "execute_to_gates", fail)
+    monkeypatch.setattr(orch, "execute_upstream", fail)
     with pytest.raises(RuntimeError, match="synthetic failure"):
         orch.run_full_unified(cfg, until="validation", run_dir=root)
     assert not root.exists()

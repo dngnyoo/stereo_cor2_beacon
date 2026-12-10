@@ -9,7 +9,7 @@ import pandas as pd
 from cme_pipeline.core.run_layout import initialize_run
 from cme_pipeline.core.standard_config import StandardConfig
 from cme_pipeline.orchestration.standard_recovery_parent import (
-    execute_from_gates, validate_saved_gate_decisions,
+    execute_from_filtering, validate_saved_gate_decisions,
 )
 
 
@@ -59,7 +59,7 @@ class RecoveryParentTests(unittest.TestCase):
             cfg = self.make_config(root, with_radius=False)
             out = Path(root) / "child"
             with self.assertRaisesRegex(ValueError, "inner_radius_px"):
-                execute_from_gates(cfg, input_run=Path(root) / "nonexistent",
+                execute_from_filtering(cfg, input_run=Path(root) / "nonexistent",
                                    until="recovery", run_dir=out)
             self.assertFalse(out.exists())
 
@@ -70,7 +70,7 @@ class RecoveryParentTests(unittest.TestCase):
             initialize_run(parent, cfg.data, "test", {})
             out = Path(root) / "child"
             with self.assertRaises(ValueError):
-                execute_from_gates(cfg, input_run=parent, until="recovery",
+                execute_from_filtering(cfg, input_run=parent, until="recovery",
                                    run_dir=out)
             self.assertFalse(out.exists())
 
@@ -78,8 +78,8 @@ class RecoveryParentTests(unittest.TestCase):
         with TemporaryDirectory() as root:
             cfg = self.make_config(root)
             with self.assertRaises(ValueError):
-                execute_from_gates(cfg, input_run=Path(root) / "no",
-                                   until="gates", run_dir=Path(root) / "child")
+                execute_from_filtering(cfg, input_run=Path(root) / "no",
+                                   until="filtering", run_dir=Path(root) / "child")
 
 
 if __name__ == "__main__":

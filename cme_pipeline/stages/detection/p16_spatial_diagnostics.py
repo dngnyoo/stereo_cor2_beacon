@@ -6,6 +6,8 @@ without changing detection, QC, or tracking.
 """
 from __future__ import annotations
 
+from cme_pipeline.core.algorithm_names import execution_method
+
 import argparse
 import json
 from pathlib import Path
@@ -17,7 +19,7 @@ import numpy as np
 import pandas as pd
 from scipy.ndimage import label
 
-from cme_pipeline.stages.detection.live_detection import _scores, _smooth_and_z
+from cme_pipeline.stages.detection.detection import _scores, _smooth_and_z
 
 
 def moran_i(values, valid):
@@ -104,7 +106,7 @@ def run(detection_dir, output_dir, *, date=None, focus_pair=99, tile_size=4, vis
     if tile_size < 1 or 16 % tile_size:
         raise ValueError("tile-size must divide 16")
     meta = json.loads((det/"detection_metadata.json").read_text())
-    if meta["detector"] not in ("c3", "d4"):
+    if execution_method("detection", meta["detector"]) not in ("c3", "d4"):
         raise ValueError("C3/D4 only")
     pre = Path(meta["input_dir"]).resolve()
     summary = pd.read_csv(det/"frame_detection_summary.csv")

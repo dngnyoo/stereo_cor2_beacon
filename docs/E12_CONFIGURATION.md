@@ -1,6 +1,6 @@
 # E12 configuration guide
 
-Start from [default.yaml](../configs/default.yaml) (Identity) or [recovery_r1.yaml](../configs/recovery_r1.yaml) (optimized R1). Copy the file before editing. This guide describes the explicit canonical settings, not every historical method accepted by legacy runners. Omitting a method now selects the canonical E12 default (A5b-NR2 tracking and Identity recovery). Keep method names explicit for reproducibility, especially when replaying older configurations.
+Start from [default.yaml](../configs/default.yaml) (Identity) or [recovery.yaml](../configs/recovery.yaml) (optimized ownership-based recovery). Copy the file before editing. This guide describes the explicit canonical settings, not every historical method accepted by legacy runners. Omitting a method now selects the canonical E12 default (score_weighted tracking and Identity recovery). Keep method names explicit for reproducibility, especially when replaying older configurations.
 
 ## Input and execution
 
@@ -35,11 +35,11 @@ The evaluation period is not the acquisition interval. Warmup observations provi
 
 These settings define absolute standardized patch activity, causal thresholding, a background floor and frame-level quality control. Changing them changes the scientific detection condition, not just presentation. The spatial QC threshold applies to normalized weighted tile variance.
 
-## Tracking, association and gates
+## Tracking, Association and Filtering
 
 | Key | Canonical value |
 | --- | --- |
-| tracking.method | a5b_nr2 |
+| tracking.method | score_weighted |
 | tracking.pre_size.connectivity | 8 |
 | tracking.pre_size.min_component_patches | 8 |
 | tracking.parameters.max_missed_frames | 1 |
@@ -48,13 +48,14 @@ These settings define absolute standardized patch activity, causal thresholding,
 | tracking.parameters.outward_gate_tolerance_px | 4.0 |
 | tracking.parameters.score_weight_beta | 1.0 |
 | association.method | identity |
-| gates.birth_max_radius_px | 30.0 |
-| gates.persistence.method | consecutive_size_qualified |
-| gates.persistence.min_detected_patches | 10 |
-| gates.persistence.min_observed_pairs | 3 |
-| gates.outward_split.enabled | false |
+| filtering.method | filtering |
+| filtering.birth_max_radius_px | 30.0 |
+| filtering.persistence.method | consecutive_size_qualified |
+| filtering.persistence.min_detected_patches | 10 |
+| filtering.persistence.min_observed_pairs | 3 |
+| filtering.outward_split.enabled | false |
 
-Pre-size filtering precedes tracking. The later gates select candidate families using birth radius and consecutive size-qualified observed pairs. Identity association preserves track-to-family identity. These are algorithmic criteria, not proof of a physical CME.
+Pre-size filtering precedes tracking. The Filtering stage selects candidate families using birth radius and consecutive size-qualified observed pairs. Identity association preserves track-to-family identity. These are algorithmic criteria, not proof of a physical CME.
 
 ## Recovery and segmentation
 
@@ -69,11 +70,11 @@ catalog:
   method: event_kinematics
 ```
 
-The alternative R1 configuration changes recovery only (apart from the experiment label):
+The alternative ownership-based configuration changes recovery only (apart from the experiment label):
 
 ```yaml
 recovery:
-  method: signed_dynamic_pa_a5b_ownership_optimized
+  method: ownership_based
   inner_radius_px: 16.326
   radial_window_px: 13.35
   pa_margin_deg: 5.0
@@ -81,7 +82,7 @@ recovery:
   min_pa_width_deg: 8.0
 ```
 
-R1 recovers support using the saved ownership and signed dynamic-PA procedure. Compare it against Identity using a common completed Gates parent. Family masks preserve independent membership, including possible overlap. Union masks are not interchangeable with family-resolved masks.
+Ownership-based recovery recovers support using the saved ownership and signed dynamic-PA procedure. Compare it against Identity using a common completed Filtering parent. Family masks preserve independent membership, including possible overlap. Union masks are not interchangeable with family-resolved masks.
 
 ## Validation
 

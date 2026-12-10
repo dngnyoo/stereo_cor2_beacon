@@ -13,7 +13,7 @@ import pandas as pd
 
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.context import PipelineContext
-from cme_pipeline.stages.tracking.v07_pa_width_weighted_cpa import PAWidthWeightedCPAAdaptiveROITrackingStage
+from cme_pipeline.stages.tracking.distance_based import DistanceBasedTrackingStage
 from cme_pipeline.utils.geometry import circular_diff_deg, minimal_circular_enclosing_arc
 
 
@@ -29,7 +29,7 @@ class TestA5bTracking(unittest.TestCase):
 
         cls.cfg_a5b = PipelineConfig()
         cls.cfg_a5b.tracking.method = "a5b"
-        cls.a5b_stage = PAWidthWeightedCPAAdaptiveROITrackingStage()
+        cls.a5b_stage = DistanceBasedTrackingStage()
         cls.a5b_out = cls.a5b_stage.run(load_frozen_detection_inputs(cls.cfg_a5b, cls.ctx), cls.cfg_a5b, cls.ctx)
 
     def test_1_circular_pa_width_wraparound(self):

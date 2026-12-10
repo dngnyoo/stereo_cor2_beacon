@@ -3,6 +3,7 @@
 Saved Recovery masks remain authoritative; no upstream algorithm is rerun.
 """
 from __future__ import annotations
+from cme_pipeline.core.algorithm_names import execution_method
 
 import json
 import math
@@ -14,10 +15,10 @@ import pandas as pd
 from cme_pipeline.core.config import PipelineConfig
 from cme_pipeline.core.sparse_masks import SparseFrameMask, active_items, load_family_masks, masks_equal
 from cme_pipeline.core.run_layout import prepare_stage_run, check_stage_destination, initialize_run, complete_stage, verify_stage, stage_config, stage_provenance
-from cme_pipeline.core.stage import BirthGateOutput, SizeGateOutput
-from cme_pipeline.orchestration.standard_recovery_parent import resolve_gates_parent, identity_masks
+from cme_pipeline.core.stage import BirthFilterOutput, SizeFilterOutput
+from cme_pipeline.orchestration.standard_recovery_parent import resolve_filtering_parent, identity_masks
 from cme_pipeline.orchestration.standard_runner import _revision, _context, _params, _stage_outputs
-from cme_pipeline.stages.segmentation.v01_island_first_segmentation import IslandFirstSegmentationStage
+from cme_pipeline.stages.segmentation.segmentation import IslandFirstSegmentationStage
 
 
 def validate_saved_masks(union, family_masks, admitted):
@@ -49,7 +50,7 @@ def resolve_recovery_parent(config, input_run):
     if manifest["stages"].get("recovery") != "COMPLETED":
         raise ValueError("Input Run has no completed Recovery stage")
     stage = verify_stage(root, "recovery")
-    method = config.method("recovery")
+    method = config.implementation_method("recovery")
     if method not in ("signed_dynamic_pa", "identity", "signed_dynamic_pa_a5b_ownership", "signed_dynamic_pa_a5b_ownership_optimized") or stage["implementation"] != method + ":apply_after_gates":
         raise ValueError("Saved Recovery method differs from requested method")
     old = stage_config(root, "recovery")
@@ -58,11 +59,11 @@ def resolve_recovery_parent(config, input_run):
     if (old.get("recovery") or {}) != _params(config, "recovery"):
         raise ValueError("Recovery configuration differs from parent; create another Recovery Run")
     origin = stage_provenance(root, "recovery")
-    if origin.get("input_stage") != "gates" or not origin.get("input_run"):
-        raise ValueError("Recovery Run has no explicit Gates parent")
-    gates_root = Path(origin["input_run"]).expanduser().resolve()
-    gates, gates_meta, association, family_summary, admitted, tracks, track_root, det_root = (
-        resolve_gates_parent(config, gates_root)
+    if origin.get("input_stage") != "filtering" or not origin.get("input_run"):
+        raise ValueError("Recovery Run has no explicit Filtering parent")
+    filtering_root = Path(origin["input_run"]).expanduser().resolve()
+    filtering, gates_meta, association, family_summary, admitted, tracks, track_root, det_root = (
+        resolve_filtering_parent(config, filtering_root)
     )
     def output(key):
         p = (root / stage["outputs"][key]["path"]).resolve()
@@ -70,11 +71,12 @@ def resolve_recovery_parent(config, input_run):
             raise ValueError("Recovery artifact escapes parent Run")
         return p
     report = json.loads(output("recovery_metrics").read_text())
-    if (Path(report["source_gates_run"]).resolve() != gates
+    if (Path(report["source_gates_run"]).resolve() != filtering
             or Path(report["source_tracking_run"]).resolve() != track_root
             or Path(report["source_detection_run"]).resolve() != det_root
             or report.get("gate_decisions_recomputed") is not False
-            or report.get("method") != method
+            or execution_method("recovery", report.get("method", ""),
+                                 reference=report.get("implementation") == "reference") != method
             or report.get("parameters") != _params(config, "recovery")
             or sorted(report["admitted_families"]) != sorted(admitted)):
         raise ValueError("Recovery provenance, parameters or admission differ from verified Gates")
@@ -90,7 +92,7 @@ def resolve_recovery_parent(config, input_run):
     n = len(association.tracking_output.manifest_df)
     if union.shape[0] != n:
         raise ValueError("Recovery frame count differs from original Detection")
-    return root, stage, gates, gates_meta, association, family_summary, admitted, tracks, union, family
+    return root, stage, filtering, gates_meta, association, family_summary, admitted, tracks, union, family
 
 
 def execute_from_recovery(config, *, input_run, until, run_dir,
@@ -100,7 +102,7 @@ def execute_from_recovery(config, *, input_run, until, run_dir,
     if config.vis_mode("segmentation", visualize) != "off":
         raise NotImplementedError("Segmentation visualization is not integrated")
     settings = _params(config, "segmentation")
-    if config.method("segmentation") != "island_first":
+    if config.implementation_method("segmentation") != "island_first":
         raise ValueError("Only island_first segmentation is supported")
     allowed = {"method", "min_island_area_px", "max_hole_fill_px",
                "occulter_r_min_px", "fov_r_max_px", "visualization"}
@@ -120,23 +122,23 @@ def execute_from_recovery(config, *, input_run, until, run_dir,
             or cfg.segmentation.fov_r_max_px <= cfg.segmentation.occulter_r_min_px):
         raise ValueError("Invalid Island-First segmentation parameters")
 
-    root, rec_meta, gates, gates_meta, assoc, family_summary, admitted, tracks, union, family = (
+    root, rec_meta, filtering, gates_meta, assoc, family_summary, admitted, tracks, union, family = (
         resolve_recovery_parent(config, input_run)
     )
     output = check_stage_destination(
         run_dir, "segmentation", unified=unified
     )
-    gate_settings = _params(config, "gates")
-    cfg.birth_gate.max_birth_radius_px = float(gate_settings.get("birth_max_radius_px", 30))
+    filter_settings = _params(config, "filtering")
+    cfg.birth_gate.max_birth_radius_px = float(filter_settings.get("birth_max_radius_px", 30))
     cfg.size_gate.min_detected_patches = int(
-        (gate_settings.get("persistence") or {}).get("min_detected_patches", 10))
+        (filter_settings.get("persistence") or {}).get("min_detected_patches", 10))
     birth_pass = sorted(family_summary.loc[
         family_summary["anchor_count"].astype(int) > 0, "family_id"].astype(str))
-    birth = BirthGateOutput(
+    birth = BirthFilterOutput(
         association_output=assoc, birth_gated_family_ids=birth_pass,
         max_birth_radius_px=cfg.birth_gate.max_birth_radius_px
     )
-    size = SizeGateOutput(
+    size = SizeFilterOutput(
         birth_gate_output=birth, admitted_family_ids=admitted,
         admitted_track_ids=tracks, family_summary_df=family_summary,
         size_gate_decisions_df=family_summary[["family_id", "status", "rejection_reason"]].copy(),
@@ -148,7 +150,7 @@ def execute_from_recovery(config, *, input_run, until, run_dir,
         "mode": "explicit_input_run",
         "input_run": str(root),
         "input_stage": "recovery",
-        "gates_ancestor": str(gates),
+        "gates_ancestor": str(filtering),
         "recovery_outputs": rec_meta["outputs"],
         "gate_outputs": gates_meta["outputs"],
     }, unified=unified)
@@ -163,7 +165,7 @@ def execute_from_recovery(config, *, input_run, until, run_dir,
     metrics = ctx.run_dir / "segmentation_summary.json"
     metrics.write_text(json.dumps({
         "input_recovery_run": str(root),
-        "input_gates_run": str(gates),
+        "input_gates_run": str(filtering),
         "recovery_patches": int(union.sum()),
         "total_segmented_pixels": int(result.total_segmented_pixels),
         "n_families": len(result.family_pixel_masks),

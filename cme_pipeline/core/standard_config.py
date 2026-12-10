@@ -11,6 +11,7 @@ import re
 from typing import Any, Mapping
 
 from cme_pipeline.core.standard_stages import STAGE_BY_NAME, resolve_visualization_mode, normalize_visualization_mode
+from cme_pipeline.core.algorithm_names import canonical_method, stage_name, translate_config
 from cme_pipeline.utils.io import load_yaml
 
 KNOWN_TOP = frozenset({"experiment", "execution", "input", "visualization", *STAGE_BY_NAME})
@@ -19,7 +20,7 @@ DEFAULT_METHODS = {
     "detection": "d4",
     "tracking": "a5b_nr2",
     "association": "identity",
-    "gates": "consecutive_size_qualified",
+    "filtering": "consecutive_size_qualified",
     "recovery": "identity",
     "segmentation": "island_first",
     "catalog": "event_kinematics",
@@ -32,12 +33,18 @@ class StandardConfig:
     path: Path
     data: dict[str, Any]
 
+    def __post_init__(self):
+        object.__setattr__(self, "data", translate_config(self.data))
+
     @classmethod
     def load(cls, path: str | Path) -> "StandardConfig":
         src = Path(path).resolve()
+        if not src.is_file() and src.name == "recovery_r1.yaml":
+            src = src.with_name("recovery.yaml")
         data = load_yaml(src)
         if not isinstance(data, dict):
             raise ValueError("Expected YAML mapping at document root")
+        data = translate_config(data)
         unknown = set(data) - KNOWN_TOP
         if unknown:
             raise ValueError(f"Unknown top-level config keys: {sorted(unknown)}")
@@ -76,13 +83,17 @@ class StandardConfig:
         return cls(path=src, data=data)
 
     def method(self, stage: str) -> str:
+        return canonical_method(stage, self.implementation_method(stage))
+
+    def implementation_method(self, stage: str) -> str:
+        stage = stage_name(stage)
         if stage not in STAGE_BY_NAME:
             raise ValueError(f"Unknown stage: {stage}")
-        section = self.data.get(stage) or {}
+        section = translate_config({stage: self.data.get(stage) or {}})[stage]
         return str(section.get("method", DEFAULT_METHODS[stage]))
 
     def vis_mode(self, stage: str, cli_override: str | None = None) -> str:
-        return resolve_visualization_mode(stage, config=self.data, cli_override=cli_override)
+        return resolve_visualization_mode(stage_name(stage), config=self.data, cli_override=cli_override)
 
 
 @dataclass(frozen=True)
@@ -135,6 +146,7 @@ def resolve_execution(
         else section.get("until", "validation")
     )
 
+    target = stage_name(target)
     if target not in STAGE_BY_NAME:
         raise ValueError(f"Unknown target Stage: {target}")
 
@@ -151,6 +163,7 @@ def resolve_execution(
     if section.get("layout", "unified") != "unified":
         raise ValueError("Only unified execution is supported")
 
+    source = stage_name(source)
     if source is not None:
         if parent is None:
             raise ValueError(

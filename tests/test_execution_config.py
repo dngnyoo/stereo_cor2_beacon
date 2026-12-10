@@ -34,12 +34,12 @@ def test_yaml_parent(tmp_path):
         config(
             until="catalog",
             input_run=str(tmp_path / "parent"),
-            input_stage="gates",
+            input_stage="filtering",
         )
     )
 
     assert result.until == "catalog"
-    assert result.input_stage == "gates"
+    assert result.input_stage == "filtering"
     assert result.input_run == tmp_path / "parent"
 
 
@@ -60,7 +60,7 @@ def test_cli_overrides():
         {"until": "unknown"},
         {"layout": "unknown"},
         {"layout": "grouped"},
-        {"input_stage": "gates"},
+        {"input_stage": "filtering"},
         {"input_run": "runs/parent"},
         {
             "input_run": "runs/parent",
@@ -102,12 +102,12 @@ def test_parent_plan():
     plan = build_execution_plan(
         config(
             input_run="runs/identity",
-            input_stage="gates",
+            input_stage="filtering",
             until="validation",
         )
     )
 
-    assert plan["input_stage"] == "gates"
+    assert plan["input_stage"] == "filtering"
 
     actions = [
         row["action"] for row in plan["stages"]

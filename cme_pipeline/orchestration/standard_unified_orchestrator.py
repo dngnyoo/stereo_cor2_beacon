@@ -1,7 +1,8 @@
 """Sequential orchestration of the canonical nine-stage V2 Run."""
 from __future__ import annotations
 
-import copy
+from cme_pipeline.core.algorithm_names import stage_name
+
 import json
 from pathlib import Path
 from time import monotonic
@@ -16,11 +17,11 @@ from cme_pipeline.core.standard_stages import (
     STAGE_BY_NAME,
 )
 from cme_pipeline.orchestration.standard_runner import (
-    execute_to_gates,
+    execute_upstream,
     _revision,
 )
 from cme_pipeline.orchestration.standard_recovery_parent import (
-    execute_from_gates,
+    execute_from_filtering,
 )
 from cme_pipeline.orchestration.standard_segmentation_parent import (
     execute_from_recovery,
@@ -140,15 +141,17 @@ def _run(config, *, until, run_dir, input_run=None, input_stage=None):
     from cme_pipeline.orchestration.standard_upstream_parent import execute_from_tracking
     from cme_pipeline.orchestration.standard_upstream_parent import execute_from_association
 
+    until = stage_name(until)
     if until not in STAGE_BY_NAME:
         raise ValueError(f"Unknown Stage: {until}")
 
+    input_stage = stage_name(input_stage)
     branching = input_stage is not None
     last = STAGE_BY_NAME[until].ordinal
     first = 0
     if branching:
         if input_stage not in (
-            "detection", "tracking", "association", "gates",
+            "detection", "tracking", "association", "filtering",
             "recovery", "segmentation", "catalog",
         ):
             raise ValueError(f"Unsupported input Stage: {input_stage}")
@@ -156,7 +159,9 @@ def _run(config, *, until, run_dir, input_run=None, input_stage=None):
         if first >= last:
             raise ValueError("Target Stage must follow input Stage")
 
-    config = copy.deepcopy(config)
+    from cme_pipeline.core.standard_config import StandardConfig
+
+    config = StandardConfig(config.path, config.data)
     target = Path(run_dir).expanduser().resolve()
     if target.exists():
         raise FileExistsError(target)
@@ -170,7 +175,7 @@ def _run(config, *, until, run_dir, input_run=None, input_stage=None):
     if continuous:
         if config.data.get("catalog", {}).get("rsun_px") is not None:
             raise ValueError("CPE requires per-observation geometry")
-        if until == "validation" and config.method("validation") != "external_catalogs":
+        if until == "validation" and config.implementation_method("validation") != "external_catalogs":
             raise ValueError("CPE requires external_catalogs validation")
 
     if not branching and last >= 8 and not continuous:
@@ -226,8 +231,8 @@ def _run(config, *, until, run_dir, input_run=None, input_stage=None):
     runners = {
         "tracking": execute_from_detection,
         "association": execute_from_tracking,
-        "gates": execute_from_association,
-        "recovery": execute_from_gates,
+        "filtering": execute_from_association,
+        "recovery": execute_from_filtering,
         "segmentation": execute_from_recovery,
         "catalog": execute_from_segmentation,
         "validation": execute_from_catalog,
@@ -238,7 +243,7 @@ def _run(config, *, until, run_dir, input_run=None, input_stage=None):
         if not branching:
             end = min(last, 5)
             began = monotonic()
-            execute_to_gates(
+            execute_upstream(
                 config, until=STAGES[end - 1].name.value,
                 run_dir=target, visualize="off",
                 p16_visualize="off", unified=True,

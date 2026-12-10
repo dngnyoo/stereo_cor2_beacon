@@ -128,7 +128,7 @@ class AssociationOutput:
 
 
 @dataclass
-class BirthGateOutput:
+class BirthFilterOutput:
     """Output from Family-level Birth Radius Gate Stage."""
     association_output: AssociationOutput
     birth_gated_family_ids: List[str]
@@ -137,9 +137,9 @@ class BirthGateOutput:
 
 
 @dataclass
-class SizeGateOutput:
+class SizeFilterOutput:
     """Output from Family-level Size Gate Stage."""
-    birth_gate_output: BirthGateOutput
+    birth_gate_output: BirthFilterOutput
     admitted_family_ids: List[str]
     admitted_track_ids: List[int]
     family_summary_df: pd.DataFrame
@@ -157,7 +157,7 @@ class SizeGateOutput:
 @dataclass
 class SegmentationOutput:
     """Output from Island-First Pixel Segmentation Stage."""
-    size_gate_output: SizeGateOutput
+    size_gate_output: SizeFilterOutput
     final_pixel_segmentation_union: np.ndarray   # (N, 256, 256) bool (sum = 50,665 on baseline)
     family_pixel_masks: Dict[str, np.ndarray]    # {family_id: (N, 256, 256) bool}
     framewise_pixel_summary_df: pd.DataFrame
@@ -198,3 +198,8 @@ class PipelineStage(ABC):
         }
         return compute_dict_hash(stage_desc)
 
+
+
+# Historical Python imports used by the archived research drivers.
+BirthGateOutput = BirthFilterOutput
+SizeGateOutput = SizeFilterOutput

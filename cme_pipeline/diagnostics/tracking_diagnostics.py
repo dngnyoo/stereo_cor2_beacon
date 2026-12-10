@@ -5,6 +5,8 @@ two-run comparison: two PA edges, tracked CPA and front arc.
 """
 from __future__ import annotations
 
+from cme_pipeline.core.algorithm_names import execution_method
+
 import json
 from pathlib import Path
 
@@ -25,7 +27,7 @@ def save_tracking_diagnostics(
 ) -> Path:
     root = Path(tracking_run).resolve()
     meta = json.loads((root / "tracking_metadata.json").read_text())
-    if meta["method"] not in ("a5b", "a5b_nr2"):
+    if execution_method("tracking", meta["method"]) not in ("a5b", "a5b_nr2"):
         raise ValueError("Canonical tracking visualization currently supports A5b")
     wanted = str(date or meta["requested_date"])
     det = Path(meta["detection_dir"]).resolve()

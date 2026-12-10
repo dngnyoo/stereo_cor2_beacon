@@ -27,22 +27,22 @@ def main():
     if json.loads((base / "full_run_summary.json").read_text())["status"] != "COMPLETED":
         raise ValueError("Baseline incomplete")
     readers = {name: StageArtifacts(base, name) for name in
-               ("association", "gates", "recovery", "segmentation", "catalog")}
+               ("association", "filtering", "recovery", "segmentation", "catalog")}
     final = StageArtifacts(base, a.until)
     cfg = StandardConfig(base / "config_snapshot.json", final.config_snapshot())
     if cfg.method("recovery") != "identity" or cfg.method("association") != "identity":
         raise ValueError("Expected identity recovery and association")
     cfg.data["experiment"]["name"] = out.name
-    cfg.data["execution"] = dict(until=a.until, input_run=str(base), input_stage="gates")
+    cfg.data["execution"] = dict(until=a.until, input_run=str(base), input_stage="filtering")
     cfg.data["visualization"] = {"default": "off"}
     cfg.data["recovery"] = dict(
-        method="signed_dynamic_pa_a5b_ownership" + ("_optimized" if a.optimized else ""),
+        method="ownership_based", implementation="optimized" if a.optimized else "reference",
         inner_radius_px=a.inner_radius_px, radial_window_px=13.35,
         pa_margin_deg=5.0, gaussian_sigma=1.0, min_pa_width_deg=8.0,
     )
     report = dict(baseline=str(base), status="RUNNING", steps=[])
     try:
-        run_from_parent_unified(cfg, input_run=base, input_stage="gates",
+        run_from_parent_unified(cfg, input_run=base, input_stage="filtering",
                                 until=a.until, run_dir=out, visualize="off")
         full = json.loads((out / "full_run_summary.json").read_text())
         report["source_revision"] = full["source_revision"]

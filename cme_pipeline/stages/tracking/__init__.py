@@ -1,6 +1,6 @@
 """Tracking stages, compatibility adapter, and algorithm registry for CME Pipeline."""
 
-from cme_pipeline.stages.tracking.v07_pa_width_weighted_cpa import PAWidthWeightedCPAAdaptiveROITrackingStage
+from cme_pipeline.stages.tracking.distance_based import DistanceBasedTrackingStage
 from cme_pipeline.stages.tracking.adapter import (
     adapt_tracking_output,
     get_track_observed_mask,
@@ -17,7 +17,7 @@ from cme_pipeline.stages.tracking.registry import (
 )
 
 __all__ = [
-    "PAWidthWeightedCPAAdaptiveROITrackingStage",
+    "DistanceBasedTrackingStage",
     "adapt_tracking_output",
     "get_track_observed_mask",
     "get_track_family_observed_mask",

@@ -16,6 +16,7 @@ from datetime import datetime
 from copy import deepcopy
 
 import yaml
+from cme_pipeline.core.algorithm_names import stage_name
 from cme_pipeline.core.run_layout import verify_stage
 
 
@@ -39,8 +40,8 @@ def verify_run(root, *, r1=False):
         raise ValueError(f"Incomplete run: {root}")
     stages = ("recovery", "segmentation", "catalog") if r1 else (
         "preprocessing", "detection", "tracking", "association",
-        "gates", "recovery", "segmentation", "catalog")
-    roots = {x["stage"]: Path(x["run"]).resolve() for x in report["steps"]}
+        "filtering", "recovery", "segmentation", "catalog")
+    roots = {stage_name(x["stage"]): Path(x["run"]).resolve() for x in report["steps"]}
     for stage in stages:
         if not roots[stage].is_relative_to(root.resolve()):
             raise ValueError(f"Unexpected stage location: {roots[stage]}")

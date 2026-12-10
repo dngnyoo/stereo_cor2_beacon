@@ -11,10 +11,10 @@ class StandardPlanTests(unittest.TestCase):
             f = Path(tmp) / "example.yaml"
             f.write_text('experiment:\n  date: "20240503"\ntracking:\n  method: a5b\n  visualization: {mode: diagnostic}\n')
             c = StandardConfig.load(f)
-            plan = build_plan(c, "gates")
+            plan = build_plan(c, "filtering")
             self.assertEqual(len(plan["stages"]), 5)
             self.assertEqual(plan["stages"][2]["visualization"], "diagnostic")
-            forced = build_plan(c, "gates", "off")
+            forced = build_plan(c, "filtering", "off")
             self.assertTrue(all(x["visualization"] == "off" for x in forced["stages"]))
 
     def test_yaml_off_boolean_and_quoted(self):

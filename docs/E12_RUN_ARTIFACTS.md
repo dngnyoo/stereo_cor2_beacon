@@ -20,7 +20,7 @@ that layout.
 | 02 detection | rd, valid_mask, manifest, geometry | patch_activation, component_labels, frame_qc, detection_scores |
 | 03 tracking | patch_activation, component_labels, frame_qc, geometry | track_states, track_ownership, tracking_provenance |
 | 04 association | track_states, track_ownership | family_membership, association_decisions |
-| 05 gates | family_membership, track_states, track_ownership, geometry | gate_decisions, admitted_family_ids, qualified_pair_ranges |
+| 05 filtering | family_membership, track_states, track_ownership, geometry | gate_decisions, admitted_family_ids, qualified_pair_ranges |
 | 06 recovery | admitted_family_ids, track_ownership, rd | recovered_patch_masks, recovery_metrics |
 | 07 segmentation | recovered_patch_masks, rd, valid_mask | pixel_masks, segmentation_metrics |
 | 08 catalog | pixel_masks, manifest, geometry | events, height_time, kinematics |
@@ -37,7 +37,7 @@ Use the metadata output keys to locate actual files. Examples of filenames produ
 | Preprocessing | north_up_RD_DNs_per_second.npy, north_up_pair_valid_masks.npy, 01_rd_manifest.csv, target_wcs_header.txt |
 | Tracking | track_ownership_masks.npy, live_tracking_states.csv, live_observation_manifest.csv, normalized_candidate_scores.csv |
 | Association | 02_full_day_e1_track_states.csv, 03_full_day_parent_child_edges.csv |
-| Gates | 04_full_day_family_summary.csv, admitted_families.json, qualified_pairs.csv |
+| Filtering | 04_full_day_family_summary.csv, admitted_families.json, qualified_pairs.csv |
 | Recovery | recovered_patch_masks_pipeline_b_full_day.npy, family_recovered_patch_masks.npz, recovery_summary.json |
 | Segmentation | final_pixel_segmentation_union.npy, family_pixel_masks.npz, segmentation_summary.json |
 | Catalog | cme_event_catalog.csv, cme_frame_measurements.csv, cme_kinematics.csv, observation_geometry.csv, evaluation_event_catalog.csv, evaluation_frame_measurements.csv |
@@ -74,8 +74,8 @@ The canonical period CLI accepts these parent/target combinations:
 
 | Completed parent stage | Allowed next target |
 | --- | --- |
-| detection | tracking, association, gates |
-| gates | recovery |
+| detection | tracking, association, filtering |
+| filtering | recovery |
 | recovery | segmentation |
 | segmentation | catalog |
 | catalog | validation |
@@ -86,8 +86,8 @@ For example, after a default run through catalog:
 
 ```bash
 python -m cme_pipeline run \
-  --config configs/recovery_r1.yaml \
-  --input-run runs/cor2_demo --input-stage gates \
+  --config configs/recovery.yaml \
+  --input-run runs/cor2_demo --input-stage filtering \
   --until recovery --run-name cor2_r1_recovery
 ```
 
