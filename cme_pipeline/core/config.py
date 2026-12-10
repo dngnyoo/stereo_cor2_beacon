@@ -11,13 +11,8 @@ from cme_pipeline.utils.io import load_yaml, save_yaml
 
 @dataclass
 class DetectionConfig:
-    method: str = "c0"
+    method: str = "d4"
     denoiser: str = "gaussian"
-    floor_mode: str = "frame_median"
-    absolute_p04_floor: Optional[float] = None
-    outer_floor_k: float = 0.0
-    outer_floor_inner_px: float = 88.0
-    outer_floor_outer_px: float = 116.0
 
 
 @dataclass
@@ -28,16 +23,10 @@ class GeometryConfig:
 
 @dataclass
 class TrackingConfig:
-    method: str = "e1"
+    method: str = "a5b_nr2"
     parameters: Dict[str, Any] = field(default_factory=dict)
-    alpha: float = 0.00
     patch_size: int = 4
-    min_track_duration_pairs: int = 1
     max_cadence_gap_sec: float = 4500.0
-    direction_threshold_deg: float = 30.0
-    use_birth_direction: bool = False
-    lock_consecutive_frames: int = 2
-    max_direction_deviation_deg: float = 45.0
     outward_gate_enabled: bool = False
     outward_gate_tolerance_px: float = 4.0
     min_pa_width_deg: float = 8.0
@@ -52,9 +41,8 @@ class TrackingConfig:
         self.parameters = dict(self.parameters)
         # Synchronize flat fields if provided inside parameters
         known_fields = {
-            "alpha", "patch_size", "min_track_duration_pairs", "max_cadence_gap_sec",
-            "direction_threshold_deg", "use_birth_direction", "lock_consecutive_frames",
-            "max_direction_deviation_deg", "outward_gate_enabled", "outward_gate_tolerance_px",
+            "patch_size", "max_cadence_gap_sec",
+            "outward_gate_enabled", "outward_gate_tolerance_px",
             "min_pa_width_deg", "terminate_on_qc",
         }
         for k, val in self.parameters.items():
