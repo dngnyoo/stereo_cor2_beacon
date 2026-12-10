@@ -33,30 +33,9 @@ with a similarly named old mask when processing STEREO-A observations.
 the development branch, but real FITS numerical equivalence to the
 frozen RD, validity mask, T24 and detection masks has not been demonstrated.
 
-## 2010-12-12 independent C0 reproduction check
+## Historical C0/E1 reproduction (retired)
 
-The frozen reference manifest uses a **24m24s** phase, not the May 2024
-default of 23m54s. Always specify `--phase-sec 1464` for this check:
-
-```bash
-python -m cme_pipeline prepare-data --date 20101212 \
-  --source download --phase-sec 1464 --warmup-days 2 \
-  --frozen-reference-pairs --preprocess --detect c0 --denoiser gaussian
-
-python scripts/validate_20101212_c0.py \
-  --science-dir runs/data_prep_20101212_d7/preprocessed \
-  --detection-dir runs/data_prep_20101212_d7/detection_c0_gaussian \
-  --output-dir runs/c0_20101212_validation
-```
-
-Inspect `summary.json` and `per_pair_comparison.csv`.
-The reference includes 60 pairs across December 11 and 12; compare
-December 12 pairs by UTC timestamps, with December 11 reference rows
-retaining their global frozen-array index. This validation is not
-already executed. Exact C0 patch equality cannot be expected unless
-the physical RD, WCS, denoising, patch activity and hierarchy all
-match the frozen recipe. A scalar comparison is diagnostic only and
-does not prove equivalence between DN/s and the frozen DN array.
+The C0/E1 replay scripts are no longer part of the E12 distribution. For the historical commands and source, consult the archived Git history (commit `58c0cec` contains the four standalone replay utilities; a compatible older revision of the C0/E1 pipeline and the original external artifacts are also required). See [Frozen reference assets](validation/frozen/README.md). The current E12 pipeline uses D4 and A5b-NR2.
 
 # Data Preparation: Input Contract and Integration Plan
 

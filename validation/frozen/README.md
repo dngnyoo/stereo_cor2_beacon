@@ -34,3 +34,7 @@ These small reference tables are retained for historical comparisons, not canoni
 The original recovery research benchmark and the historical 32-pair downstream segmentation reference arrays are not included in the tracked assets above. The corresponding tests may skip when their external research inputs are unavailable. To opt in to the historical segmentation replay, supply the original reference arrays at the path expected by `tests/test_segmentation_reproducibility.py` and set `COR2_RUN_HISTORICAL=1` or `COR2_FROZEN_REPLAY_RUN` as documented by that test.
 
 Do not substitute modern E12 outputs for historical reference arrays. A normal regression-suite pass does not establish bitwise equivalence for these skipped historical checks.
+
+## Retired replay utilities
+
+The standalone C0/E1 utilities `build_frozen_replay.py`, `validate_20101212_c0.py`, `recompute_e1_tracking.py`, and `compare_frozen_e1_numeric.py` are preserved in Git history at `58c0cec`. This revision contains the utilities, but is not a complete runnable C0/E1 pipeline; generating the historical downstream replay requires a compatible older implementation and original external inputs. Existing replay outputs can still be checked using the optional tests above. The frozen RD comparison utility remains available.
