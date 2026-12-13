@@ -335,7 +335,7 @@ def render_full_stage(config, stage: str, run: Path, top_run: Path,
         paths.extend(_plot(stage, run, destination))
         if stage == "segmentation":
             from cme_pipeline.stages.segmentation.temporal_products import render_temporal_products
-            paths.extend(render_temporal_products(run, metadata,
+            paths.extend(render_temporal_products(run, verify_stage(run, stage),
                                                   destination / "temporal_union"))
     elif stage == "tracking":
         from cme_pipeline.diagnostics.tracking_diagnostics import save_tracking_diagnostics
