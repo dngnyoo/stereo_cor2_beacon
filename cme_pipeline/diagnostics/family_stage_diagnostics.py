@@ -319,9 +319,4 @@ def render_stage(config, stage, run, destination, mode):
         fig.savefig(filename, dpi=135)
         plt.close(fig)
         output.append(filename)
-    if stage == "segmentation":
-        from cme_pipeline.core.run_layout import verify_stage
-        from cme_pipeline.stages.segmentation.temporal_products import render_temporal_products
-        output.extend(render_temporal_products(run, verify_stage(run, stage),
-                                               destination / "temporal_union"))
     return output

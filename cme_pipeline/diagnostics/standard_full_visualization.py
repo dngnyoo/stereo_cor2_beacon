@@ -333,6 +333,10 @@ def render_full_stage(config, stage: str, run: Path, top_run: Path,
         from cme_pipeline.diagnostics.family_stage_diagnostics import render_stage
         paths = render_stage(config, stage, run, destination, mode)
         paths.extend(_plot(stage, run, destination))
+        if stage == "segmentation":
+            from cme_pipeline.stages.segmentation.temporal_products import render_temporal_products
+            paths.extend(render_temporal_products(run, metadata,
+                                                  destination / "temporal_union"))
     elif stage == "tracking":
         from cme_pipeline.diagnostics.tracking_diagnostics import save_tracking_diagnostics
         data_root = _artifact(run, verify_stage(run, "tracking"), "tracking_provenance").parent
