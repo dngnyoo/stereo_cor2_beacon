@@ -7,13 +7,15 @@ Run the STEREO-A COR2 pipeline from raw FITS to CME segmentation and catalog pro
 Requires Linux/WSL and Python 3.12.
 
 ```bash
-git clone https://github.com/dngnyoo/stereo_cor2_beacon.git
+git clone --depth 1 --single-branch https://github.com/dngnyoo/stereo_cor2_beacon.git
 cd stereo_cor2_beacon
 
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+A shallow clone avoids downloading historical sample FITS retained in Git history.
 
 ## 2. Set Dates
 

@@ -19,4 +19,4 @@ checkout. The 2024-05-10 FITS inventory covers the historic Science and
 Science sequence layouts. The E12 download workflow uses `data/raw/cor2/`.
 Production calibration and regression tests resolve `Calibration/cor2A_mask.fts`;
 the background directory is also covered by the asset layout regression.
-The tracked assets stay in place for shared-worktree and research reuse.
+The historical checkpoint and release tags retain these assets. Current main no longer tracks `DATA/`; keep existing local copies and symlink targets intact before updating older checkouts. New observations use `data/raw/cor2/`. Calibration and frozen reference assets remain tracked. Use a shallow clone for lightweight installation.
