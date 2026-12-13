@@ -191,6 +191,12 @@ def execute_from_recovery(config, *, input_run, until, run_dir,
     linkage = write_linkage(root, ctx.run_dir / "observation_linkage", masks, family_file,
                             tracking_manifest=assoc.tracking_output.manifest_df)
     outputs.update(_stage_outputs(output, linkage))
+    from cme_pipeline.stages.segmentation.temporal_products import write_temporal_products
+    temporal = write_temporal_products(
+        result.family_pixel_masks, pd.read_csv(linkage["mask_frame_manifest"]),
+        ctx.run_dir / "temporal_union",
+    )
+    outputs.update(_stage_outputs(output, temporal))
     complete_stage(output, "segmentation",
                    {"parent_run": str(root),
                     "recovered_patch_masks": rec_meta["outputs"]["recovered_patch_masks"]["path"]},

@@ -122,3 +122,25 @@ R1: 67 rows, 51,175 union pixels. Union and independent family masks matched
 the previous verified results exactly; linked artifacts and source FITS
 hashes passed. Both new diagnostic render runs reported seven figures.
 All three synthetic linkage tests and the synthetic three-panel alignment test passed. The updated full suite reported 383 passed, 7 skipped, 148 warnings and 12 subtests passed. Annual-scale export performance and visual inspection of representative PNGs are not yet certified.
+
+## Per-family temporal products
+
+New Stage 07 runs automatically register products in `07_segmentation/data/temporal_union/`.
+Each NPZ contains ordinary 2D arrays keyed by `mask_<family_id>`, readable with
+`numpy.load(..., allow_pickle=False)`. Only evaluation frames with usable detection
+contribute. Families without active eligible pixels are omitted.
+
+- `family_temporal_union_masks.npz`: Boolean observed spatial union.
+- `family_temporal_first_arrival_maps.npz`: int32 earliest contributing mask index.
+- `family_temporal_last_arrival_maps.npz`: int32 latest contributing mask index.
+- `family_temporal_occupancy_maps.npz`: uint32 count of contributing observations.
+- `family_temporal_union_manifest.csv`: family keys, active frame counts, time bounds and union area.
+
+Arrival indices are zero-based indices into the original mask/RD arrays and
+`observation_linkage/mask_frame_manifest.csv`; -1 indicates never observed.
+Occupancy is a count, not duration. These products share the north-up grid and
+`observation_linkage/mask_wcs_header.txt`. They are projected observed support,
+not an interpolated trajectory or a single-time CME shape. Gaps are not filled.
+Independent family overlap is preserved. The segmentation visualization command
+also renders a four-panel PNG for each contributing family in `temporal_union/`.
+Older completed runs without these products remain readable.
