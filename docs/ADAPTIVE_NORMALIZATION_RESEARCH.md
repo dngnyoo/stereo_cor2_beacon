@@ -138,3 +138,97 @@ All three archived runs reproduced **exactly** in raw detection:
    - Separate `smoothed` physical RD, detection-normalized activity, tracking confidence score, and segmentation signed signal (`smoothed > 0` or `z_glob > 0`).
    - Run **Normalization-only** (fixed threshold settings) separately from **Threshold-calibrated** and **QC-adjusted** experiments.
    - Also keep any future **pre-Gaussian despiking / outlier suppression** (for B03 `~7×7 px` blobs) and **`score_mode: positive`** (for B05 negative-cavity bridging) as strictly separate experiments.
+
+---
+
+# Phase P2 — Detection Integration & Score-Compatible Evaluation
+
+- **Status**: P2-A (production thresholds), P2-B (warmup-calibrated `absolute_p04_floor`), and P2-B2 (bounded-CDF warmup-calibrated `t24_mad_multiplier`) **complete**.
+- **Production default**: `global_zscore` (`N0`) preserved; `main` untouched; P0/P1 artifacts untouched.
+- **Unchanged stages**: Tracking, Association, Filtering, Recovery, Segmentation, and `score_mode: abs` remain unchanged. No pre-Gaussian despiking added.
+
+## P2.1 Implementation & Signal Separation
+
+- New module: `cme_pipeline/stages/detection/normalization.py`
+  - Methods: `global_zscore` (`N0`), `global_median_mad` (`N1`), `clipped_global_zscore` (`C1`, `P99.5`), `masked_signed_clahe` (`N3`, `P99.5`), `global_masked_signed_cdf` (`N3G`, `P99.5`), `robust_masked_signed_clahe` (`N3R4`/`N3R6`/`N3R8`, fixed physical-zero-centered histogram domain `[-k * sigma_MAD, +k * sigma_MAD]` with `k in {4, 6, 8}`, keeping `0.0 DN/s` anchored at `0.0` rather than `median(S)`).
+  - Explicit `NormalizationBundle` separates `physical_rd`, `smoothed_rd`, `detection_activity`, `tracking_confidence`, and `segmentation_signal` (preserving baseline `N0` signed signal independently for segmentation safety).
+- Integrated optional `normalization_method` and `normalization_params` into `cme_pipeline/stages/detection/detection.py` and `cme_pipeline/stages/detection/p16_spatial_diagnostics.py`.
+- `frame_detection_summary.csv` schema is unchanged; `detection_metadata.json` records normalization provenance for all non-default methods and omits the new keys for canonical `N0`.
+
+## P2.2 Regression Verification
+
+- Unit & regression suite (`test_detection_normalization.py`, `test_adaptive_normalization.py`, `test_live_detection.py`, `test_cpe_period_qc.py`, `test_d4_absolute_floor.py`, `test_live_tracking_input.py`): **29 passed, 3 subtests passed**.
+- Archived baseline raw-detection parity (`results/p2_detection_001/p2_n0_regression.json`):
+  - `colleague_20091216_verify`: `patch_state_equal=True`, `labels_equal=True`
+  - `colleague_20091216_17_verify`: `patch_state_equal=True`, `labels_equal=True`
+  - `colleague_20101212_verify`: `patch_state_equal=True`, `labels_equal=True`
+
+## P2.3 Threshold & QC Compatibility Finding (P2-A vs P2-B vs P2-B2)
+
+1. **Additive `T24 = median + 3.0 * 1.4826 * MAD` is mathematically incompatible with bounded `[-1, 1]` CDF methods**:
+   - In both P2-A (`floor = 0.5`) and P2-B (warmup-quantile-calibrated `floor`: `N3 = 0.42–0.45`, `N3G = 0.40–0.43`, `N3R4 = 0.63–0.70`, `N3R6 = 0.49–0.56`, `N3R8 = 0.39–0.45`), **all five bounded CDF methods produced `0` active P04 patches** because `T24` itself fell in **`[1.02, 1.34] > 1.0`**.
+   - Notably, `N3R6` P16 maps clearly lit up the B02/B03 CME structures, proving the zero output was strictly a threshold-ceiling incompatibility rather than absence of signal.
+2. **P2-B2 (causal warmup-calibrated `t24_mad_multiplier`)**:
+   - Solving `median_warmup + k_cal * sigma_MAD_warmup = quantile(warmup, q_N0)` strictly on warmup frames (zero future leakage) gave:
+     - `N3`: `k_cal = 1.56` (`20091216`), `1.75` (`20101212`), warmup `T24 = 0.87–0.88`
+     - `N3G`: `k_cal = 1.48` (`20091216`), `1.73` (`20101212`), warmup `T24 = 0.86–0.88`
+     - `N3R6`: `k_cal = 1.51` (all 3 runs), warmup `T24 = 0.90`
+3. **`N0` causal history collapse on B03/B04**:
+   - On B03, `N0`'s effective P04 threshold declined from `~2.2` to `~1.1` as outlier-inflated frames entered the 24h history; by B04, `N0` sat flat on `absolute_p04_floor = 0.5` for all 7 frames. In contrast, `C1` stayed stable near `2.8–3.0` across B01–B05.
+4. **P16 normalized weighted tile variance QC (`>= 1.5`)**:
+   - `C1` (`1.65–7.96`) and `N1` (`2.43–6.51`) largely pass, though `C1` rejects 3/12 valid B01 frames (`p16_nwtv_med = 1.65`).
+   - `N3R6` compresses `p16_nwtv_med` (`1.54–2.70`), triggering extra QC rejections: B01 `8/13`, B03 `12/17` (including `11:24`), B04 `4/7`.
+
+## P2.4 Benchmark Summary Across B01–B05 (P2-B for Z-like; P2-B2 for bounded CDF)
+
+| Case | Method | Phase | QC pass / frames | Active P04 sum | Tracking input sum | Active P04 med | Comps med | Eff. thr med | `p16_nwtv` med |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| B01 | N0 | P2-B | 11 / 13 | 730 | 630 | 65.0 | 9.0 | 2.10 | 2.52 |
+| B01 | C1 | P2-B | 9 / 13 | 824 | 600 | 67.0 | 14.0 | 2.81 | 1.65 |
+| B01 | N1 | P2-B | 12 / 13 | 819 | 819 | 67.0 | 14.0 | 3.65 | 2.43 |
+| B01 | N3 | P2-B2 | 10 / 13 | 873 | 677 | 81.0 | 11.0 | 0.87 | 1.84 |
+| B01 | N3R6 | P2-B2 | 8 / 13 | 830 | 583 | 68.0 | 16.0 | 0.90 | 1.54 |
+| B02 | N0 | P2-B | 9 / 9 | 497 | 497 | 50.0 | 2.0 | 2.22 | 8.58 |
+| B02 | C1 | P2-B | 9 / 9 | 665 | 665 | 67.0 | 3.0 | 2.93 | 5.41 |
+| B02 | N1 | P2-B | 9 / 9 | 1,302 | 1,302 | 146.0 | 11.0 | 3.61 | 5.03 |
+| B02 | N3 | P2-B2 | 9 / 9 | 258 | 258 | 30.0 | 2.0 | 0.92 | 8.39 |
+| B02 | N3R6 | P2-B2 | 9 / 9 | 1,110 | 1,110 | 133.0 | 12.0 | 0.90 | 2.27 |
+| B03 | N0 | P2-B | 17 / 17 | 79 | 79 | 5.0 | 1.0 | 1.96 | 15.00 |
+| B03 | C1 | P2-B | 16 / 17 | 1,192 | 1,155 | 55.0 | 10.0 | 2.95 | 1.83 |
+| B03 | N1 | P2-B | 16 / 17 | 1,709 | 1,535 | 87.0 | 15.0 | 3.63 | 6.51 |
+| B03 | N3 | P2-B2 | 17 / 17 | 411 | 411 | 23.0 | 6.0 | 0.94 | 3.04 |
+| B03 | N3R6 | P2-B2 | 12 / 17 | 1,668 | 1,267 | 93.0 | 18.0 | 0.90 | 1.63 |
+| B04 | N0 | P2-B | 7 / 7 | 264 | 264 | 38.0 | 7.0 | 0.50 | 8.71 |
+| B04 | C1 | P2-B | 6 / 7 | 475 | 385 | 71.0 | 9.0 | 2.81 | 2.65 |
+| B04 | N1 | P2-B | 7 / 7 | 685 | 685 | 105.0 | 15.0 | 3.61 | 2.78 |
+| B04 | N3 | P2-B2 | 7 / 7 | 236 | 236 | 31.0 | 6.0 | 0.89 | 3.31 |
+| B04 | N3R6 | P2-B2 | 4 / 7 | 690 | 424 | 97.0 | 20.0 | 0.90 | 1.58 |
+| B05 | N0 | P2-B | 10 / 10 | 978 | 978 | 90.0 | 2.0 | 2.26 | 9.72 |
+| B05 | C1 | P2-B | 10 / 10 | 972 | 972 | 99.5 | 2.5 | 2.96 | 7.96 |
+| B05 | N1 | P2-B | 10 / 10 | 3,047 | 3,047 | 344.0 | 10.5 | 3.61 | 5.68 |
+| B05 | N3 | P2-B2 | 10 / 10 | 103 | 103 | 0.0 | 0.0 | 0.99 | 8.16 |
+| B05 | N3R6 | P2-B2 | 10 / 10 | 2,562 | 2,562 | 287.5 | 11.5 | 0.90 | 2.70 |
+
+### B03 ROI Separation (`09:54` / `10:54` / `11:24`, CME sector vs outlier blob)
+- `N0`: `0 / 0 / 0` CME-sector patches (all `2 / 7 / 7` active patches lie on the outlier blob).
+- `C1`: **`84 / 48 / 47`** CME-sector patches (`11 / 31 / 25` near outlier blobs; `15 / 7 / 7` other).
+- `N1`: **`125 / 74 / 64`** CME-sector patches (`11 / 36 / 34` near outlier blobs; `32 / 18 / 12` other).
+- `N3` (P2-B2): `17 / 10 / 11` CME-sector patches (`6 / 14 / 15` near outlier blobs).
+- `N3R6` (P2-B2): `102 / 61 / 63` CME-sector patches (`11 / 36 / 35` near outlier blobs; `11:24` rejected by P16 QC).
+
+### B05 Component Separation (`05:24` / `06:54` / `08:54`)
+- `N0`: `05:24` separate (`35 px`), `06:54` merged (`160 px`, `largest_frac=0.99`), `08:54` separate (`89 px`, `south=9`).
+- `C1`: `05:24` merged (`45 px`), `06:54` merged (`142 px`, `largest_frac=0.99`), `08:54` separate (`99 px`, `south=17`).
+- `N1`: **merged at all three timestamps** (`143 / 301 / 382 px`, `7–14` components).
+- `N3` (P2-B2): `06:54` separate (`north=18, south=12`), but `05:24` misses north lobe and `08:54` drops to `0 px` due to `eff_thr = 0.99` ceiling.
+- `N3R6` (P2-B2): `05:24`/`06:54` merged (`128 / 260 px`), `08:54` separate (`310 px`, `20` components).
+
+## P2.5 Recommendations for P3 / P4
+
+1. **Primary P3/P4 candidate: `C1` (`clipped_global_zscore`, `P99.5`)** — best overall balance: strong B03 CME-sector recovery (`84 / 48 / 47`), clean B02 control preservation (`665 px`, `3.0` comps vs `497 px`, `2.0` comps for N0), stable causal thresholds (`2.8–3.0`), and minimal B05 over-activation. Monitor the 3 B01 P16-QC rejections (`p16_nwtv_med = 1.65`).
+2. **Secondary P3/P4 candidate: `N1` (`global_median_mad`)** — highest B03/B04 raw recovery (`125 / 74 / 64` CME-sector patches; `685` B04 patches), but must be evaluated in full tracking/filtering to see whether its higher B02/B05 background activation (`2.6–3.1×` N0 patches) causes track fragmentation or false tracks.
+3. **Do not advance `N3`/`N3G` as primary replacement**: even after P2-B2 calibration, `P99.5` ceiling saturation severely degrades B02 (`258 px`) and B05 (`103 px`).
+4. **Keep `N3R6` as an exploratory control** only if P16 QC calibration is studied separately (currently loses B01/B03-11:24/B04 frames under `nwtv >= 1.5`).
+5. **Separate follow-up experiments** (do not mix into normalization):
+   - Pre-Gaussian despiking (to suppress the `6–36` outlier-blob patches seen across all methods in B03).
+   - `score_mode: positive` (to test whether negative cavities drive B05 `06:54` component merging).

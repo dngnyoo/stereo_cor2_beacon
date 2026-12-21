@@ -126,7 +126,11 @@ def run(detection_dir, output_dir, *, date=None, focus_pair=99, tile_size=4, vis
             continue
         pixels = np.asarray(rd[i], dtype=float)
         valid = np.asarray(masks[i], bool) & np.isfinite(pixels)
-        z, _, _, _ = _smooth_and_z(pixels, valid, denoiser=meta["denoiser"])
+        z, _, _, _ = _smooth_and_z(
+            pixels, valid, denoiser=meta["denoiser"],
+            normalization_method=meta.get("normalization_method", "global_zscore"),
+            normalization_params=meta.get("normalization_params"),
+        )
         if z is None:
             scores, accepted = np.full((16,16), np.nan), np.zeros((16,16), bool)
         else:

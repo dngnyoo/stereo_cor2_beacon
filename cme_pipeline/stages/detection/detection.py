@@ -37,7 +37,14 @@ def _scores(z: np.ndarray, valid: np.ndarray, size: int, *, score_mode: str = "a
     return p95, accepted & np.isfinite(p95)
 
 
-def _smooth_and_z(rd: np.ndarray, valid: np.ndarray, *, denoiser: str):
+def _smooth_and_z(
+    rd: np.ndarray,
+    valid: np.ndarray,
+    *,
+    denoiser: str,
+    normalization_method: str = "global_zscore",
+    normalization_params: dict | None = None,
+):
     if denoiser == "gaussian":
         numerator = gaussian_filter(np.where(valid, rd, 0.), 1., mode="constant", cval=0.)
         denominator = gaussian_filter(valid.astype(float), 1., mode="constant", cval=0.)
@@ -56,13 +63,19 @@ def _smooth_and_z(rd: np.ndarray, valid: np.ndarray, *, denoiser: str):
         usable = valid & np.isfinite(smoothed)
     else:
         raise ValueError("denoiser must be gaussian or median")
-    values = smoothed[usable & np.isfinite(smoothed)]
-    if not len(values) or not np.isfinite(values).all() or float(np.std(values)) <= 0:
-        return None, smoothed, float("nan"), float("nan")
-    mean, std = float(values.mean()), float(values.std())
-    z = np.full(rd.shape, np.nan)
-    z[usable] = (smoothed[usable] - mean) / std
-    return z, smoothed, mean, std
+    if normalization_method == "global_zscore":
+        values = smoothed[usable & np.isfinite(smoothed)]
+        if not len(values) or not np.isfinite(values).all() or float(np.std(values)) <= 0:
+            return None, smoothed, float("nan"), float("nan")
+        mean, std = float(values.mean()), float(values.std())
+        z = np.full(rd.shape, np.nan)
+        z[usable] = (smoothed[usable] - mean) / std
+        return z, smoothed, mean, std
+    from cme_pipeline.stages.detection.normalization import normalize_smoothed
+    z, center, scale, _, _ = normalize_smoothed(
+        smoothed, usable, method=normalization_method, params=normalization_params
+    )
+    return z, smoothed, center, scale
 
 
 def _threshold(values: np.ndarray, mad_multiplier: float = 3.0) -> float:
@@ -114,10 +127,15 @@ def run_detection(preprocessed_dir: str | Path, *, method: str = "detection",
                   absolute_p04_floor: float | None = None,
                   score_mode: str = "abs",
                   output_dir: str | Path | None = None,
-                  evaluation_start_date: str | None = None) -> Path:
+                  evaluation_start_date: str | None = None,
+                  normalization_method: str = "global_zscore",
+                  normalization_params: dict | None = None) -> Path:
     """Compute D4 on saved RD. Only strictly earlier frames enter T24."""
     if score_mode not in {"abs", "positive"}:
         raise ValueError("score_mode must be abs or positive")
+    from cme_pipeline.stages.detection.normalization import NORMALIZATION_METHODS, BOUNDED_CDF_METHODS
+    if normalization_method not in NORMALIZATION_METHODS:
+        raise ValueError(f"Unsupported normalization_method: {normalization_method!r}")
     method = execution_method("detection", method)
     if method != "d4":
         raise ValueError("Only the detection method is supported")
@@ -173,7 +191,11 @@ def run_detection(preprocessed_dir: str | Path, *, method: str = "detection",
         has_data = bool(np.any(usable) and np.isfinite(image[usable]).all())
         z = None
         if has_data:
-            z, _, mean, std = _smooth_and_z(image, usable, denoiser=denoiser)
+            z, _, mean, std = _smooth_and_z(
+                image, usable, denoiser=denoiser,
+                normalization_method=normalization_method,
+                normalization_params=normalization_params,
+            )
             has_data = z is not None
         else:
             mean = std = float("nan")
@@ -296,5 +318,12 @@ def run_detection(preprocessed_dir: str | Path, *, method: str = "detection",
         "absolute_p04_floor": float(absolute_p04_floor),
         "history_rule": "strictly earlier observations within trailing 24h",
         "status": "DETECTION_READY_TRACKING_NOT_RUN",
+        **({
+            "normalization_method": normalization_method,
+            "normalization_params": dict(normalization_params or {}),
+            "normalization_score_scale": (
+                "bounded_signed_cdf" if normalization_method in BOUNDED_CDF_METHODS else "unbounded_z"
+            ),
+        } if normalization_method != "global_zscore" else {}),
     }, indent=2), encoding="utf-8")
     return out
