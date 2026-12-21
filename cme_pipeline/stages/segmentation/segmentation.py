@@ -85,7 +85,7 @@ class IslandFirstSegmentationStage(PipelineStage):
             p_num = fc["pair_idx"]
             ts_str = str(fc["timestamp"]).replace("T", " ")
             usable = fc["usable"]
-            z_glob = fc["z_global"]
+            z_glob = fc.get("segmentation_signal", fc["z_global"])
 
             # Upscale 4x4 patches to 256x256 pixel ROI
             rec_m = rec_union[f_idx]

@@ -39,6 +39,8 @@ def load_live_tracking_input(
 ) -> DetectionOutput:
     folder = Path(detection_dir).resolve()
     meta = json.loads((folder / "detection_metadata.json").read_text())
+    norm_method = str(meta.get("normalization_method", "global_zscore"))
+    norm_params = meta.get("normalization_params")
     science = Path(meta["input_dir"]).resolve()
     raw = np.load(folder / "patch_state_p04.npy", mmap_mode="r")
     components = np.load(folder / "patch_component_labels.npy", mmap_mode="r")
@@ -110,26 +112,57 @@ def load_live_tracking_input(
         # Intentional: unavailable detection does not reset valid-observation gap.
         if usable[idx]:
             last_valid = timestamp
-        image = np.asarray(rd[idx], dtype=np.float32)
-        val = np.asarray(masks[idx], dtype=bool)
-        num = gaussian_filter(np.where(val, image, 0.), gaussian_sigma,
-                              mode="constant", cval=0.)
-        den = gaussian_filter(val.astype(float), gaussian_sigma,
-                              mode="constant", cval=0.)
-        smoothed = np.full(image.shape, np.nan, dtype=np.float32)
-        good = val & (den > 0)
-        smoothed[good] = (num[good] / den[good]).astype(np.float32)
-        finite_values = smoothed[good & np.isfinite(smoothed)]
-        z = np.zeros(image.shape, dtype=np.float32)
-        if finite_values.size and float(finite_values.std()) > 0:
-            z[good] = ((smoothed[good] - float(finite_values.mean()))
-                       / float(finite_values.std()))
+        if norm_method == "global_zscore":
+            image = np.asarray(rd[idx], dtype=np.float32)
+            val = np.asarray(masks[idx], dtype=bool)
+            num = gaussian_filter(np.where(val, image, 0.), gaussian_sigma,
+                                  mode="constant", cval=0.)
+            den = gaussian_filter(val.astype(float), gaussian_sigma,
+                                  mode="constant", cval=0.)
+            smoothed = np.full(image.shape, np.nan, dtype=np.float32)
+            good = val & (den > 0)
+            smoothed[good] = (num[good] / den[good]).astype(np.float32)
+            finite_values = smoothed[good & np.isfinite(smoothed)]
+            z = np.zeros(image.shape, dtype=np.float32)
+            if finite_values.size and float(finite_values.std()) > 0:
+                z[good] = ((smoothed[good] - float(finite_values.mean()))
+                           / float(finite_values.std()))
+            z_seg = z
+            norm_scale = "unbounded_z"
+        else:
+            from cme_pipeline.stages.detection.normalization import build_normalization_bundle
+            image64 = np.asarray(rd[idx], dtype=np.float64)
+            val = np.asarray(masks[idx], dtype=bool)
+            num = gaussian_filter(np.where(val, image64, 0.), gaussian_sigma,
+                                  mode="constant", cval=0.)
+            den = gaussian_filter(val.astype(float), gaussian_sigma,
+                                  mode="constant", cval=0.)
+            smoothed64 = np.full(image64.shape, np.nan, dtype=np.float64)
+            good = val & (den > 0)
+            smoothed64[good] = num[good] / den[good]
+            bundle = build_normalization_bundle(
+                image64, smoothed64, good, method=norm_method, params=norm_params
+            )
+            z = np.zeros(image64.shape, dtype=np.float32)
+            if bundle.tracking_confidence is not None:
+                valid_z = good & np.isfinite(bundle.tracking_confidence)
+                z[valid_z] = bundle.tracking_confidence[valid_z].astype(np.float32)
+            z_seg = np.zeros(image64.shape, dtype=np.float32)
+            if bundle.segmentation_signal is not None:
+                valid_s = good & np.isfinite(bundle.segmentation_signal)
+                z_seg[valid_s] = bundle.segmentation_signal[valid_s].astype(np.float32)
+            image = image64.astype(np.float32)
+            smoothed = smoothed64.astype(np.float32)
+            norm_scale = bundle.score_scale
         fractions = val.reshape(64, 4, 64, 4).transpose(0, 2, 1, 3).mean(axis=(2, 3))
         cache.append({
             "pair_idx": int(manifest.iloc[idx]["pair_index"]),
             "f_idx": idx, "timestamp": timestamp, "rd": image,
             "val": val, "usable": good, "smoothed": smoothed,
             "frac_val": fractions, "z_global": z,
+            "segmentation_signal": z_seg,
+            "normalization_method": norm_method,
+            "normalization_score_scale": norm_scale,
             "r_th": detection_rows.iloc[idx].to_dict(),
             "is_large_gap": bool(out_manifest.iloc[idx]["is_large_gap"]),
             "gap_from_prev_min": float(out_manifest.iloc[idx]["gap_from_prev_min"]),
@@ -140,6 +173,10 @@ def load_live_tracking_input(
     dataset_metadata = {
         "dataset_id": str(meta["requested_date"]) + "_STEREO_A_COR2_d7_live",
         "detector": meta["detector"], "denoiser": meta["denoiser"],
+        "normalization_method": norm_method,
+        "normalization_score_scale": "bounded_signed_cdf" if norm_method in {
+            "masked_signed_clahe", "global_masked_signed_cdf", "robust_masked_signed_clahe"
+        } else "unbounded_z",
         "detection_dir": str(folder), "science_dir": str(science),
         "n_pairs": n, "n_unavailable": int((~usable).sum()),
         "observation_statuses": detection_rows["status"].value_counts().to_dict(),

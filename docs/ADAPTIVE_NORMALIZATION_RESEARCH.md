@@ -232,3 +232,90 @@ All three archived runs reproduced **exactly** in raw detection:
 5. **Separate follow-up experiments** (do not mix into normalization):
    - Pre-Gaussian despiking (to suppress the `6–36` outlier-blob patches seen across all methods in B03).
    - `score_mode: positive` (to test whether negative cavities drive B05 `06:54` component merging).
+
+---
+
+# Phase P3/P4 — Full-Pipeline Evaluation (E0–E3)
+
+- **Status**: Complete across `colleague_20091216_verify`, `colleague_20091216_17_verify`, and `colleague_20101212_verify` (evaluating B01–B05).
+- **Production default**: `global_zscore` (`E0`/`N0`) preserved; `main` untouched; P0/P1/P2 artifacts untouched.
+- **Unchanged variables**: `score_mode: abs`, Gaussian smoothing (`sigma=1.0`), pre-size gate (`min_component_patches=8`, 8-connectivity), tracking (`a5b_nr2`), association (`identity`), filtering (`birth_max_radius_px=30.0`, `consecutive_size_qualified`, `min_detected_patches=10`, `min_observed_pairs=3`), recovery (`identity`), segmentation (`IslandFirstSegmentationStage`). No pre-Gaussian despiking added.
+
+## P3/P4.1 Terminology Correction (P2 `tracking_input` Metric)
+
+In P2 (`scripts/experiment_p2_detection.py`), the column named `tracking_input_patches` reported **QC-surviving P04 detection patches** *before* the pre-tracking connected-component size gate (`min_component_patches = 8`). Consequently, B03 `N0` showed `79` patches instead of `0`.
+
+In P3/P4, all summaries strictly separate:
+1. `raw_active_p04_patches`: raw detection P04 active patches.
+2. `qc_surviving_p04_patches`: P04 active patches surviving P16 spatial QC.
+3. `actual_tracking_input_patches`: actual `tracking_input_activation_p04.npy` patches after the `8-connected, min_component_patches=8` pre-size gate.
+
+## P3/P4.2 Downstream Score Semantics & Signal Separation
+
+- `cme_pipeline/stages/tracking/live_tracking_input.py`:
+  - Preserves exact original `float32` code path for `global_zscore` (`E0`).
+  - For non-default methods (`E1`/`E2`/`E3`), reads `normalization_method` and `normalization_params` from `detection_metadata.json`, computes `NormalizationBundle` in `float64`, supplies matching `tracking_confidence` in `frame_cache["z_global"]` (so `score_weighted.py` compares matching score scales against `effective_threshold_p04`), and stores baseline `N0` signed signal independently in `frame_cache["segmentation_signal"]`.
+- `cme_pipeline/stages/segmentation/segmentation.py`:
+  - Reads `z_glob = fc.get("segmentation_signal", fc["z_global"])`, ensuring all four experiments (`E0–E3`) segment using the identical signed `N0` signal criterion (`> 0.0`).
+- `cme_pipeline/stages/detection/p16_spatial_diagnostics.py`: uses `normalization_method` and `normalization_params` from `detection_metadata.json`.
+- Regression tests (`tests/test_downstream_signal_separation.py` + existing suites): **18 passed in 6.10s**.
+
+## P3/P4.3 Full-Pipeline E0 Baseline Regression
+
+Verified across all 3 archived runs (`results/p3_p4_full_pipeline_001/e0_baseline_regression.json` and `e0_family_mask_parity.json`):
+- `qc_patch_state`, `qc_labels`, `tracking_input_act`, `tracking_input_lbl`, `track_ownership`, `seg_union`: **all `True` (bit-exact)** on all 3 runs.
+- `filtering_rows_equal`: **`True`** on all 3 runs.
+- `family_pixel_masks.npz`: archived files prefix keys with `mask_` (e.g., `mask_FAM_T02`) whereas `IslandFirstSegmentationStage` writes `FAM_T02`; ignoring that prefix, **`family_keys_equal_ignoring_prefix = True` and `family_masks_bit_exact = True` on all 3 runs**.
+
+## P3/P4.4 Benchmark Comparison (B01–B05)
+
+| Case | Exp (Method) | QC fail | Raw P04 | QC-surv. P04 | Actual Track In | Active seg fr | Seg union px | Active families | Union IoU vs E0 |
+|---|---|---:|---:|---:|---:|---:|---:|---|---:|
+| B01 | E0 (N0) | 1 | 730 | 630 | 350 | 3 | 456 | `FAM_T02` | 1.000 |
+| B01 | E1 (C1) | **3** | 824 | 600 | 294 | **0** | **0** | none | 0.000 |
+| B01 | E2 (N1) | 0 | 819 | 819 | 396 | 7 | 982 | `FAM_T01;FAM_T06` | 0.223 |
+| B01 | E3 (N3R6) | **4** | 830 | 583 | 270 | **0** | **0** | none | 0.000 |
+| B02 | E0 (N0) | 0 | 497 | 497 | 475 | 9 | 5,043 | `FAM_T13` | 1.000 |
+| B02 | E1 (C1) | 0 | 665 | 665 | 594 | 9 | 6,325 | `FAM_T19` | **0.763** |
+| B02 | E2 (N1) | 0 | 1,302 | 1,302 | 1,053 | 9 | 11,489 | `FAM_T18` | 0.439 |
+| B02 | E3 (N3R6) | 0 | 1,110 | 1,110 | 879 | 9 | 9,596 | `FAM_T15` | 0.526 |
+| B03 | E0 (N0) | 0 | 79 | 79 | **0** | 0 | 0 | none | 1.000 |
+| B03 | E1 (C1) | 1 | 1,192 | 1,155 | **698** | 9 | 2,116 | `FAM_T19;FAM_T23` | 0.000 |
+| B03 | E2 (N1) | 1 | 1,709 | 1,535 | **989** | 11 | 3,423 | `FAM_T18;FAM_T21;FAM_T26` | 0.000 |
+| B03 | E3 (N3R6) | 5 | 1,668 | 1,267 | **775** | 7 | 2,713 | `FAM_T15;FAM_T23` | 0.000 |
+| B04 | E0 (N0) | 0 | 264 | 264 | 128 | 6 | 1,622 | `FAM_T14` | 1.000 |
+| B04 | E1 (C1) | 1 | 475 | 385 | 251 | 6 | 2,835 | `FAM_T29` | 0.434 |
+| B04 | E2 (N1) | 0 | 685 | 685 | 456 | 7 | 4,607 | `FAM_T32;FAM_T36` | 0.352 |
+| B04 | E3 (N3R6) | 3 | 690 | 424 | 276 | 4 | 2,911 | `FAM_T27;FAM_T28` | 0.330 |
+| B05 | E0 (N0) | 0 | 978 | 978 | 958 | 10 | 9,024 | `FAM_T15;FAM_T16` | 1.000 |
+| B05 | E1 (C1) | 0 | 972 | 972 | 943 | 10 | 8,946 | `FAM_T15` | **0.871** |
+| B05 | E2 (N1) | 0 | 3,047 | 3,047 | 2,857 | 10 | 29,049 | `FAM_T13;FAM_T14` | 0.311 |
+| B05 | E3 (N3R6) | 0 | 2,562 | 2,562 | 2,321 | 10 | 23,472 | `FAM_T16;FAM_T17;FAM_T18` | 0.384 |
+
+## P3/P4.5 Key Scientific Findings
+
+1. **B01 (Uncatalogued transient — negative QC result for `E1`/`E3`)**:
+   - `E1 (C1)` rejected `2009-12-15 02:54`, `04:24`, `05:24` via P16 QC (`normalized_weighted_tile_variance < 1.5`), completely terminating `FAM_T02` (`0` seg px).
+   - `E3 (N3R6)` rejected `02:24`, `02:54`, `04:54`, `05:24` (`0` seg px).
+   - `E2 (N1)` had `0` QC rejections and preserved/extended the transient (`FAM_T01`: 6 frames, `763 px`, IoU `0.274` with `FAM_T02`).
+2. **B02 (Simple-CME control)**:
+   - `E1 (C1)` best preserves `FAM_T13` (`1` family, 9/9 frames, `6,325 px`, **IoU `0.763`**).
+   - `E2 (N1)` expands to `11,489 px` (`2.28×` N0, IoU `0.439`) and `E3 (N3R6)` to `9,596 px` (`1.90×` N0, IoU `0.526`).
+3. **B03 (Previously missed east-limb structure — critical tracking-continuity finding)**:
+   - All three experimental methods pass the `min_component_patches=8` gate and produce admitted families + final segmentation on the east-limb structure (`E1`: `698` track-in, `2,116 px`; `E2`: `989`, `3,423 px`; `E3`: `775`, `2,713 px`) vs `0` for `E0`.
+   - **Artifact isolation (`figures/B03_cme_vs_artifact.png`)**: at `10:54 UTC`, **`E1 (C1)` excludes the far-left edge extreme-pixel blob** (`tin=48, seg=136`), whereas `E2 (N1)` and `E3 (N3R6)` both pull that artifact blob into final segmentation.
+   - **Track merging caveat**: `E1`'s `FAM_T19` spans `pairs 101–120` (20 consecutive pairs) and `E3`'s `FAM_T15` spans `pairs 101–117` (17 consecutive pairs) — meaning **both merged B02 (`02:54–06:54`) continuously into B03 (`08:24–12:24`)**! In contrast, `E2 (N1)` broke at pair `113` and created a separate `FAM_T21` (`pairs 114–120`, 7 consecutive pairs). Therefore, **do not claim an independent MVCC CME recovery from family count alone**.
+4. **B04 (Faint slow CME)**:
+   - `E1 (C1)` retains 1 clean family (`FAM_T29`, 6 frames, `2,835 px`, IoU `0.434` vs `FAM_T14`).
+   - `E2 (N1)` tracks 7 frames (`4,346 px`, IoU `0.373`) plus a second small candidate (`FAM_T36`, `261 px`).
+   - `E3 (N3R6)` loses continuity to 3 P16 QC rejections (4 frames on `FAM_T27`).
+5. **B05 (Multiple/overlapping CME separation)**:
+   - **None of `E1`, `E2`, or `E3` separated the eastern northern/southern CME pair** (`figures/B05_merging_audit.png`).
+   - `E1 (C1)` kept morphology closest to `E0` (`union IoU = 0.871`, `8,946 px`) but merged `FAM_T16` into `FAM_T15` (`1` family).
+   - `E2 (N1)` (`29,049 px`, `3.22×` N0) and `E3 (N3R6)` (`23,472 px`, `2.60×` N0) remained merged on the east limb while admitting separate **western/peripheral** blob families (`T14`, `T17`, `T18`).
+
+## P3/P4.6 Recommended Next Experiment
+
+1. **Controlled `score_mode: positive` ablation** (holding normalization fixed on `E0` and `E1 (C1)`) to test directly whether negative depletion cavities cause both the **B05 eastern-pair merging** and the **B02→B03 track continuation/merging**.
+2. **Controlled pre-Gaussian despiking experiment** (holding normalization fixed) to suppress isolated extreme pixels before `sigma=1.0` diffusion (`E2`/`E3` still segment the `10:54` far-left edge outlier blob).
+3. **Independent validation (`B06` 2024 period, `B07` quiet period)** before considering any change to the official default (`global_zscore`).
