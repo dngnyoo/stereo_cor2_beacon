@@ -41,6 +41,9 @@ def load_live_tracking_input(
     meta = json.loads((folder / "detection_metadata.json").read_text())
     norm_method = str(meta.get("normalization_method", "global_zscore"))
     norm_params = meta.get("normalization_params")
+    score_mode = str(meta.get("score_mode", "abs"))
+    if score_mode not in {"abs", "positive"}:
+        raise ValueError(f"Unsupported score_mode: {score_mode!r}")
     science = Path(meta["input_dir"]).resolve()
     raw = np.load(folder / "patch_state_p04.npy", mmap_mode="r")
     components = np.load(folder / "patch_component_labels.npy", mmap_mode="r")
@@ -163,6 +166,7 @@ def load_live_tracking_input(
             "segmentation_signal": z_seg,
             "normalization_method": norm_method,
             "normalization_score_scale": norm_scale,
+            "score_mode": score_mode,
             "r_th": detection_rows.iloc[idx].to_dict(),
             "is_large_gap": bool(out_manifest.iloc[idx]["is_large_gap"]),
             "gap_from_prev_min": float(out_manifest.iloc[idx]["gap_from_prev_min"]),
@@ -173,6 +177,7 @@ def load_live_tracking_input(
     dataset_metadata = {
         "dataset_id": str(meta["requested_date"]) + "_STEREO_A_COR2_d7_live",
         "detector": meta["detector"], "denoiser": meta["denoiser"],
+        "score_mode": score_mode,
         "normalization_method": norm_method,
         "normalization_score_scale": "bounded_signed_cdf" if norm_method in {
             "masked_signed_clahe", "global_masked_signed_cdf", "robust_masked_signed_clahe"

@@ -319,3 +319,63 @@ Verified across all 3 archived runs (`results/p3_p4_full_pipeline_001/e0_baselin
 1. **Controlled `score_mode: positive` ablation** (holding normalization fixed on `E0` and `E1 (C1)`) to test directly whether negative depletion cavities cause both the **B05 eastern-pair merging** and the **B02→B03 track continuation/merging**.
 2. **Controlled pre-Gaussian despiking experiment** (holding normalization fixed) to suppress isolated extreme pixels before `sigma=1.0` diffusion (`E2`/`E3` still segment the `10:54` far-left edge outlier blob).
 3. **Independent validation (`B06` 2024 period, `B07` quiet period)** before considering any change to the official default (`global_zscore`).
+
+---
+
+# Phase P5-A — Positive-Only Scoring & CME Merging Analysis
+
+- **Status**: Complete across `A0`–`A3` (`N0`/`C1` × `abs`/`positive`).
+- **Production default**: `global_zscore` + `score_mode: abs` preserved; `main` untouched.
+- **No confounding changes**: No N1/N3R6, no pre-Gaussian despiking, no tracking/filtering/recovery changes.
+
+## P5-A.1 Score-Semantics Audit & Fixes
+
+- `detection.py`: already applies `np.maximum(z, 0.0)` consistently across P16/P08/P04, causal `T24`, and `outer_p95` when `score_mode="positive"`.
+- `p16_spatial_diagnostics.py`: already reads `score_mode` from `detection_metadata.json`.
+- `live_tracking_input.py`: **updated** to propagate `score_mode` into `frame_cache` and `dataset_metadata`.
+- `score_weighted.py`: **fixed** hardcoded `np.abs(z_glob)` (line 188) to respect `f_cache.get("score_mode", "abs")`, preventing silent comparison of `abs` tracking scores against `positive` detection thresholds.
+- `segmentation.py`: continues to use baseline signed `segmentation_signal > 0.0`.
+- *Definition note*: Under mean-centered normalization (`N0`, `C1`), `z > 0` means `smoothed > mean` (or `clipped_mean`), not strictly `physical RD > 0`.
+- Regression tests (`test_downstream_signal_separation.py`, `test_live_tracking_input.py`, `test_live_detection.py`, `test_detection_normalization.py`): **18 passed in 6.33s**.
+
+## P5-A.2 Benchmark Comparison (`A0`–`A3`, Full Pipeline)
+
+| Case | Exp | Method / Mode | QC fail | Raw P04 | QC-surv. P04 | Actual Track In | Active seg fr | Seg px | Active families | IoU vs A0 |
+|---|---|---|---:|---:|---:|---:|---:|---:|---|---:|
+| B01 | A0 | N0 / abs | 1 | 730 | 630 | 350 | 3 | 456 | `FAM_T02` | 1.000 |
+| B01 | A1 | N0 / positive | 0 | 341 | 341 | 121 | **0** | **0** | none | 0.000 |
+| B01 | A2 | C1 / abs | 3 | 824 | 600 | 294 | 0 | 0 | none | 0.000 |
+| B01 | A3 | C1 / positive | 0 | 333 | 333 | 90 | **0** | **0** | none | 0.000 |
+| B02 | A0 | N0 / abs | 0 | 497 | 497 | 475 | 9 | 5,043 | `FAM_T13` | 1.000 |
+| B02 | A1 | N0 / positive | 0 | 404 | 404 | 379 | 8 | 5,764 | `FAM_T09` | 0.790 |
+| B02 | A2 | C1 / abs | 0 | 665 | 665 | 594 | 9 | 6,325 | `FAM_T19` | 0.763 |
+| B02 | A3 | C1 / positive | 0 | 455 | 455 | 401 | 9 | 6,152 | `FAM_T12` | 0.732 |
+| B03 | A0 | N0 / abs | 0 | 79 | 79 | 0 | 0 | 0 | none | 1.000 |
+| B03 | A1 | N0 / positive | 0 | 64 | 64 | 0 | 0 | 0 | none | 1.000 |
+| B03 | A2 | C1 / abs | 1 | 1,192 | 1,155 | 698 | 9 | 2,116 | `FAM_T19;FAM_T23` | 0.000 |
+| B03 | A3 | C1 / positive | 0 | 552 | 552 | **163** | **2** | **408** | `FAM_T12` | 0.000 |
+| B04 | A0 | N0 / abs | 0 | 264 | 264 | 128 | 6 | 1,622 | `FAM_T14` | 1.000 |
+| B04 | A1 | N0 / positive | 0 | 198 | 198 | 108 | 6 | 1,633 | `FAM_T10` | **0.933** |
+| B04 | A2 | C1 / abs | 1 | 475 | 385 | 251 | 6 | 2,835 | `FAM_T29` | 0.434 |
+| B04 | A3 | C1 / positive | 0 | 388 | 388 | 249 | 7 | 3,661 | `FAM_T22` | 0.432 |
+| B05 | A0 | N0 / abs | 0 | 978 | 978 | 958 | 10 | 9,024 | `FAM_T15;FAM_T16` | 1.000 |
+| B05 | A1 | N0 / positive | 0 | 689 | 689 | 671 | 10 | 9,740 | `FAM_T11` | 0.828 |
+| B05 | A2 | C1 / abs | 0 | 972 | 972 | 943 | 10 | 8,946 | `FAM_T15` | 0.871 |
+| B05 | A3 | C1 / positive | 0 | 651 | 651 | 623 | 10 | 9,180 | `FAM_T11` | 0.818 |
+
+## P5-A.3 B05 Connectivity Bridge Evidence & Hypothesis Outcome
+
+- **Hypothesis FALSIFIED**: At `2010-12-12 06:54 UTC`, removing negative-only patches (`41` in `N0`, `40` in `C1`) eliminates the inner negative cavity (`figures/B05_bridge_analysis_0654.png`), **but leaves the northern and southern lobes connected by a continuous pure-positive outer arc** (`pos_shared = True`, `pos_separate = False`, `rm_neg_only_separate = False` for both `N0` and `C1`).
+- Full-pipeline `A1` and `A3` both **merge B05 into a single family (`FAM_T11`)** across all 10 frames (losing `A0`'s `FAM_T16`).
+- At `08:54 UTC`, positive-only scoring removes `51` (`N0`) / `60` (`C1`) negative-only patches in the expanding southern loop (`pos_separate = False`).
+
+## P5-A.4 B02→B03 Continuation & Artifact Behavior
+
+- `A2 (C1/abs)`: `FAM_T19` spans `pairs [101..120]` (`20` consecutive pairs).
+- `A3 (C1/positive)`: `FAM_T12` spans `pairs [101..113]` (`13` consecutive pairs) — truncating the continuation by `7` pairs, **but still not producing a separate B03 family**.
+- B03 CME-sector raw patches drop ~5× (`84/48/47` → `16/9/16`) because the B03 structure carries strong negative RD behind its moving front, while positive outlier blobs remain active (`15–21` patches at `10:54`/`11:24`).
+
+## P5-A.5 Conclusion & Next Step
+
+- **`score_mode: positive` is NOT recommended** as a replacement for `abs`: it fails to separate B05, drops B01 (`FAM_T02`) completely even with `0` QC rejections, and collapses B03 CME-sector recovery.
+- Proceed next to **P5-B (controlled Pre-Gaussian despiking experiment)** and evaluate B05 separation via **morphology/watershed/track-level splitting** rather than sign suppression.

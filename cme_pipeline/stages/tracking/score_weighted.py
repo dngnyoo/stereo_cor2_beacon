@@ -185,7 +185,9 @@ class ScoreWeightedTrackingStage(PipelineStage):
                 v_mask = f_cache.get("val")
                 r_th = f_cache.get("r_th")
                 if z_glob is not None and v_mask is not None:
-                    blocks = np.where(v_mask, np.abs(z_glob), np.nan).reshape(64, 4, 64, 4).transpose(0, 2, 1, 3).reshape(64, 64, 16)
+                    sc_mode = str(f_cache.get("score_mode", "abs"))
+                    activity = np.abs(z_glob) if sc_mode == "abs" else np.maximum(z_glob, 0.0)
+                    blocks = np.where(v_mask, activity, np.nan).reshape(64, 4, 64, 4).transpose(0, 2, 1, 3).reshape(64, 64, 16)
                     frame_patch_scores = np.partition(blocks, 14, axis=2)[..., 14]
                 if isinstance(r_th, dict):
                     effective_threshold = float(r_th.get("effective_threshold_p04", float("nan")))
