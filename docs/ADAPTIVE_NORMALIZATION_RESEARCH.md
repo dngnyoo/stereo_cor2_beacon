@@ -379,3 +379,52 @@ Verified across all 3 archived runs (`results/p3_p4_full_pipeline_001/e0_baselin
 
 - **`score_mode: positive` is NOT recommended** as a replacement for `abs`: it fails to separate B05, drops B01 (`FAM_T02`) completely even with `0` QC rejections, and collapses B03 CME-sector recovery.
 - Proceed next to **P5-B (controlled Pre-Gaussian despiking experiment)** and evaluate B05 separation via **morphology/watershed/track-level splitting** rather than sign suppression.
+
+---
+
+# Simple Adaptive Histogram Normalization Comparison (`S0` vs `S1` vs `S2`, ref `E3`)
+
+- **Status**: Complete across `B01`–`B05`.
+- **Production default**: `global_zscore` (`S0`) preserved; `main` untouched.
+
+## S2 Implementation Decisions (`basic_signed_ahe`)
+
+- Added `basic_signed_ahe()` in `cme_pipeline/stages/detection/normalization.py` (`tile=32`, `min_sign_samples=32`).
+- **Separate positive/negative local ECDFs**: `+ECDF_pos(S)` for `S > 0`, `-ECDF_neg(|S|)` for `S < 0`, exact `0.0` for `S == 0`.
+- **Tie handling**: symmetric mid-rank ECDF `0.5 * (searchsorted(left) + searchsorted(right)) / n` in `(0, 1]`.
+- **Sparse-tile fallback**: when a tile has `< 32` valid samples of a given sign, that sign falls back deterministically to the valid-pixel global ECDF (or `0.0` if globally empty).
+- **Interpolation**: bilinear interpolation across the four surrounding tile-center transformations.
+- **No** intensity clipping, histogram clipping, clip limit, fixed bins, MAD histogram range, radial/polar geometry, or extra denoising.
+- Unit & regression tests (`tests/test_basic_signed_ahe.py` + existing suites): **24 passed in 6.53s**.
+
+## Threshold Compatibility & Full-Pipeline Results
+
+- **`S2-A` (existing thresholds `t24_mad_multiplier=3.0`, `floor=0.5`)**: `eff_thr_med = 1.258–1.268 > 1.0` → **`0` active P04 patches** on all 3 runs.
+- **`S2-B` (causal warmup-calibrated `t24_mad_multiplier ≈ 1.00`, `warmup T24 ≈ 0.987`, `floor ≈ 0.790`)**: raw P04 activates (`298–621` patches per case), **but unclipped local ECDFs amplify every quiet background tile to `±1.0`**, collapsing P16 normalized weighted tile variance (e.g., `0.645 < 1.5` at pair `99`). P16 Spatial QC rejects `12/12` B01, `9/9` B02, `17/17` B03, `7/7` B04, and `9/10` B05 frames → **`0` actual tracking input, `0` tracks, `0` families, `0` segmented pixels across all five benchmarks**.
+
+| Case | Method | QC fail | Raw P04 | QC-surv. P04 | Actual Track In | Active seg fr | Seg px | Active families | IoU vs S0 |
+|---|---|---:|---:|---:|---:|---:|---:|---|---:|
+| B01 | S0 (N0) | 1 | 730 | 630 | 350 | 3 | 456 | `FAM_T02` | 1.000 |
+| B01 | S1 (N1) | 0 | 819 | 819 | 396 | 7 | 982 | `FAM_T01;FAM_T06` | 0.223 |
+| B01 | S2 (AHE) | **12** | 508 | **0** | **0** | **0** | **0** | none | 0.000 |
+| B01 | E3 (N3R6) | 4 | 830 | 583 | 270 | 0 | 0 | none | 0.000 |
+| B02 | S0 (N0) | 0 | 497 | 497 | 475 | 9 | 5,043 | `FAM_T13` | 1.000 |
+| B02 | S1 (N1) | 0 | 1,302 | 1,302 | 1,053 | 9 | 11,489 | `FAM_T18` | 0.439 |
+| B02 | S2 (AHE) | **9** | 332 | **0** | **0** | **0** | **0** | none | 0.000 |
+| B02 | E3 (N3R6) | 0 | 1,110 | 1,110 | 879 | 9 | 9,596 | `FAM_T15` | 0.526 |
+| B03 | S0 (N0) | 0 | 79 | 79 | 0 | 0 | 0 | none | 1.000 |
+| B03 | S1 (N1) | 1 | 1,709 | 1,535 | 989 | 11 | 3,423 | `FAM_T18;FAM_T21;FAM_T26` | 0.000 |
+| B03 | S2 (AHE) | **17** | 621 | **0** | **0** | **0** | **0** | none | 1.000 |
+| B03 | E3 (N3R6) | 5 | 1,668 | 1,267 | 775 | 7 | 2,713 | `FAM_T15;FAM_T23` | 0.000 |
+| B04 | S0 (N0) | 0 | 264 | 264 | 128 | 6 | 1,622 | `FAM_T14` | 1.000 |
+| B04 | S1 (N1) | 0 | 685 | 685 | 456 | 7 | 4,607 | `FAM_T32;FAM_T36` | 0.352 |
+| B04 | S2 (AHE) | **7** | 306 | **0** | **0** | **0** | **0** | none | 0.000 |
+| B04 | E3 (N3R6) | 3 | 690 | 424 | 276 | 4 | 2,911 | `FAM_T27;FAM_T28` | 0.330 |
+| B05 | S0 (N0) | 0 | 978 | 978 | 958 | 10 | 9,024 | `FAM_T15;FAM_T16` | 1.000 |
+| B05 | S1 (N1) | 0 | 3,047 | 3,047 | 2,857 | 10 | 29,049 | `FAM_T13;FAM_T14` | 0.311 |
+| B05 | S2 (AHE) | **9** | 298 | **31** | **0** | **0** | **0** | none | 0.000 |
+| B05 | E3 (N3R6) | 0 | 2,562 | 2,562 | 2,321 | 10 | 23,472 | `FAM_T16;FAM_T17;FAM_T18` | 0.384 |
+
+## Answer to Central Research Question
+
+**No.** Unclipped local ECDF adaptive histogram equalization (`S2`) provides **no advantage** over global Median/MAD (`S1`) for STEREO-A COR2 CME detection or segmentation. By stretching quiet tiles to full `±1.0` dynamic range, it destroys spatial contrast between CME and background noise, causes scattered noise-patch detections, and triggers near-total P16 spatial QC rejection. Between the remaining enhanced candidates (`S1` vs `E3`), global Median/MAD (`S1`) is simpler, parameter-free, preserves B01/B04 continuity far better, and suffers only `1` QC rejection across B01–B05 (vs `12` for `E3`), while producing visually comparable enhancement.

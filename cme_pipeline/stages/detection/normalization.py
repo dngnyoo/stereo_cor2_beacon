@@ -20,12 +20,14 @@ NORMALIZATION_METHODS = (
     "masked_signed_clahe",
     "global_masked_signed_cdf",
     "robust_masked_signed_clahe",
+    "basic_signed_ahe",
 )
 
 BOUNDED_CDF_METHODS = frozenset({
     "masked_signed_clahe",
     "global_masked_signed_cdf",
     "robust_masked_signed_clahe",
+    "basic_signed_ahe",
 })
 
 
@@ -189,6 +191,115 @@ def _masked_signed_clahe_with_range(
     return result
 
 
+def _eval_midrank_ecdf(sorted_samples: np.ndarray, values: np.ndarray) -> np.ndarray:
+    """Evaluate symmetric mid-rank empirical CDF: ``0.5 * (left + right) / n``.
+
+    - For ``x`` present in ``sorted_samples``, ties map symmetrically to the
+      average rank divided by ``n`` (strictly in ``(0, 1]``).
+    - Monotonically non-decreasing for all real ``values``.
+    - No binning, no clipping, no histogram range parameter.
+    """
+    n = len(sorted_samples)
+    if n == 0:
+        return np.zeros(values.shape, dtype=np.float64)
+    left = np.searchsorted(sorted_samples, values, side="left")
+    right = np.searchsorted(sorted_samples, values, side="right")
+    return 0.5 * (left + right) / float(n)
+
+
+def basic_signed_ahe(
+    image: np.ndarray,
+    valid: np.ndarray,
+    *,
+    tile: int = 32,
+    min_sign_samples: int = 32,
+) -> np.ndarray:
+    """Basic masked signed AHE using separate positive/negative local ECDFs.
+
+    For each tile ``k``:
+      - Positive input (``S > 0``): ``+ECDF_pos(S)`` in ``[0, 1]``
+      - Negative input (``S < 0``): ``-ECDF_neg(|S|)`` in ``[-1, 0]``
+      - Exact zero input (``S == 0``): ``0.0``
+
+    No intensity clipping, histogram clipping, fixed bins, or MAD range are used.
+    Invalid pixels are excluded from every ECDF and preserved as ``NaN``.
+    If a tile has fewer than ``min_sign_samples`` valid samples for a sign,
+    that sign falls back deterministically to the valid-pixel global ECDF
+    (or ``0.0`` if globally empty). Values are bilinearly interpolated between
+    the four surrounding tile-center transformations.
+    """
+    image = np.asarray(image, dtype=np.float64)
+    mask = np.asarray(valid, dtype=bool) & np.isfinite(image)
+    if image.ndim != 2 or mask.shape != image.shape:
+        raise ValueError("expected matching 2D image and valid mask")
+    h, w = image.shape
+    if tile < 1 or h % tile or w % tile or min_sign_samples < 1:
+        raise ValueError("invalid tile or min_sign_samples")
+    result = np.full(image.shape, np.nan, dtype=np.float64)
+    if not np.any(mask):
+        return result
+
+    abs_img = np.abs(image)
+    global_pos = np.sort(image[mask & (image > 0.0)])
+    global_neg = np.sort(abs_img[mask & (image < 0.0)])
+
+    nr, nc = h // tile, w // tile
+    tile_pos: list[list[np.ndarray]] = []
+    tile_neg: list[list[np.ndarray]] = []
+    for iy in range(nr):
+        rp, rn = [], []
+        for ix in range(nc):
+            sl = (slice(iy * tile, (iy + 1) * tile), slice(ix * tile, (ix + 1) * tile))
+            m = mask[sl]
+            v = image[sl]
+            p = np.sort(v[m & (v > 0.0)])
+            n = np.sort(np.abs(v[m & (v < 0.0)]))
+            rp.append(p if len(p) >= min_sign_samples else global_pos)
+            rn.append(n if len(n) >= min_sign_samples else global_neg)
+        tile_pos.append(rp)
+        tile_neg.append(rn)
+
+    y, x = np.indices(image.shape, dtype=np.float64)
+    gy = np.clip((y + 0.5) / tile - 0.5, 0.0, nr - 1)
+    gx = np.clip((x + 0.5) / tile - 0.5, 0.0, nc - 1)
+    iy0 = gy.astype(int)
+    ix0 = gx.astype(int)
+    dy = gy - iy0
+    dx = gx - ix0
+    iy1 = np.minimum(iy0 + 1, nr - 1)
+    ix1 = np.minimum(ix0 + 1, nc - 1)
+
+    weights = (
+        (iy0, ix0, (1.0 - dy) * (1.0 - dx)),
+        (iy0, ix1, (1.0 - dy) * dx),
+        (iy1, ix0, dy * (1.0 - dx)),
+        (iy1, ix1, dy * dx),
+    )
+
+    out = np.zeros(image.shape, dtype=np.float64)
+    pos_mask = mask & (image > 0.0)
+    neg_mask = mask & (image < 0.0)
+    for ty in range(nr):
+        for tx in range(nc):
+            tp = tile_pos[ty][tx]
+            tn = tile_neg[ty][tx]
+            w_sum = np.zeros(image.shape, dtype=np.float64)
+            for ry, rx, wt in weights:
+                sel = (ry == ty) & (rx == tx)
+                if np.any(sel):
+                    w_sum[sel] += wt[sel]
+            active_p = pos_mask & (w_sum > 0.0)
+            if np.any(active_p) and len(tp):
+                out[active_p] += w_sum[active_p] * _eval_midrank_ecdf(tp, image[active_p])
+            active_n = neg_mask & (w_sum > 0.0)
+            if np.any(active_n) and len(tn):
+                out[active_n] -= w_sum[active_n] * _eval_midrank_ecdf(tn, abs_img[active_n])
+
+    result[mask] = np.clip(out[mask], -1.0, 1.0)
+    result[mask & (image == 0.0)] = 0.0
+    return result
+
+
 def normalize_smoothed(
     smoothed: np.ndarray,
     usable: np.ndarray,
@@ -292,6 +403,20 @@ def normalize_smoothed(
             "range_mad_k": range_mad_k, "min_tile_samples": min_samples,
             "mad_scale": mad_scale, "half_range": half_range,
             "frame_median_reference": med,
+        }
+
+    if method == "basic_signed_ahe":
+        tile = int(cfg.get("tile", 32))
+        min_sign_samples = int(cfg.get("min_sign_samples", 32))
+        if np.ptp(values) <= 0.0 and np.all(values == 0.0):
+            out = np.full(smoothed.shape, np.nan, dtype=np.float64)
+            out[mask] = 0.0
+            return out, 0.0, 1.0, "bounded_signed_cdf", {
+                "tile": tile, "min_sign_samples": min_sign_samples,
+            }
+        out = basic_signed_ahe(smoothed, mask, tile=tile, min_sign_samples=min_sign_samples)
+        return out, 0.0, 1.0, "bounded_signed_cdf", {
+            "tile": tile, "min_sign_samples": min_sign_samples,
         }
 
     raise AssertionError(f"Unhandled method: {method}")
