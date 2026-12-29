@@ -616,3 +616,28 @@ Continuing from `2a4a17f`, an optional causal `percentile` T24 threshold (`T24 =
 3. **Background amplification:** `V4` generated **`1,893`** raw patches on catalog-quiet `LF_065_S10R` (more than `LF_007_S1` `880` and `LF_051_S2` `1,103`), demonstrating strong local background equalization noise on quiet frames.
 4. **Effect of T24 alone (`V0` vs `V1`):** Switching `global_zscore` to `P90` increased `B01` (`428 -> 913 px`) and `S1` (`6,622 -> 9,648 px`) while suppressing quiet `LF_065_S10R` (`306 -> 0 px`).
 5. **Recommendation:** Do **not** replace `global_zscore` with `basic_signed_ahe` for the full 38-case benchmark without first resolving P16 Spatial QC incompatibility and quiet-day over-activation.
+
+## Phase N7-AHE-Q — Simple Signed AHE without Detection QC (5-Case Pilot)
+
+Continuing from `cf6484c`, `V0`/`V4` were reused and three QC-free conditions were executed under `results/n7_simple_ahe_noqc_001/` (`scripts/experiment_n7_ahe_noqc.py`):
+- **`V5`**: `basic_signed_ahe` + `P90` T24 (`abs_floor=0.0`), **P16 Spatial QC OFF** (Global QC ON).
+- **`V6`**: `basic_signed_ahe` + `P90` T24 (`abs_floor=0.0`), **ALL detection QC OFF**.
+- **`V7`**: `global_zscore` + `MAD k=3.0` (`abs_floor=1.0`), **ALL detection QC OFF**.
+
+*(Implementation note: `p16_qc_tracking_input.py` rejects frames with `var < cutoff`, so P16 Spatial QC was truly disabled by passing `det_raw` directly into `load_live_tracking_input(det_raw)`.)*
+
+### Definitive Results (`pilot_variant_comparison.csv`)
+
+| Case | `V4` AHE+QC ON raw / ti / px | `V5` AHE No-P16 raw / ti / px | `V6` AHE No-QC raw / ti / px | `V7` Z No-QC raw / ti / px |
+|---|---:|---:|---:|---:|
+| `LF_007_S1` | 880 / 0 / 0 | 880 / **0** / **0** | 880 / **0** / **0** | 953 / **701** / **6,622** |
+| `LF_051_S2` | 1,103 / 9 / 0 | 1,103 / **9** / **0** | 1,103 / **9** / **0** | 3,327 / **2,954** / **23,491** |
+| `LF_065_S10R` | 1,893 / 0 / 0 | 1,893 / **0** / **0** | 1,893 / **0** / **0** | 1,053 / **198** / **306** |
+| `FAINT_HIST_B01` | 509 / 0 / 0 | 509 / **0** / **0** | 509 / **0** / **0** | 772 / **426** / **667** |
+| `HIST_20101212_B05` | 333 / 0 / 0 | 333 / **0** / **0** | 333 / **0** / **0** | 977 / **957** / **9,017** |
+
+### Scientific Conclusion (Case Closed on Simple Signed AHE)
+- Even with **ALL detection-level QC completely disabled (`V5` & `V6`)**, **`basic_signed_ahe` produces `0` final segmented pixels across ALL 5 pilot cases.**
+- Out of **`4,718` total raw active P04 patches**, **only `9` patches (`0.19%`)** survive the pre-tracking minimum connected-component gate (`min_component_patches = 8`).
+- Under identical QC-free conditions, **`V7` (`global_zscore`) preserves full coherent CME segmentation** (`306–23,491 px`).
+- Therefore, simple signed AHE's failure is **not** solely caused by `T24` saturation or P16 Spatial QC — it is an **intrinsic loss of spatial coherence** under unclipped local ECDF equalization.
