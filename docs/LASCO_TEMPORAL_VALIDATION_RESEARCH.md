@@ -663,3 +663,24 @@ Continuing from `3ef6c45`, the complete 204/204 CDAW v2 archive (23,434 events) 
   - `EXTERNALLY_QUIET_0` (`n=636`, `500` w/ speed, median year `2008`): signed median **`3.9 km/s`** (`IQR: -24.6 to 56.0`), positive-only median **`44.7 km/s`**, `neg=44.6%`, `|v|<25=40.2%`, `EXPLORATORY` (`v>0, R²>=0.5`) **`12.7%`**, net displacement median **`0.00 R☉`**, duration **`120 min`**, `R²=0.151`.
   - `HIGH_ACTIVITY_GE5` (`n=5,824`, `5,504` w/ speed, median year `2012`): signed median **`88.7 km/s`** (`IQR: 3.6 to 209.2`), positive-only median **`140.1 km/s`**, `neg=23.7%`, `|v|<25=13.2%`, `EXPLORATORY` **`39.8%`**, net displacement median **`1.46 R☉`**, duration **`180 min`**, `R²=0.446`.
 - **Caveat**: Exact regression agreement confirms no numerical bug, but `max(front_rsun)` is sensitive to outer mask-boundary jitter and transient detached pixels; negative/near-zero speeds must not be used alone to prove non-CME identity. Note also solar-cycle confounding (`median year 2008` for quiet vs `2012` for high-activity).
+
+## 15. Phase L7-H — Selective RD Frame Extraction & Pilot Case Visualization
+
+Continuing from `0d443f7`, a read-only, memory-mapped server-side extraction pipeline and blinded local visualization suite were implemented and verified on a 5-case pilot.
+
+- **Scripts**:
+  - `scripts/build_l7h_extraction_plan.py` (explicit `01_rd_manifest.csv` row-index mapping & review queue)
+  - `scripts/server_extract_rd_frames.py` (standalone memory-mapped DMLab extractor, read-only, SHA256)
+  - `scripts/render_l7h_cases.py` (sparse family mask reconstruction, RD-only / Segmentation / GIF / Kinematic review)
+- **Critical manifest audit finding**: `array_index` (0-based `.npy` row index) differs from `pair_index` in **3,699** frame rows across the requested cases; explicit manifest timestamp/row-index mapping is mandatory.
+- **Primary review queue**: **135** cases (excluding **12** superseded `v2` flagged `S1`/`S10` cases while preserving their metadata). **60** cross-midnight windows, **0** cross-year windows.
+- **Full-queue extraction estimate**: **3,142** unique frames across 16 years (~**450–500 MiB** compressed NPZ estimated from pilot ratio `18.78 MiB / 130 frames = 0.144 MiB/frame`).
+- **5-case Pilot verification (`status: COMPLETED`, SHA256 verified)**:
+  - `LF_007_S1` (verified isolated, `2021-05-25`, 24 frames)
+  - `LF_029_S7` (narrow CME, `2011-05-29`, 24 frames)
+  - `LF_051_S2` (fast CME, `2012-01-19`, 24 frames)
+  - `LF_065_S10R` (catalog-quiet day, `2008-08-20`, 48 frames)
+  - `HIST_20101212_B05` (historical multiple-CME, `2010-12-12`, 10 frames)
+  - Extracted via DMLab `/home/dyoo12/micromamba/envs/cor2/bin/python` in **4.45 s** → **130 frames, 18.78 MiB** compressed lossless NPZ.
+  - All sparse family mask shapes and orientations verified (`0` alignment mismatches).
+  - Human review sheet (`review/human_review_sheet.csv`) leaves all judgment fields blank (`PENDING_HUMAN_REVIEW`).
