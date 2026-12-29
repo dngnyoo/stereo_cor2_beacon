@@ -625,3 +625,41 @@ PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_mat
 ```
 
 Total runtime: **2.3 s** (18/18 unit tests passing in `1.47s`).
+
+## 13. Phase L7-F3 — Finalized Representative Case Suite (v3) & Unified Extraction Manifest
+
+Continuing from `3ef6c45`, the complete 204/204 CDAW v2 archive (23,434 events) and 996/996 `CME-Seg-LASCO` cross-match were used to finalize the `v3` benchmark suite while preserving all 56 prior `v2` IDs verbatim.
+
+- **Script**: `scripts/run_l7f3_finalize_cases.py`
+- **Artifacts** (`results/l7_qualitative_event_investigation_001/`):
+  - `lasco_case_selection_frozen_v3.csv` (**68 cases**: 56 original `v2` preserved + 7 `S1` replacements + 5 `S10` replacements)
+  - `lasco_case_selection_revision_log_v3.csv`
+  - `lasco_case_observation_windows_v3.csv`
+  - `lasco_faint_visual_screening_candidates.csv` (**18 candidates**, all marked `PENDING_FAINTNESS_VERIFICATION`)
+  - `fast_cme_pool_audit.csv`
+  - `unified_case_extraction_manifest.csv` (**135 deduplicated UTC windows** from 151 input entries)
+  - `case_extraction_storage_estimate.json`
+
+### Key L7-F3 Findings
+- **S1 Simple / Isolated replacements**: 7 verified replacements (`LF_057_S1R`–`LF_063_S1R`, 0 CDAW neighbors within ±6h, E12 eligible, Good/Excellent quality) bring verified isolated `S1` cases to **8** (including `LF_007_S1`).
+- **S10 Quiet-period replacements**: 5 verified catalog-quiet replacements (`LF_064_S10R`–`LF_068_S10R`, `RD>=40/day`, `0` CDAW/CACTus/SEEDS/MVCC) from an eligible pool of **51** days bring verified catalog-quiet `S10` days to **6** (including `LF_050_S1`). These are catalog-quiet controls, not confirmed CME-free periods.
+- **Fast CME pool audit**: Across `CME-Seg-LASCO` 2007–2023 (`n=996`), **0** missing/invalid speeds, **26** events `>=1,000 km/s` (`17` E12 coverage-eligible, `9` excluded). Across full CDAW v2 (`n=23,434`), **359** events are `>=1,000 km/s` (`1.53%`), `61` `>=1,500 km/s`, `16` `>=2,000 km/s`, and `10` missing speeds. All 6 prior `S2` cases (`LF_051_S2`–`LF_056_S2`) are preserved.
+- **Faint visual screening pool**: **18** candidates (`2` explicit CDAW remarks + `1` historical `2009-12-15` B01 benchmark + `15` stratified QI3 events), all `PENDING_FAINTNESS_VERIFICATION`.
+- **Unified extraction & storage estimate**: 151 entries merge into **135** non-overlapping UTC windows covering **3,578** RD frames (~**894.5 MiB** preprocessed `256×256` float32; raw FITS ~**1.86–7.43 GiB** including 1 preceding frame/window). **16** annual `family_pixel_masks.npz` files (**38.33 MiB**) are already local.
+
+## 14. Phase L7-G — Kinematic Measurement Audit & Independent Speed Recomputation
+
+- **Script**: `scripts/run_l7g_kinematic_audit.py`
+- **Artifacts**: `kinematic_implementation_audit.md`, `kinematic_speed_recomputation.csv`, `kinematic_consistency_summary.json`, `quiet_active_kinematic_robustness.csv`, and 3 figures (`fig_l7g_*.png`).
+
+### Key L7-G Findings
+- **Audited source**: `cme_pipeline/stages/segmentation/cme_catalog.py`, `continuous_catalog.py`, `utils/geometry.py`, `standard_catalog_parent.py`. Uses `solar_radius_km=695700.0`, `rsun_px` from FITS `RSUN / 117.6 arcsec/px` (`8.4251–8.5303 px` across 2007–2023), `front_rsun = max((r/rsun_px)[mask])`, and signed OLS `np.polyfit(seconds, heights_km, 1)` for `>=3` unique timestamps.
+- **Exact numerical consistency (`n=20,662` events; `17,509` with valid speed)**:
+  - Median `|recomputed - archived|` speed: **`4.62e-14 km/s`** (max **`2.10e-12 km/s`**)
+  - Median `|recomputed - archived|` R²: **`1.11e-16`** (max **`1.19e-13`**)
+  - Synthetic trajectory checks (zero motion, constant 500 km/s, irregular cadence 350 km/s, missing observation 350 km/s): all exact to `<1e-8 km/s`.
+- **Phase L7 label-mismatch bug identified**: `cme_catalog.py` emits only `EXPLORATORY` (`5,470`), `LOW_CONFIDENCE` (`12,039`), and `INSUFFICIENT_FRAMES` (`3,153`). No `HIGH_CONFIDENCE` label exists, which caused `frac_high_conf_speed=0.0` in L7.
+- **Quiet vs Active robustness (Cohort C, independently recomputed)**:
+  - `EXTERNALLY_QUIET_0` (`n=636`, `500` w/ speed, median year `2008`): signed median **`3.9 km/s`** (`IQR: -24.6 to 56.0`), positive-only median **`44.7 km/s`**, `neg=44.6%`, `|v|<25=40.2%`, `EXPLORATORY` (`v>0, R²>=0.5`) **`12.7%`**, net displacement median **`0.00 R☉`**, duration **`120 min`**, `R²=0.151`.
+  - `HIGH_ACTIVITY_GE5` (`n=5,824`, `5,504` w/ speed, median year `2012`): signed median **`88.7 km/s`** (`IQR: 3.6 to 209.2`), positive-only median **`140.1 km/s`**, `neg=23.7%`, `|v|<25=13.2%`, `EXPLORATORY` **`39.8%`**, net displacement median **`1.46 R☉`**, duration **`180 min`**, `R²=0.446`.
+- **Caveat**: Exact regression agreement confirms no numerical bug, but `max(front_rsun)` is sensitive to outer mask-boundary jitter and transient detached pixels; negative/near-zero speeds must not be used alone to prove non-CME identity. Note also solar-cycle confounding (`median year 2008` for quiet vs `2012` for high-activity).
