@@ -428,3 +428,72 @@ Verified across all 3 archived runs (`results/p3_p4_full_pipeline_001/e0_baselin
 ## Answer to Central Research Question
 
 **No.** Unclipped local ECDF adaptive histogram equalization (`S2`) provides **no advantage** over global Median/MAD (`S1`) for STEREO-A COR2 CME detection or segmentation. By stretching quiet tiles to full `±1.0` dynamic range, it destroys spatial contrast between CME and background noise, causes scattered noise-patch detections, and triggers near-total P16 spatial QC rejection. Between the remaining enhanced candidates (`S1` vs `E3`), global Median/MAD (`S1`) is simpler, parameter-free, preserves B01/B04 continuity far better, and suffers only `1` QC rejection across B01–B05 (vs `12` for `E3`), while producing visually comparable enhancement.
+
+---
+
+# Controlled P16 Spatial QC Ablation Study (`Q0`–`Q7`)
+
+- **Status**: Complete across `S0`, `S1`, `S2`, and `E3` (`N3R6`) with P16 Spatial QC `ON` vs `OFF`.
+- **Production default**: `global_zscore` + P16 Spatial QC `ON` preserved; `main` untouched.
+- **Controlled design**: `Q1`, `Q3`, `Q5`, `Q7` disable **only** the `p16_normalized_weighted_tile_variance < 1.5` rejection step. Global activation QC (`0.70`), warmup, causal `T24`, outer/absolute floors, pre-size gate (`8`), tracking (`a5b_nr2`), association, filtering, recovery, and baseline-derived signed segmentation signal remain identical.
+
+## Raw Parity Verification (`q_pair_raw_parity.csv`)
+
+- **12 / 12 `(pair, run)` checks PASS**: `raw_patch_state_equal = True`, `raw_labels_equal = True`, `raw_summary_equal = True` for `Q0/Q1`, `Q2/Q3`, `Q4/Q5`, and `Q6/Q7` across all three source runs.
+
+## P16 Normalized Weighted Tile Variance Mechanism (`p16_nwtv_mechanism.csv`)
+
+| Case | `S0` (median [min, max]) | `S1` (median [min, max]) | `S2` (median [min, max]) | `E3` (median [min, max]) |
+|---|---|---|---|---|
+| B01 | 2.52 [1.48, 15.00] | 2.43 [1.60, 6.68] | **0.80** [0.43, 1.13] | 1.54 [1.26, 2.37] |
+| B02 | 8.58 [3.97, 14.11] | 5.03 [2.60, 10.98] | **0.58** [0.45, 0.79] | 2.27 [1.60, 5.04] |
+| B03 | 15.00 [7.01, 15.00] | 6.51 [1.44, 12.88] | **0.91** [0.40, 1.43] | 1.63 [0.82, 2.55] |
+| B04 | 8.71 [5.67, 13.42] | 2.78 [2.34, 3.82] | **0.52** [0.40, 1.04] | 1.58 [0.87, 2.10] |
+| B05 | 9.72 [6.49, 14.68] | 5.68 [4.48, 6.89] | **1.17** [0.68, 1.79] | 2.70 [1.96, 3.24] |
+
+Because `NWTV = Var(tile_means) / Mean(tile_means)^2` measures spatial concentration of threshold excess, local CDF equalization inherently flattens it (`S2` collapses to `0.52–1.17`; `E3` hugs the `1.5` cutoff on B01, B03, and B04).
+
+## Full-Pipeline ON vs OFF Results (`qc_ablation_case_summary.csv`)
+
+| Case | QID | Method | QC | P16 rej. | Raw P04 | QC-surv. P04 | Actual Track In | Active seg fr | Seg px | Active families | IoU vs Q0 |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---|---:|
+| B01 | Q0 | S0 | ON | 1 | 730 | 630 | 350 | 3 | 456 | `FAM_T02` | 1.000 |
+| B01 | Q1 | S0 | OFF | 0 | 730 | 730 | 413 | 6 | 704 | `FAM_T02` | 0.648 |
+| B01 | Q2 | S1 | ON | 0 | 819 | 819 | 396 | 7 | 982 | `FAM_T01;FAM_T06` | 0.223 |
+| B01 | Q3 | S1 | OFF | 0 | 819 | 819 | 396 | 7 | 982 | `FAM_T01;FAM_T06` | 0.223 |
+| B01 | Q4 | S2 | ON | 12 | 508 | 0 | **0** | **0** | **0** | none | 0.000 |
+| B01 | Q5 | S2 | OFF | 0 | 508 | 508 | **0** | **0** | **0** | none | 0.000 |
+| B01 | Q6 | E3 | ON | 4 | 830 | 583 | 270 | 0 | 0 | none | 0.000 |
+| B01 | Q7 | E3 | OFF | 0 | 830 | 830 | 353 | **2** | **207** | `FAM_T03` | 0.000 |
+| B02 | Q0/Q1 | S0 | ON/OFF | 0/0 | 497 | 497 | 475 | 9 | 5,043 | `FAM_T13` | 1.000 |
+| B02 | Q2/Q3 | S1 | ON/OFF | 0/0 | 1,302 | 1,302 | 1,053 | 9 | 11,489 | `FAM_T18`/`T19` | 0.439 |
+| B02 | Q4 | S2 | ON | 9 | 332 | 0 | **0** | **0** | **0** | none | 0.000 |
+| B02 | Q5 | S2 | OFF | 0 | 332 | 332 | **8** | **0** | **0** | none | 0.000 |
+| B02 | Q6/Q7 | E3 | ON/OFF | 0/0 | 1,110 | 1,110 | 879 | 9 | 9,596 | `FAM_T15`/`T19` | 0.526 |
+| B03 | Q0/Q1 | S0 | ON/OFF | 0/0 | 79 | 79 | 0 | 0 | 0 | none | 1.000 |
+| B03 | Q2 | S1 | ON | 1 | 1,709 | 1,535 | 989 | 11 | 3,423 | `FAM_T18;T21;T26` | 0.000 |
+| B03 | Q3 | S1 | OFF | 0 | 1,709 | 1,709 | 1,127 | 10 | 3,839 | `FAM_T19;T26` | 0.000 |
+| B03 | Q4 | S2 | ON | 17 | 621 | 0 | **0** | **0** | **0** | none | 1.000 |
+| B03 | Q5 | S2 | OFF | 0 | 621 | 621 | **10** | **0** | **0** | none | 1.000 |
+| B03 | Q6 | E3 | ON | 5 | 1,668 | 1,267 | 775 | 7 | 2,713 | `FAM_T15;T23` | 0.000 |
+| B03 | Q7 | E3 | OFF | 0 | 1,668 | 1,668 | 941 | **12** | **3,454** | `FAM_T19;T27` | 0.000 |
+| B04 | Q0/Q1 | S0 | ON/OFF | 0/0 | 264 | 264 | 128 | 6 | 1,622 | `FAM_T14` | 1.000 |
+| B04 | Q2/Q3 | S1 | ON/OFF | 0/0 | 685 | 685 | 456 | 7 | 4,607 | `FAM_T32;T36` | 0.352 |
+| B04 | Q4 | S2 | ON | 7 | 306 | 0 | **0** | **0** | **0** | none | 0.000 |
+| B04 | Q5 | S2 | OFF | 0 | 306 | 306 | **0** | **0** | **0** | none | 0.000 |
+| B04 | Q6 | E3 | ON | 3 | 690 | 424 | 276 | 4 | 2,911 | `FAM_T27;T28` | 0.330 |
+| B04 | Q7 | E3 | OFF | 0 | 690 | 690 | 411 | **7** | **4,149** | `FAM_T32;T34` | 0.391 |
+| B05 | Q0/Q1 | S0 | ON/OFF | 0/0 | 978 | 978 | 958 | 10 | 9,024 | `FAM_T15;T16` | 1.000 |
+| B05 | Q2/Q3 | S1 | ON/OFF | 0/0 | 3,047 | 3,047 | 2,857 | 10 | 29,049 | `FAM_T13;T14` | 0.311 |
+| B05 | Q4 | S2 | ON | 9 | 298 | 31 | **0** | **0** | **0** | none | 0.000 |
+| B05 | Q5 | S2 | OFF | 0 | 298 | 298 | **0** | **0** | **0** | none | 0.000 |
+| B05 | Q6/Q7 | E3 | ON/OFF | 0/0 | 2,562 | 2,562 | 2,321 | 10 | 23,472 | `FAM_T16;T17;T18` | 0.384 |
+
+## Answers to Research Questions
+
+1. **Does basic AHE (`S2`) remain ineffective without P16 Spatial QC?** **Yes.** Even with QC disabled (`Q5`), `S2` yields `0` tracks, `0` families, and `0` segmented pixels across all five benchmarks (`actual_tracking_input` = `0 / 8 / 10 / 0 / 0`).
+2. **Was `S2`'s failure primarily due to QC incompatibility?** **No.** Unclipped local ECDF equalization destroys spatial coherence intrinsicaly so patches fail the `min_component_patches >= 8` tracking gate.
+3. **Does robust CLAHE (`E3`) recover meaningful CME structures when QC is disabled?** **Yes.** `Q6 → Q7` restores B01 (`0 → 207 px`, 2 frames), extends B03 (`2,713 → 3,454 px`, 12 frames), and restores B04 continuity (`2,911 → 4,149 px`, 7 frames).
+4. **Does `S1` (Global Median/MAD) remain comparable or better with less complexity?** **Yes.** Under QC-OFF, `S1` matches or exceeds `E3` on B01 (`982` vs `207 px`), B03 (`3,839` vs `3,454 px`), and B04 (`4,607` vs `4,149 px`), with no extra histogram parameters and much stronger NWTV separation (`2.43–6.51` vs `1.54–2.70`).
+5. **Does disabling QC affect `S1` B02→B03 merging?** Yes: removing the single pair-113 QC break merges B03 back into B02 (`3 → 2` families in `Q3`).
+6. **Is P16 Spatial QC measuring a property suppressed by local equalization?** **Yes.** Local CDF equalization inherently compresses tile-excess coefficient of variation (`NWTV`).
