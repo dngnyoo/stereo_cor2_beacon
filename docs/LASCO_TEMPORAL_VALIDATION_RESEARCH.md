@@ -555,3 +555,41 @@ PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_mat
 ```
 
 Total runtime: **2.3 s** (16/16 unit tests passing in `1.47s`). All tables, rubric, blinded review sheet, and 4 figures saved under `results/l7_qualitative_event_investigation_001/`.
+
+---
+
+## 11. Phase L7-F — Independent LASCO-Driven Representative CME Case Selection (`S1–S10`)
+
+### 11.1 Selection Design & Strict Blinding
+
+All candidate dates were selected **strictly from `CME-Seg-LASCO` + `CDAW v2` + `E12` RD coverage manifests** (`seed = 42`) and frozen to `lasco_case_selection_frozen.csv` **before** loading any `E12`, `CACTus`, `SEEDS`, or `MVCC` detection outputs.
+
+- Total 2007–2023 inventory: **`996`** events (`720` E12 RD-eligible)
+- Frozen selected sample: **`50` independent cases** across `S1, S3, S5, S6, S7, S8, S9, S10`
+- Visual verification status: **`PENDING_IMAGE_INSPECTION`** (no visual evidence invented)
+
+### 11.2 Pool Sizes & Post-Freeze `E12 Identity` `±6h` Cross-Check
+
+| Category | Available Pool | Frozen Sample | Post-Freeze `E12 Identity` (`±6h`) | Note |
+|---|---:|---:|---:|---|
+| **`S1_SIMPLE_ISOLATED`** | 87 | 8 | **8/8** | Limb, QI 4–5, 0 nearby ±6h |
+| **`S2_FAST_GE1000`** | 0 | 0 | — | Needs additional CDAW v2 monthly speed files for 2012–2023 |
+| **`S3_SLOW_LE300`** | 13 | 6 | **6/6** | Verified CDAW `v ≤ 300 km/s` |
+| **`S4_FAINT_EXPLICIT_REMARK`** | 0 | 0 | — | No explicit `faint/weak/diffuse` remark in downloaded 18 CDAW months; **not** inferred from speed/width/QI |
+| **`S5_FULL_HALO`** | 55 | 6 | **6/6** | `width = 360°` |
+| **`S6_PARTIAL_HALO`** | 174 | 6 | **6/6** | CME-Seg-LASCO Partial Halo |
+| **`S7_NARROW_LE30`** | 28 | 6 | **4/6** | `width ≤ 30°` (harder narrow events) |
+| **`S8_MULTIPLE_WITHIN_2H`** | 72 | 6 | **5/6** | `≥1` neighboring LASCO event within ±2h |
+| **`S9_COMPLEX_CANDIDATE`** | 23 | 6 | **6/6** | Overlapping wide (`≥120°`) candidate |
+| **`S10_QUIET_PERIOD`** | 405 days | 6 | **3/6** | `RD ≥ 40/day`, 0 external/LASCO events (**not** confirmed CME-free) |
+
+### 11.3 Reproducibility
+
+```bash
+cd ~/stereo_cor2_lasco
+source ~/stereo_cor2_demo_light/.venv/bin/activate
+PYTHONPATH=. python scripts/run_l7f_lasco_case_selection.py --seed 42
+PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_matching.py tests/test_l4_validation.py tests/test_l5_robustness.py tests/test_l6_external_catalog.py tests/test_l6b_extended.py tests/test_l7_investigation.py tests/test_l7f_selection.py
+```
+
+Total runtime: **1.6 s** (17/17 unit tests passing in `1.56s`). All 8 required CSV/JSON outputs saved under `results/l7_qualitative_event_investigation_001/`.
