@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Fetch & parse official CDAW SOHO/LASCO C2 monthly downtime logs (2007-2023).
 
-Source: https://cdaw.gsfc.nasa.gov/CME_list/UNIVERSAL/downtime/c2dt_YYYYMM.txt
-Each line lists an outage >= 3 hours in format:
-    YYYY/MM/DD HH:MM - YYYY/MM/DD HH:MM
-Resumable: skips already-downloaded files. Never fabricates missing months.
+Hardened for L8-Final:
+- Conservative request pacing (--delay-sec, default 0.8s)
+- Bounded retries with exponential backoff
+- Strict HTML-error rejection (never saves HTML error pages as downtime text)
+- Resumable: preserves already-verified valid local files.
 """
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ import hashlib
 import json
 import re
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -24,6 +26,15 @@ OUT_DIR = Path("results/l8_meeting_validation_completion_001")
 GAP_RE = re.compile(
     r"(\d{4}/\d{2}/\d{2}\s+\d{2}:\d{2}(?::\d{2})?)\s*-\s*(\d{4}/\d{2}/\d{2}\s+\d{2}:\d{2}(?::\d{2})?)"
 )
+
+
+def is_valid_downtime_text(text: str) -> bool:
+    s = text.lstrip()
+    if not s:
+        return True  # Empty valid month (0 gaps reported)
+    if s.startswith("<") or "<html" in s[:300].lower():
+        return False
+    return ("downtime" in s[:200].lower()) or ("lasco" in s[:200].lower()) or bool(GAP_RE.search(s))
 
 
 def parse_downtime_text(text: str, year_month: str) -> list[dict]:
@@ -50,12 +61,16 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--raw-dir", type=Path, default=RAW_DIR)
     p.add_argument("--out-dir", type=Path, default=OUT_DIR)
+    p.add_argument("--delay-sec", type=float, default=0.8)
+    p.add_argument("--max-retries", type=int, default=3)
+    p.add_argument("--max-downloads", type=int, default=0, help="0 = all remaining")
     args = p.parse_args()
     args.raw_dir.mkdir(parents=True, exist_ok=True)
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
     avail = []
     all_gaps = []
+    n_new_ok = 0
     for y in range(2007, 2024):
         for m in range(1, 13):
             ym = f"{y}_{m:02d}"
@@ -63,25 +78,45 @@ def main():
             url = f"{BASE_URL}/{fname}"
             fp = args.raw_dir / fname
             status = "FETCH_FAILED"
-            if not fp.is_file():
-                for attempt in range(3):
+            valid_local = False
+            if fp.is_file():
+                txt = fp.read_text(encoding="latin-1", errors="replace")
+                if is_valid_downtime_text(txt):
+                    status = "CACHED_LOCAL"
+                    valid_local = True
+                else:
+                    fp.unlink(missing_ok=True)
+
+            if not valid_local and (args.max_downloads == 0 or n_new_ok < args.max_downloads):
+                for attempt in range(args.max_retries):
                     try:
-                        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; academic-research)"})
-                        data = urllib.request.urlopen(req, timeout=12).read()
+                        req = urllib.request.Request(
+                            url,
+                            headers={"User-Agent": "Mozilla/5.0 (compatible; academic-research; stereo-cor2)"},
+                        )
+                        data = urllib.request.urlopen(req, timeout=15).read()
+                        decoded = data.decode("latin-1", errors="replace")
+                        if not is_valid_downtime_text(decoded):
+                            status = "REJECTED_HTML_ERROR"
+                            time.sleep(args.delay_sec * (2 ** attempt))
+                            continue
                         fp.write_bytes(data)
                         status = "DOWNLOADED"
+                        valid_local = True
+                        n_new_ok += 1
+                        time.sleep(args.delay_sec)
                         break
                     except urllib.error.HTTPError as e:
                         if e.code == 404:
                             status = "HTTP_404_NO_FILE"
                             break
-                        time.sleep(0.6 * (attempt + 1))
+                        time.sleep(args.delay_sec * (2 ** attempt))
                     except Exception:
-                        time.sleep(0.6 * (attempt + 1))
-            else:
-                status = "CACHED_LOCAL"
+                        time.sleep(args.delay_sec * (2 ** attempt))
+            elif not valid_local:
+                status = "PENDING_LIMIT"
 
-            if fp.is_file():
+            if valid_local and fp.is_file():
                 txt = fp.read_text(encoding="latin-1", errors="replace")
                 gaps = parse_downtime_text(txt, ym)
                 all_gaps.extend(gaps)
@@ -104,10 +139,12 @@ def main():
     summary = {
         "total_months": len(avail_df),
         "verified_months": int(avail_df["status"].isin(["DOWNLOADED", "CACHED_LOCAL"]).sum()),
-        "failed_months": int(avail_df["status"].isin(["FETCH_FAILED"]).sum()),
+        "newly_downloaded": n_new_ok,
+        "failed_months": int(avail_df["status"].isin(["FETCH_FAILED", "REJECTED_HTML_ERROR"]).sum()),
         "http_404_months": int(avail_df["status"].isin(["HTTP_404_NO_FILE"]).sum()),
         "total_c2_gaps_ge3h": int(len(gaps_df)),
         "total_downtime_hours": round(float(gaps_df["duration_hours"].sum()), 2) if not gaps_df.empty else 0.0,
+        "resolution_limitation": "CDAW C2 downtime files report gaps >= 3 hours only; absence of a gap does NOT guarantee continuous C2/C3 coverage.",
     }
     (args.out_dir / "c2_downtime_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))

@@ -728,3 +728,16 @@ Continuing from `2c36c25`, the remaining meeting-requested analyses were complet
 - **L8-D (Multiple-CME Evidence & Compact Adaptive Normalization Benchmark)**:
   - **13** multiple/complex candidates (`S8`, `S9`, `HIST_20101212_B05`) audited for CDAW multiplicity vs active E12 family masks; official CDAW monthly movie URLs staged (`simultaneous_lasco_visibility = PENDING_HUMAN_VISUAL_VERIFICATION`).
   - **28-case** balanced benchmark staged in `adaptive_normalization_benchmark.csv` (4 each from `S1`, `S2`, `S3`, `S7`, `S8`, `S9`, `S10`). No new normalization experiments launched.
+
+## 18. Phase L8-Final — Coverage Hardening, Population B Independent Cross-Check & AN Benchmark v2
+
+Continuing from `8bacb73`, the final pre-normalization LASCO audit artifacts were produced:
+
+- **Scripts**: hardened `scripts/fetch_cdaw_c2_downtime.py` (HTML-error validation, exponential backoff, conservative pacing) and `scripts/run_l8_final.py`.
+- **Population A vs B correction (`pipeline_centered_lasco_crosscheck.csv`)**:
+  - **Population A** (`ONLY_E12`, `n=16`): exact CDAW correspondence is expected by reference-catalog construction and MUST NOT be cited as independent validation.
+  - **Population B** (`2,739` E12 detections with `0` external STEREO catalog support within `±2h`): **`1,306 / 2,739` (`47.7%`)** have a CDAW v2 event within `±2h`, and **`2,292 / 2,739` (`83.7%`)** within `±6h` (temporal support only; physical identity requires visual confirmation and chance-baseline context).
+- **Speed subgroup reporting nuance**: Fine-bin `±2h` observed agreement is **not** strictly monotonic across all 5 groups (`SLOW_LT300 = 69.7%` vs `MOD_LOW_300_500 = 67.3%`), although `>=500 km/s` increases monotonically (`75.9% -> 80.4% -> 88.2%`).
+- **Coverage-restricted sensitivity (`coverage_restricted_agreement_summary.csv`, `lasco_final_coverage_audit.json`)**: C2 downtime files only log reported gaps `>=3 hours`; absence of a reported gap does not prove continuous C2/C3 coverage.
+- **Visual review queues (`multiple_cme_visual_review_queue.csv`, `faint_cme_visual_review_queue.csv`, `lasco_visual_retrieval_inventory.csv`)**: **13** multiple/complex cases + **18** faintness candidates ready with local COR2 visualizations and staged official CDAW movie URLs (no bulk LASCO downloads; human judgments remain blank).
+- **Adaptive Normalization Benchmark v2 (`adaptive_normalization_benchmark_v2.csv`)**: Preserves frozen `v1` (**28 cases**) and adds **6** faint screening candidates + **4** historical regression benchmarks (`B02–B05`; `B01` included via `FAINT_HIST_B01`) → **38 cases total**. No new normalization experiments started.
