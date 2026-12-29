@@ -1,0 +1,54 @@
+{
+  "catalogs": [
+    {
+      "month": "2009_12",
+      "file": "external_catalogs/lasco_cdaw/raw/univ2009_12.txt",
+      "url": "https://cdaw.gsfc.nasa.gov/CME_list/UNIVERSAL_ver2/text_ver/univ2009_12.txt",
+      "status": "REUSED",
+      "bytes": 9531,
+      "sha256": "253dfef616b390baf1d260cbc942aec0c2f0ab9d5f382f87c2723cd1822d5eb6",
+      "parsed_events": 77,
+      "fetched_utc": "2026-12-29T00:43:38.138049+00:00"
+    },
+    {
+      "month": "2010_12",
+      "file": "external_catalogs/lasco_cdaw/raw/univ2010_12.txt",
+      "url": "https://cdaw.gsfc.nasa.gov/CME_list/UNIVERSAL_ver2/text_ver/univ2010_12.txt",
+      "status": "REUSED",
+      "bytes": 14771,
+      "sha256": "9ecc6e72895c9532e61d69601b0cf5c92a22316c11b1476a533c63256f92e272",
+      "parsed_events": 122,
+      "fetched_utc": "2026-12-29T00:43:38.142325+00:00"
+    },
+    {
+      "month": "2024_05",
+      "file": "external_catalogs/lasco_cdaw/raw/univ2024_05.txt",
+      "url": "https://cdaw.gsfc.nasa.gov/CME_list/UNIVERSAL_ver2/text_ver/univ2024_05.txt",
+      "status": "REUSED",
+      "bytes": 22307,
+      "sha256": "df099b41cb0b3405eb5e9ac8140b5805c174043e97905067b07ba808f83e77a8",
+      "parsed_events": 192,
+      "fetched_utc": "2026-12-29T00:43:38.146963+00:00"
+    }
+  ],
+  "documentation_probes": [
+    {
+      "name": "cdaw_cme_list_index.html",
+      "url": "https://cdaw.gsfc.nasa.gov/CME_list/",
+      "status": "UNAVAILABLE",
+      "error": "Remote end closed connection without response"
+    },
+    {
+      "name": "cdaw_data_gaps_check.txt",
+      "url": "https://cdaw.gsfc.nasa.gov/CME_list/UNIVERSAL/text_ver/data_gap.txt",
+      "status": "UNAVAILABLE",
+      "error": "Remote end closed connection without response"
+    },
+    {
+      "name": "cdaw_ver2_index.html",
+      "url": "https://cdaw.gsfc.nasa.gov/CME_list/UNIVERSAL_ver2/text_ver/",
+      "status": "OK",
+      "bytes": 76693
+    }
+  ]
+}
