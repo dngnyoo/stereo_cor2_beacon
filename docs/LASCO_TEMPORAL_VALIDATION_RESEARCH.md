@@ -593,3 +593,35 @@ PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_mat
 ```
 
 Total runtime: **1.6 s** (17/17 unit tests passing in `1.56s`). All 8 required CSV/JSON outputs saved under `results/l7_qualitative_event_investigation_001/`.
+
+---
+
+## 12. Phase L7-F2 — Complete 2007–2023 CDAW v2 Archive & Representative Suite v2
+
+### 12.1 Complete CDAW v2 Acquisition & Exact Cross-Match
+
+- **Completeness**: **`204 / 204` months (100.0%)** covering `2007-01` through `2023-12` downloaded and parsed (**`23,434` CDAW v2 events**).
+- **Exact `CME-Seg-LASCO` cross-match**: **`996 / 996` (100.0%)** exact-to-the-second (`987` unique `EXACT_MATCH` + `9` `EXACT_TIME_MULTI_CPA_RESOLVED`, **`0` unmatched**).
+
+### 12.2 S2 (Fast CME) & S4 (Faint CME) Completion
+
+- **`S2_FAST_GE1000` (`v ≥ 1,000 km/s`)**: **`17` eligible** CME-Seg-LASCO events recovered; **`6` selected** (top-2 fastest + 4 stratified random, `seed=42`) and appended to `lasco_case_selection_frozen_v2.csv`.
+- **`S4_FAINT_EXPLICIT_REMARK`**: Across all **`23,434`** CDAW v2 events (2007–2023), only **`2`** carry explicit `faint/weak/diffuse` remarks, and **`0`** appear in `CME-Seg-LASCO`. Faintness was **not** inferred from low speed, width, or quality index.
+
+### 12.3 Revalidation of Original 50 Frozen Cases (All 50 IDs Preserved)
+
+- `RETAINED_VERIFIED`: **`38 / 50`**
+- `FLAGGED_NOT_ISOLATED_IN_FULL_CDAW`: **`7 / 8`** `S1` cases had neighboring CDAW events within `±6h` (previously missed by partial 18-month CDAW subset).
+- `FLAGGED_HAS_CDAW_EVENTS`: **`5 / 6`** `S10` quiet days actually contained CDAW events.
+- **Total frozen v2 suite**: **`56` cases** (`lasco_case_selection_frozen_v2.csv`).
+
+### 12.4 Reproducibility
+
+```bash
+cd ~/stereo_cor2_lasco
+source ~/stereo_cor2_demo_light/.venv/bin/activate
+PYTHONPATH=. python scripts/run_l7f2_complete_cdaw.py --seed 42
+PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_matching.py tests/test_l4_validation.py tests/test_l5_robustness.py tests/test_l6_external_catalog.py tests/test_l6b_extended.py tests/test_l7_investigation.py tests/test_l7f_selection.py tests/test_l7f2_complete.py
+```
+
+Total runtime: **2.3 s** (18/18 unit tests passing in `1.47s`).
