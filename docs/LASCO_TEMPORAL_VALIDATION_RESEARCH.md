@@ -294,3 +294,82 @@ PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_mat
 ```
 
 Outputs under `results/l4_full_archive_validation_001/` include `annual_run_audit.csv`, `annual_rd_coverage_2007_2023.csv`, `reference_event_eligibility.csv`, `matching_sensitivity_with_chance.csv`, `identity_vs_r1_paired.csv`, `subgroup_summary.csv`, `unmatched_reference_events_id_6h.csv`, `external_catalog_comparison_2011.csv`, `conservative_assignment_identity_6h.csv`, and `figures/fig1`–`fig6`.
+
+---
+
+## 7. Phase L5 — Temporal Validation Methodology and Chance Agreement Robustness
+
+### 7.1 Exact L4 Reproduction & Excluded-Event Audit
+
+- **L4 reproduced exactly (`matches_l4_baseline_exact = true`)**:
+  - Total reference events: `1,501` | Within `2007–2023`: `996` | Eligible: **`720`** | Excluded: **`276`**
+  - Deduplicated evaluation events: `Identity = 20,658`, `R1 = 20,698`
+  - Observed agreement (`Identity`): **`±2h = 71.81%`**, **`±6h = 92.22%`**
+- **Breakdown of the 276 excluded reference events**:
+  - `2015_SUPERIOR_CONJUNCTION_GAP`: **`118`** (42.8%)
+  - `LOW_CADENCE_OR_PARTIAL_COVERAGE`: **`101`** (36.6%)
+  - `ZERO_RD_IN_PM6H`: **`42`** (15.2%)
+  - `MAJOR_ARCHIVE_OR_INSTRUMENT_GAP_GT24H`: **`15`** (5.4%)
+- **Exact assignment note**: L4 used exact Hungarian assignment for connected components with `|cr|×|cp| ≤ 10,000` and greedy fallback only above that threshold.
+
+### 7.2 Coverage Eligibility Sensitivity (`min_n_pm6h` ∈ {6,9,12,15,18} × `max_nearest_h` ∈ {0.5,1,2,3} × one/two-sided)
+
+Across the entire sensitivity grid (`n_eligible = 644–787`):
+- `A_obs (±2h)` remains stable in **`68.6%–72.1%`** (baseline `71.8%`).
+- `A_excess (±2h, C0)` remains stable in **`+22.3%p` to `+25.8%p`** (baseline `+25.7%p` at 100 perms).
+- `A_obs (±6h)` remains stable in **`92.2%–92.6%`** (baseline `92.2%`).
+- Requiring observations on both sides at baseline (`min_n=12, max_nearest=2h`) removes only 4 events (`720 → 716`).
+
+### 7.3 Alternative Null Models & Bias Quantification (`n_perm = 1,000`, `seed = 42`)
+
+Equation for chance-adjusted agreement (never clipped; `NaN` when `A_chance ≥ 1`; **not** Cohen's kappa or accuracy):
+
+```text
+A_excess   = A_obs − A_chance
+A_adjusted = (A_obs − A_chance) / (1 − A_chance)
+```
+
+| Null Model | `±1h` Chance / **Excess** / Adj | **`±2h` Chance / Excess / Adj** | `±3h` Chance / **Excess** / Adj | `±6h` Chance / **Excess** / Adj |
+|---|---:|---:|---:|---:|
+| **C0** (Annual circular shift, L4) | 26.6% / **+21.1%p** / 28.7% | 46.6% / **+25.3%p** / 47.3% | 60.0% / **+20.4%p** / 51.0% | 79.5% / **+12.7%p** / 62.1% |
+| **C1** (Coverage-aware uniform) | 30.6% / **+17.1%p** / 24.6% | 53.0% / **+18.8%p** / 40.0% | 67.6% / **+12.9%p** / 39.6% | 86.6% / **+5.7%p** / 42.1% |
+| **C2** (Local displacement 7–14d) | 30.4% / **+17.3%p** / 24.8% | 52.9% / **+18.9%p** / 40.2% | 67.3% / **+13.1%p** / 40.1% | — |
+| **C3** (Quarterly block shift) | 30.5% / **+17.1%p** / 24.6% | 53.0% / **+18.8%p** / 40.0% | 67.5% / **+12.9%p** / 39.8% | — |
+
+- **Key Bias Finding**: `C0` shifted pipeline events *into* observation gaps, lowering chance agreement by **~6.4–7.1%p** and **inflating excess agreement** by the same amount compared to all three coverage-aware null models (`C1`, `C2`, `C3`), which agree with each other within **0.2%p**.
+- **Robust Core Finding**: Even after correcting this bias, **`±2h` remains the peak of excess agreement (`+18.8%p` to `+18.9%p`, `A_adjusted ≈ 40.0%`)** across every coverage-aware null model.
+- **Monte Carlo Convergence (`±2h`, `n_perm = 1,000`)**: `MC_SE = 0.00057–0.00069` (<0.07%p) across all four null models.
+- **Rejection/fallback diagnostics**: `C2` rejected `101,832` (`7–14d`) candidate displacements hitting gaps; `C3` used `1,551` same-year eligible pool fallbacks when quarterly blocks overlapped outages.
+
+### 7.4 Subgroup-Specific Chance Agreement (`±6h`, `C1` null)
+
+- **Category**: `Full Halo` (`n=55`): obs `96.4%`, chance `90.3%`, **excess `+6.1%p`, adj `62.7%`** | `Partial Halo` (`n=174`): obs `96.0%`, adj **`59.3%`** | `Narrow` (`n=24`): obs `87.5%`, chance `74.3%`, **excess `+13.2%p`, adj `51.3%`** | `Limb` (`n=467`): obs `90.6%`, adj **`34.8%`**.
+- **Quality Index**: `3 (Typical)` (`n=441`): adj **`47.3%`** | `5 (Excellent)` (`n=76`): adj **`37.9%`** (higher raw agreement `94.7%` is partly offset by higher chance `91.5%` in solar-max periods) | `4 (Good)` (`n=203`): adj **`29.0%`**.
+
+### 7.5 2011 External Catalogs Under Alternative Nulls (`±6h`, `n = 59`)
+
+| Catalog | Events | `A_obs` | `C0` Chance / Adj (Excess) | `C1` Chance / Adj (Excess) |
+|---|---:|---:|---:|---:|
+| **SEEDS** | 1,632 | 96.6% | 76.8% / **85.4%** (+19.8%p) | 77.8% / **84.8%** (+18.8%p) |
+| **E12 Identity** | 1,362 | 94.9% | 83.4% / **69.5%** (+11.6%p) | 86.9% / **61.2%** (+8.0%p) |
+| **CACTus** | 1,017 | 88.1% | 67.4% / **63.6%** (+20.7%p) | 69.5% / **61.1%** (+18.6%p) |
+| **MVCC** | 194 | 54.2% | 22.6% / **40.9%** (+31.6%p) | 23.6% / **40.1%** (+30.6%p) |
+
+Under coverage-aware `C1`, `E12 Identity` (`61.2%`) and `CACTus` (`61.1%`) converge in chance-adjusted agreement while `CACTus` (+18.6%p) and `SEEDS` (+18.8%p) retain higher raw excess than `E12 Identity` (+8.0%p) due to lower chance crowding.
+
+### 7.6 Audit of the 56 Unmatched Reference Events (`±6h`, `Identity`)
+
+- `NEARBY_EVENT_6_TO_12H_TIMING_OFFSET`: **`41`** (73.2%)
+- `NEARBY_EVENT_12_TO_24H`: **`13`** (23.2%)
+- `NO_PIPELINE_EVENT_WITHIN_24H_VIEWING_OR_WEAK_SIGNAL`: **`2`** (3.6%)
+
+### 7.7 Reproducibility & Runtime
+
+```bash
+cd ~/stereo_cor2_lasco
+source ~/stereo_cor2_demo_light/.venv/bin/activate
+PYTHONPATH=. python scripts/run_l5_robustness.py --n-perm 1000 --n-boot 1000
+PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_matching.py tests/test_l4_validation.py tests/test_l5_robustness.py
+```
+
+Total runtime: **42.8 s** (11/11 unit tests passing in `1.39s`). All 13 CSV/JSON tables and 8 figures saved under `results/l5_methodology_robustness_001/`.
