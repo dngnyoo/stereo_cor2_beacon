@@ -707,3 +707,24 @@ Continuing from `81f33be`, the complete primary visual review queue was selectiv
   - Output: `results/l7_case_visualization_001/review/index.html` (`101,153 bytes`, standalone `file://`).
   - Organizes all 135 cases into **10 prioritized review groups**, hides external catalog / pipeline context behind a reveal toggle, supports RD-only / Segmentation / GIF / Kinematics tabs, blank localStorage-backed human review fields, and **CSV/JSON export**.
   - `human_visual_review_completed: false`.
+
+## 17. Phase L8 — Meeting-Requested LASCO Validation Completion
+
+Continuing from `2c36c25`, the remaining meeting-requested analyses were completed under `results/l8_meeting_validation_completion_001/`:
+
+- **Scripts**: `scripts/run_l8_meeting_validation.py`, `scripts/fetch_cdaw_c2_downtime.py`
+- **L8-A (LASCO C2 Downtime & Outage Audit — Partial)**:
+  - Official CDAW C2 downtime logs (`https://cdaw.gsfc.nasa.gov/CME_list/UNIVERSAL/downtime/c2dt_YYYYMM.txt`, outages `>=3h`) verified reachable.
+  - **23 / 204 months** downloaded and parsed before stopping at 300s due to CDAW connection resets (`resumable` fetcher ready for remaining 181 months). Unfetched months remain explicitly marked `NOT_YET_FETCHED_CDAW_THROTTLED`; no coverage fabricated.
+- **L8-B (CDAW Speed-Based Subgroup Analysis, C1 `n_perm=1,000`, block bootstrap 95% CIs)**:
+  - `E12_720` (`±2h`, `E12 Identity`, fine bins):
+    - `SLOW_LT300` (`n=142`): obs **`69.7%`**, C1 chance **`47.8%`**, excess **`+21.9%p`**, `|offset|=1.305h`
+    - `MOD_LOW_300_500` (`n=287`): obs **`67.3%`**, C1 chance **`53.1%`**, excess **`+14.2%p`**, `|offset|=1.204h`
+    - `MOD_HIGH_500_750` (`n=228`): obs **`75.9%`**, C1 chance **`55.0%`**, excess **`+20.9%p`**, `|offset|=0.895h`
+    - `FAST_750_1000` (`n=46`): obs **`80.4%`**, C1 chance **`57.4%`**, excess **`+23.1%p`**, `|offset|=0.652h`
+    - `VERY_FAST_GE1000` (`n=17`): obs **`88.2%`**, C1 chance **`57.3%`**, excess **`+30.9%p`**, chance-adj **`72.4%`**, `|offset|=0.604h` (`±6h`: **100.0%**)
+  - Faster CMEs exhibit higher observed/excess temporal agreement and monotonically smaller timing offsets (`1.31h -> 0.60h`).
+- **L8-C (E12-Only Qualitative Cross-Check)**: **16** `ONLY_E12` ref events + `HIST_20091215_B01` audited against full 204/204 CDAW v2 (`±2h/±6h/±12h/±24h`); `HIST_20091215_B01` has nearest CDAW event at `-15.5h` (`0` within `±12h`).
+- **L8-D (Multiple-CME Evidence & Compact Adaptive Normalization Benchmark)**:
+  - **13** multiple/complex candidates (`S8`, `S9`, `HIST_20101212_B05`) audited for CDAW multiplicity vs active E12 family masks; official CDAW monthly movie URLs staged (`simultaneous_lasco_visibility = PENDING_HUMAN_VISUAL_VERIFICATION`).
+  - **28-case** balanced benchmark staged in `adaptive_normalization_benchmark.csv` (4 each from `S1`, `S2`, `S3`, `S7`, `S8`, `S9`, `S10`). No new normalization experiments launched.
