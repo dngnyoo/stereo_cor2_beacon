@@ -130,3 +130,86 @@ Based on L0–L2 evidence, Phase L3 should:
 3. **Evaluate many-to-many interval overlap** (e.g., bipartite/interval graph) rather than forced 1-to-1 nearest-neighbor matching, because B05 (multiple eruptions) and B07 (V1 merging) show genuine 1-to-many and many-to-one relationships.
 4. **Report stratification by LASCO quality flag** (`STANDARD`/`HALO` vs `POOR`/`VERY_POOR`/`ONLY_C2`) and by `STEREO-A` gap overlap (`gap_free` vs `gap_affected`).
 5. **Avoid ground-truth language**: report temporal agreement rates, offset distributions (`Δt = t_LASCO - t_STEREO`), and ambiguity counts rather than precision/recall/F1 against LASCO alone.
+
+---
+
+## 5. Phase L3 — Event-Level Validation Using CME-Seg-LASCO
+
+### 5.1 Reference Dataset Audit (`external_catalogs/cme_seg_lasco/`)
+
+- **Official source**: `https://zenodo.org/records/22869577` (`event_stats.csv`, metadata only — no segmentation masks or ZIP archives downloaded).
+- **MD5 checksum verified**: `364815eceaeead6c3d39faee31ccd2ab` (exact match).
+- **Raw rows**: **12,740** frame-level records, 9 columns (`Event`, `Frames`, `Central_PA`, `MPA`, `Width`, `Category`, `QUALITY_INDEX`, `Observation_Time`, `Mask_File`), **0 missing values**, **0 duplicate `(Event, Observation_Time)` or `(Event, Mask_File)` rows**.
+- **Aggregated unique events**: **1,501** (`2002-01-04T04:30:05Z` to `2023-08-31T04:12:05Z`), **0 per-event metadata inconsistencies**, **0 `Frames` vs actual row count mismatches** (`Frames` equals exact annotated C2 mask count per event).
+- Note: `Central_PA` contains `'Halo'` for Full Halo CMEs; normalized to `central_pa_deg=NaN`, `is_halo=True`, `is_full_halo=True`.
+- **Category distribution (`n=1,501`)**: `Limb CME` 1,007 | `Partial Halo CME` 314 | `Full Halo CME` 91 | `Narrow CME` 89.
+- **Quality index (`n=1,501`)**: `3 (Typical)` 945 | `4 (Good)` 393 | `5 (Excellent)` 163.
+- **CDAW v2 cross-reference**: Across 18 downloaded overlapping months (`2009_12`, `2010_{06..08,10,12}`, `2011_{01..04,06..12}`, `2012_07`), **95/95 (100.0%)** CME-Seg-LASCO events matched CDAW v2 `first_appearance_utc` **to the exact second** (`93` unique exact matches + `2` exact-time multi-CDAW pairs resolved by CPA; `0` unmatched; `1,406` in non-downloaded months marked `CDAW_MONTH_NOT_DOWNLOADED`). `2010_09` and `2011_05` could not be downloaded due to server connection resets.
+
+### 5.2 Common Evaluation Coverage & Inventory
+
+- **Local verified STEREO-A pipeline coverage**: **33 coverage windows** (`310` pipeline event rows total):
+  - `ret_v01b_a5b_catalog_comparison/v01/a5b_baseline/runs/`: 25 multi-day runs in 2010–2011 (Global Z-score `N0`).
+  - `ret_v02_july2012_heldout_validation/v01/B0_A5b/run_month/`: full July 2012 month (Global Z-score `N0`).
+  - `stereo_cor2_normalization`: 4 paired `N0` vs `N1` runs (`colleague_20091216_verify`, `colleague_20091216_17_verify`, `colleague_20101212_verify`, `cor2_20101221`).
+  - Annual-scale `N1` (Global Median/MAD) outputs do **not** exist yet; therefore we complete the full available `N0` evaluation plus the exact paired `N0` vs `N1` comparison on existing common coverage.
+- **Eligible CME-Seg-LASCO reference denominators**:
+  - `ZSCORE_ALL_ELIGIBLE`: **`n = 36`** eligible reference events (`278` distinct `N0` pipeline events).
+  - `PAIRED_N0_N1`: **`n = 3`** eligible reference events (`20` `N0` events vs `32` `N1` events).
+  - Excluded: `1,465` events outside local processed STEREO-A coverage (never counted as missed detections).
+
+### 5.3 Matching Sensitivity & Ambiguity (`N0` Global Z-score, `n = 36`)
+
+Signed temporal offset defined as `Δt = t_STEREO − t_LASCO`.
+
+| Window | Onset Inclusive | Onset Conservative 1-to-1 | Interval Inclusive | 1-to-1 | 1-to-many | many-to-1 | many-to-many | Median Δt (min) | Median \|Δt\| (min) | IQR (min) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `±30m` | 7/36 (19.4%) | 7/36 (19.4%) | 24/36 (66.7%) | 5 | 2 | 0 | 0 | +0.30 | 1.43 | 3.88 |
+| `±1h` | 17/36 (47.2%) | 17/36 (47.2%) | 24/36 (66.7%) | 12 | 3 | 0 | 1 | +0.30 | 31.03 | 61.34 |
+| `±2h` | 21/36 (58.3%) | 21/36 (58.3%) | 26/36 (72.2%) | 12 | 7 | 0 | 1 | +0.30 | 36.32 | 72.04 |
+| `±3h` | 23/36 (63.9%) | 23/36 (63.9%) | 30/36 (83.3%) | 11 | 6 | 0 | 3 | +0.30 | 42.27 | 80.99 |
+| `±6h` | **32/36 (88.9%)** | **32/36 (88.9%)** | 32/36 (88.9%) | 7 | 13 | 0 | 6 | +3.31 | 59.69 | 120.00 |
+| `±12h` | **33/36 (91.7%)** | **33/36 (91.7%)** | 33/36 (91.7%) | 1 | 10 | 0 | 9 | +0.32 | 59.70 | 126.00 |
+| `±24h` | 36/36 (100.0%) | 35/36 (97.2%) | 36/36 (100.0%) | 1 | 6 | 1 | 9 | +6.30 | 66.33 | 177.00 |
+
+### 5.4 Paired `N0` vs `N1` Comparison (Common Coverage, `n = 3`)
+
+- At `±30m` onset: `both=1`, `N0 only=0`, `N1 only=1`, `neither=1` (`N1` matches 2/3 vs `N0` 1/3, with `32` vs `20` pipeline events).
+- At `±1h` onset: `both=2`, `neither=1`.
+- At `±2h` through `±24h` onset (and **all** interval windows `±30m–±24h`): `both=3/3` (100%).
+- **Scientific caveat**: `n = 3` is far too small to generalize `N1` vs `N0`. **Next compute requirement**: run `global_median_mad` on the same 25 runs in `ret_v01b` (2010–2011) and `july2012_full_month` (bringing paired coverage to `n = 36` eligible events, and enabling direct `N0` vs `N1` comparison on ambiguity/merging counts).
+
+### 5.5 Subgroup Analysis (`N0` Global Z-score, Onset `±6h`, `n = 36`)
+
+- **By Category**: `Full Halo CME` **4/4 (100.0%)** | `Limb CME` **22/24 (91.7%)** | `Narrow CME` 1/1 (100.0%) | `Partial Halo CME` **5/7 (71.4%)**.
+- **By Quality Index**: `3 (Typical)` **19/23 (82.6%)** | `4 (Good)` **11/11 (100.0%)** | `5 (Excellent)` **2/2 (100.0%)**.
+- **By Angular Width (deg)**: `<=30` 1/1 | `31–60` 3/3 | `61–120` 19/21 (90.5%) | `121–240` 5/7 (71.4%) | `>240` 4/4.
+- **By Year**: `2009` 1/1 | `2010` 8/9 (88.9%) | `2011` 4/6 (66.7%) | `2012` **19/20 (95.0%)**.
+
+### 5.6 External STEREO-A Catalog Comparison (Full 2011, `n = 67` CME-Seg-LASCO events)
+
+| Catalog (2011) | Events | `±1h` | `±3h` | `±6h` | `±12h` | Ambiguous groups (`±6h`) | Median Δt (`±6h`) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **SEEDS** | 1,632 | 36/67 (53.7%) | 64/67 (95.5%) | **65/67 (97.0%)** | 66/67 (98.5%) | 47 | +35.9 min |
+| **CACTus** | 1,017 | 35/67 (52.2%) | 52/67 (77.6%) | **59/67 (88.1%)** | 61/67 (91.0%) | 40 | +17.9 min |
+| **MVCC** | 194 | 15/67 (22.4%) | 29/67 (43.3%) | **36/67 (53.7%)** | 37/67 (55.2%) | 9 | +41.9 min |
+
+### 5.7 B01–B07 Presence in CME-Seg-LASCO
+
+- **B02** (`2009-12-16 02:54–06:54`): **IN** (`CMESEG_20091216_043003`, Full Halo, `3 (Typical)`, 360°).
+- **B05** (`2010-12-12 04:39–10:00`): **IN — TWO events** (`CMESEG_20101212_050006`, Limb, `4 (Good)`, 70°; `CMESEG_20101212_060007`, Limb, `4 (Good)`, 78°), providing strong human-refined confirmation of multiple eruptions in B05.
+- **B01, B03, B04**: Nearby `CMESEG_20091216_043003` only (`±24h`), none inside their own windows.
+- **B06** (`2024-05-10`): Outside the 2002–2023 dataset.
+- **B07** (`2010-12-21`): No CME-Seg-LASCO event within `±24h` (despite 6 CDAW v2 events on that date).
+
+### 5.8 Reproducibility Commands
+
+```bash
+cd ~/stereo_cor2_lasco
+source ~/stereo_cor2_demo_light/.venv/bin/activate
+PYTHONPATH=. python scripts/build_cme_seg_lasco_catalog.py
+PYTHONPATH=. python scripts/run_l3_validation.py
+PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_matching.py
+```
+
+Outputs under `results/l3_human_refined_event_validation_001/` include all 13 required CSV/JSON tables and 8 figures (`fig1`–`fig8`).
