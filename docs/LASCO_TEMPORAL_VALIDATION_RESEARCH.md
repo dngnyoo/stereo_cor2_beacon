@@ -741,3 +741,22 @@ Continuing from `8bacb73`, the final pre-normalization LASCO audit artifacts wer
 - **Coverage-restricted sensitivity (`coverage_restricted_agreement_summary.csv`, `lasco_final_coverage_audit.json`)**: C2 downtime files only log reported gaps `>=3 hours`; absence of a reported gap does not prove continuous C2/C3 coverage.
 - **Visual review queues (`multiple_cme_visual_review_queue.csv`, `faint_cme_visual_review_queue.csv`, `lasco_visual_retrieval_inventory.csv`)**: **13** multiple/complex cases + **18** faintness candidates ready with local COR2 visualizations and staged official CDAW movie URLs (no bulk LASCO downloads; human judgments remain blank).
 - **Adaptive Normalization Benchmark v2 (`adaptive_normalization_benchmark_v2.csv`)**: Preserves frozen `v1` (**28 cases**) and adds **6** faint screening candidates + **4** historical regression benchmarks (`B02–B05`; `B01` included via `FAINT_HIST_B01`) → **38 cases total**. No new normalization experiments started.
+
+## 19. LASCO Validation Closeout
+
+- **Script**: `scripts/run_lasco_closeout.py`
+- **Final CDAW C2 Downtime Coverage**: **`204 / 204` months (100.0%) verified**, `0` HTTP 404s, `0` negative/invalid intervals, `18` cross-month intervals, **`472` reported C2 gaps `>=3 hours`**, **`5,880.72` total downtime hours**.
+  - Coverage-restricted sensitivity (`E12_720`):
+    - `ALL_E12_720` (`n=720`): `±2h = 71.81%`, `±6h = 92.22%`
+    - `C2DT_VERIFIED_NO_GAP_PM6H` (`n=696`): `±2h = 71.98%`, `±6h = 92.53%`
+    - `C2DT_VERIFIED_OVERLAPS_GAP_PM6H` (`n=24`): `±2h = 66.67%`, `±6h = 83.33%`
+    - `C2DT_UNKNOWN_MONTHS` (`n=0`).
+  - Limitation preserved: `c2dt_YYYYMM.txt` logs reported gaps `>=3 hours` only; absence of a gap does not guarantee continuous C2/C3 coverage.
+- **Population B Pipeline-Centered C1 Chance Agreement (`n=2,739` unsupported E12 events, `n_perm=1,000`)**:
+  - `POP_B_ALL_2739`: `±2h` obs `47.68%` vs C1 chance `51.29%` (excess **`-3.61%p`**); `±6h` obs `83.68%` vs `83.82%` (**`-0.14%p`**); `±12h` obs `94.82%` vs `94.48%` (**`+0.34%p`**); `±24h` obs `98.54%` vs `98.25%` (**`+0.29%p`**).
+  - `POP_B_C2_VERIFIED_NO_GAP_PM6H` (`n=2,489`): `±2h` obs `50.46%` vs `51.82%` (**`-1.36%p`**); `±6h` obs `86.86%` vs `84.24%` (**`+2.62%p`**, chance-adj **`+16.65%`**); `±12h` obs `97.47%` vs `94.66%` (**`+2.80%p`**, chance-adj **`+52.56%`**); `±24h` obs `99.84%` vs `98.30%` (**`+1.54%p`**, chance-adj **`+90.53%`**).
+  - **Key scientific takeaway**: Raw `47.7% / 83.7%` temporal proximity to CDAW among externally unsupported E12 events must **NOT** be cited as independent validation without the C1 chance baseline.
+- **Adaptive Normalization Benchmark v2 Frozen Handoff (`adaptive_normalization_handoff_manifest.csv`, `adaptive_normalization_handoff_audit.json`)**:
+  - **38 frozen cases** (`all_baseline_family_masks_local: true`), baseline E12 source revision `a705fb81c9d9fc73cd912a41e2986162417bdfa1`.
+  - Explicitly audited: `visualization_only_rd_sufficient_for_rerun = false` — future normalization reruns require full upstream RD history with causal `T24` warmup (`>=24h` preceding frames).
+- **Pending items**: Human visual inspection of the 135 COR2 cases, 13 multiple/complex LASCO candidates, and 18 faintness screening candidates remains `PENDING_HUMAN_REVIEW`. No production algorithms modified; no new normalization experiments started.
