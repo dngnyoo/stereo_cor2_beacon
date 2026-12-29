@@ -561,3 +561,34 @@ Because `NWTV = Var(tile_means) / Mean(tile_means)^2` measures spatial concentra
   1. `V1` (`global_median_mad`) clearly generalizes on extreme-outlier / solar-maximum storm periods (`B03`, `B04`, `B06`: eliminates all `12` `B06` QC rejections with `NWTV = 6.62` and `43/43` active frames) and outperforms `V2` on simplicity, `NWTV` margin, `B01`/`B04` continuity, and less `B06` fragmentation (`5` vs `8` families).
   2. `V1` still expands footprints on calm/multi-CME cases (`B02`: `2.28×`, `B05`: `3.22×`, `B07`: `1.36×` and merges `4 → 1` families) and slightly under-captures the faint southern halo skirt at `B06 08:53 UTC` (`4,005` vs `7,090 px` for `V0`).
   3. Therefore, keeping `global_zscore` as default while advancing `global_median_mad` (alongside earlier `C1` clipped Z-score) for future event-level/quiet-sky and pre-Gaussian despiking studies is the most scientifically justified path.
+
+## Phase N7 — Meeting-Driven Adaptive Normalization Benchmark Pilot (9 Cases × 3 Variants)
+
+Continuing from `3600165`, the frozen 38-case `adaptive_normalization_benchmark_v2.csv` (from `experiment/lasco-validation` commit `def0e81`) was audited and a **9-case × 3-variant stratified pilot** (**27 full-pipeline runs**) was executed under `results/n7_meeting_benchmark_pilot_001/`.
+
+- **Scripts**: `scripts/build_n7_pilot_inputs.py`, `scripts/run_n7_pilot.py`
+- **Tests**: `tests/test_n7_pilot.py`
+- **Upstream inputs**: 999 unique frames extracted read-only via DMLab memory-mapped extractor (`143.37 MiB` compressed NPZ, `34.26 s`), providing **64–96 causal warmup frames** (`48h` preceding context) per case.
+- **Baseline reproduction audit (`baseline_reproduction_audit.csv`)**: `N0` (`global_zscore`) uses exact production stages and parameters as a **matched-window 48h-warmup baseline**; exact annual tracking-state equivalence is explicitly **not** claimed.
+- **Total pilot runtime / storage**: `735.98 s` (~12.3 min) for 27 full runs + 9 synchronized panels; `862 MiB` on disk.
+
+### Key Pilot Findings (`pilot_variant_comparison.csv`)
+
+| Case | Category | `N0` px (fam) | `N1` px (fam, IoU) | `N3R6` px (fam, IoU) |
+|---|---|---:|---:|---:|
+| `LF_007_S1` | Simple isolated | 6,721 (7) | 14,842 (8, 0.434) | 11,166 (14, 0.392) |
+| `LF_051_S2` | Fast ≥1,000 km/s | 23,334 (4) | 44,837 (13, 0.512) | 33,403 (12, 0.396) |
+| `LF_009_S3` | Slow ≤300 km/s | 5,042 (2) | 17,798 (6, 0.283) | 22,091 (5, 0.228) |
+| `LF_029_S7` | Narrow ≤30° | 12,918 (7) | 31,820 (6, 0.399) | 31,506 (14, 0.392) |
+| `LF_033_S8` | Multiple ≤2h | 7,561 (11) | 20,466 (8, 0.369) | 18,105 (18, 0.257) |
+| `LF_039_S9` | Complex | 18,163 (8) | 26,868 (6, 0.665) | 32,404 (11, 0.533) |
+| `LF_065_S10R` | Catalog-quiet | 306 (4) | **982 (3, 0.209)** | **0 (0, 0.000)** |
+| `FAINT_HIST_B01` | Faint screening | 428 (4) | **1,158 (4, 0.198)** | **0 (8, 0.000)** |
+| `HIST_20101212_B05` | Hist. multiple | 9,017 (9) | 28,184 (9, 0.320) | 27,385 (10, 0.329) |
+
+### Decision Gate & Limitations
+- **STOP after pilot** (full 38-case benchmark not launched yet).
+- **N1 (`global_median_mad`)**: Increases coverage on faint/slow/multiple cases, **but** triples quiet-day pixels (`306 -> 982 px` on `LF_065_S10R`) and fragments `LF_051_S2` (`4 -> 13` families, `R²: 0.692 -> 0.202`).
+- **N3R6 (`robust_masked_signed_clahe`)**: Completely suppresses `LF_065_S10R` (`0 px`), **but** also drops `FAINT_HIST_B01` to `0 px` and ran at fallback `t24_k=1.0, abs_floor=0.0` (must fix `_fit_k_for_quantile` calibration before full 38-case evaluation).
+- **Metric audit caveat**: `qc_pass_frames` / `qc_reject_frames` columns recorded `0` due to a summary column-name mismatch (`qc_status`); inspect `normalized_qc_decisions.csv` directly before full benchmark.
+- Human visual review remains `PENDING_HUMAN_REVIEW`.
