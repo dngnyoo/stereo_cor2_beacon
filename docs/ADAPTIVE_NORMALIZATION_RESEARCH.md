@@ -592,3 +592,27 @@ Continuing from `3600165`, the frozen 38-case `adaptive_normalization_benchmark_
 - **N3R6 (`robust_masked_signed_clahe`)**: Completely suppresses `LF_065_S10R` (`0 px`), **but** also drops `FAINT_HIST_B01` to `0 px` and ran at fallback `t24_k=1.0, abs_floor=0.0` (must fix `_fit_k_for_quantile` calibration before full 38-case evaluation).
 - **Metric audit caveat**: `qc_pass_frames` / `qc_reject_frames` columns recorded `0` due to a summary column-name mismatch (`qc_status`); inspect `normalized_qc_decisions.csv` directly before full benchmark.
 - Human visual review remains `PENDING_HUMAN_REVIEW`.
+
+## Phase N7-AHE-T — Simple Signed AHE with Percentile-Based Causal T24 Threshold
+
+Continuing from `2a4a17f`, an optional causal `percentile` T24 threshold (`T24 = quantile(history, q)`) was added in `cme_pipeline/stages/detection/temporal_threshold.py` (leaving production `median_mad` untouched) and tested across **5 pilot cases × 5 variants (25 full-pipeline runs)** under `results/n7_simple_ahe_percentile_001/`.
+
+- **Warmup-only calibration (`percentile_calibration.csv`)**: Target `N0` warmup raw P04 activation rate = **`1.484%`**. Frozen primary percentile for `basic_signed_ahe`: **`q* = 0.90`** (`warmup rate = 1.328%`, `median T24_p04 = 0.9723`).
+- **Authoritative QC source**: `normalized_qc_decisions.csv` (resolving the N7 reporting mismatch).
+
+### 5×5 Pilot Comparison (`pilot_variant_comparison.csv`)
+
+| Case | `V0` Z+MAD px (qcrej) | `V1` Z+P90 px (qcrej) | `V2` Med/MAD px (qcrej) | `V3` AHE+MAD raw/px | `V4` AHE+P90 raw / qcrej / px |
+|---|---:|---:|---:|---:|---:|
+| `LF_007_S1` | 6,622 (0) | 9,648 (3) | 14,794 (0) | 0 / 0 | **880** / **22/24** / **0** |
+| `LF_051_S2` | 23,491 (0) | 23,475 (0) | 45,113 (0) | 0 / 0 | **1,103** / **22/24** / **0** |
+| `LF_065_S10R` | 306 (0) | 0 (13) | 982 (1) | 0 / 0 | **1,893** / **43/48** / **0** |
+| `FAINT_HIST_B01` | 428 (1) | 913 (5) | 1,158 (0) | 0 / 0 | **509** / **12/12** / **0** |
+| `HIST_20101212_B05` | 9,017 (0) | 11,257 (0) | 28,348 (0) | 0 / 0 | **333** / **9/10** / **0** |
+
+### Decision Gate Answers
+1. **Does percentile T24 resolve the raw AHE detection failure?** **Yes** — `V3` had `T24_p04 = 1.26–1.32 > 1.0` (100% frames saturated, `0` raw patches), whereas `V4` (`q*=0.90`, `abs_floor=0.0`) reduced `T24_p04` to `0.967–0.973` (`0%` > 1.0) and restored `333–1,893` raw active patches across all 5 cases.
+2. **Which remaining pipeline mechanisms block `V4`?** **P16 Spatial QC** rejected **108 / 118 eval frames (`91.5%`)**, resulting in **`0` final segmented pixels** on all 5 cases. In addition, `outer_p95` (`0.984–0.987`) exceeded `T24_p04` (`0.967–0.973`) on every case, compressing scores near the `1.0` ceiling.
+3. **Background amplification:** `V4` generated **`1,893`** raw patches on catalog-quiet `LF_065_S10R` (more than `LF_007_S1` `880` and `LF_051_S2` `1,103`), demonstrating strong local background equalization noise on quiet frames.
+4. **Effect of T24 alone (`V0` vs `V1`):** Switching `global_zscore` to `P90` increased `B01` (`428 -> 913 px`) and `S1` (`6,622 -> 9,648 px`) while suppressing quiet `LF_065_S10R` (`306 -> 0 px`).
+5. **Recommendation:** Do **not** replace `global_zscore` with `basic_signed_ahe` for the full 38-case benchmark without first resolving P16 Spatial QC incompatibility and quiet-day over-activation.
