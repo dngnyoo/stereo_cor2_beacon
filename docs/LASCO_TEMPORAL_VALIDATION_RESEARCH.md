@@ -213,3 +213,84 @@ PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_mat
 ```
 
 Outputs under `results/l3_human_refined_event_validation_001/` include all 13 required CSV/JSON tables and 8 figures (`fig1`–`fig8`).
+
+---
+
+## 6. Phase L4 — Full-Archive (2007–2023) CME-Seg-LASCO Event Validation
+
+### 6.1 E12 Archive Audit & Normalization Verification
+
+Source archive (read-only): `~/stereo_cor2_archive/server_backup/stereo_cor2_e12/`
+
+- **20 annual `identity` runs (2007–2026)**: **20/20 `COMPLETED`**, identical source revision `a705fb81c9d9fc73cd912a41e2986162417bdfa1`, identical detection config (`global_zscore` default, `score_mode: abs`, `gaussian_sigma: 1.0`), identical recovery (`identity`), all 20 `01_rd_manifest.csv` files present.
+- **20 annual `r1` runs (2007–2026)**: separate **recovery ablation** (`signed_dynamic_pa_a5b_ownership_optimized`) branching from `06_recovery` — **not** `global_median_mad` normalization.
+- **Archived source verification** (`cme_pipeline/stages/detection/frozen_detection.py`): lines 140–152 explicitly compute masked Gaussian smoothing (`sigma=1.0`) followed by `z_global = (smoothed - mean) / std` (`global_zscore`, `N0`).
+- **2007–2023 evaluation events** (from `evaluation_event_catalog.csv`, warmup excluded, boundary duplicates removed):
+  - `Identity`: **`20,658`** unique events (`20,662` raw eval rows; 4 boundary duplicates removed)
+  - `R1`: **`20,698`** unique events (`20,702` raw eval rows; 4 boundary duplicates removed; `+40` events, `+0.19%`)
+- **2015 conjunction gap**: `e12_2015_identity_002` contains only `2,937` RD pairs with a maximum gap of **`2,869.83 h` (~119.6 days)**.
+
+### 6.2 Eligibility Denominator (Coverage-Aware)
+
+Using actual 2007–2023 `01_rd_manifest.csv` timestamps (`>=12` pairs inside `±6h` AND nearest RD `<=2.0h`):
+
+- Total CME-Seg-LASCO reference events: **`1,501`**
+- `EXCLUDED_OUTSIDE_2007_2023`: **`505`** (2002–2006)
+- `EXCLUDED_MAJOR_GAP`: **`276`** (primarily the 2014–2015 STEREO-A superior conjunction)
+- **`ELIGIBLE_ADEQUATE` (primary denominator)**: **`720`** events
+
+### 6.3 Observed vs Chance Agreement (`Identity` `N0`, `n = 720`, `n_perm = 100`)
+
+Chance agreement computed via reproducible **year-stratified circular time shifts** (`seed=42`, shift in `[+24h, year_duration-24h]`), preserving exact annual event counts and intra-year CME storm clustering. `Δt = t_STEREO − t_LASCO`.
+
+| Window | Obs. Inclusive (95% Wilson CI) | Obs. Cons. 1-to-1 | Chance Mean (5–95%) | **Excess (Obs − Chance)** | 1:1 / 1:N / N:1 / N:M | Median Δt / \|Δt\| (min) |
+|---|---:|---:|---:|---:|---:|---:|
+| `±30m` | 183/720 **25.4%** (22.4–28.7%) | 25.4% | 14.0% (12.5–16.0%) | **+11.4%p** | 157 / 24 / 0 / 1 | +6.3 / 12.3 |
+| `±1h` | 343/720 **47.6%** (44.0–51.3%) | 47.5% | 26.7% (24.3–29.3%) | **+20.9%p** | 287 / 48 / 1 / 3 | +6.3 / 29.8 |
+| **`±2h`** | 517/720 **71.8%** (68.4–75.0%) | 71.1% | 46.7% (42.9–49.6%) | **+25.1%p (peak)** | 354 / 134 / 4 / 10 | +12.0 / 42.2 |
+| `±3h` | 579/720 **80.4%** (77.4–83.2%) | 79.0% | 60.1% (56.5–62.9%) | **+20.3%p** | 310 / 213 / 6 / 20 | +11.7 / 48.2 |
+| `±6h` | 664/720 **92.2%** (90.0–94.0%) | 91.5% | 79.7% (75.7–82.7%) | **+12.5%p** | 177 / 338 / 3 / 63 | +6.3 / 59.7 |
+| `±12h` | 705/720 **97.9%** (96.6–98.7%) | 97.8% | 90.8% (87.9–93.5%) | **+7.1%p** | 42 / 396 / 1 / 110 | +6.3 / 65.8 |
+| `±24h` | 718/720 **99.7%** (99.0–99.9%) | 99.7% | 95.5% (93.5–97.2%) | **+4.3%p** | 5 / 298 / 0 / 142 | +6.3 / 66.3 |
+
+Every observed onset window exceeds the 95th percentile of the null distribution. Peak excess over chance occurs at **`±2h` (+25.1%p)**, whereas widening to `±12h–±24h` increases raw agreement mostly via chance crowding and `1:N`/`N:M` ambiguity.
+
+### 6.4 Identity vs R1 Recovery Ablation (Identical `n = 720` Denominator)
+
+- `±6h` / `±12h` / `±24h`: **`0` differences** (`664`, `705`, `718` matched by both).
+- `±30m`: `both=180`, `Identity only=3`, `R1 only=1`.
+- `±1h`: `both=342`, `Identity only=1`, `R1 only=3`.
+- `±2h`: `both=515`, `Identity only=2`, `R1 only=2`.
+- `±3h`: `both=578`, `Identity only=1`, `R1 only=0`.
+- Confirms R1 is a minimal recovery ablation distinct from normalization (`global_zscore` vs `global_median_mad`).
+
+### 6.5 Subgroups (`Identity`, Onset `±6h`, `n = 720`)
+
+- **Category**: `Full Halo` **96.4%** (53/55) | `Partial Halo` **96.0%** (167/174) | `Limb` **90.6%** (423/467) | `Narrow` **87.5%** (21/24).
+- **Quality Index**: `5 (Excellent)` **94.7%** (72/76) | `3 (Typical)` **92.3%** (407/441) | `4 (Good)` **91.1%** (185/203).
+- **Solar Activity Period**: `2007–2009 Min` **73.5%** (36/49) | `2010–2014 Rise/Max` **93.3%** (346/371) | `2015–2019 Decl/Min` **94.3%** (100/106) | `2020–2023 SC25 Rise` **93.8%** (182/194).
+- **Halo vs Non-Halo**: `Halo` **96.1%** (220/229) vs `Non-Halo` **90.4%** (444/491).
+- **Unmatched at `±6h`**: **`56/720`** (7.8%) saved in `unmatched_reference_events_id_6h.csv`.
+
+### 6.6 Full-Year 2011 Common-Denominator Comparison (`n = 59` eligible events)
+
+| Catalog (2011) | Events | `±3h` Obs (Chance, **Excess**) | `±6h` Obs (Chance, **Excess**) | Ambiguous (`±6h`) | Median Δt (`±6h`) |
+|---|---:|---:|---:|---:|---:|
+| **E12 Identity** | 1,362 | 79.7% (61.0%, **+18.7%p**) | 94.9% (83.3%, **+11.7%p**) | 32 | +12.3 m |
+| **E12 R1** | 1,366 | 79.7% (61.1%, **+18.6%p**) | 94.9% (83.3%, **+11.7%p**) | 32 | +12.3 m |
+| **SEEDS** | 1,632 | 94.9% (61.7%, **+33.2%p**) | 96.6% (77.0%, **+19.6%p**) | 41 | +35.9 m |
+| **CACTus** | 1,017 | 78.0% (45.8%, **+32.2%p**) | 88.1% (69.2%, **+18.9%p**) | 35 | +17.9 m |
+| **MVCC** | 194 | 44.1% (12.8%, **+31.3%p**) | 54.2% (23.4%, **+30.9%p**) | 9 | +35.9 m |
+
+> **Key Scientific Insight**: Raw agreement at `±6h` puts `E12 Identity` (94.9%) ahead of `CACTus` (88.1%), **but** chance-controlled **excess agreement** reveals `MVCC` (+30.9%p), `SEEDS` (+19.6%p), and `CACTus` (+18.9%p) exceed `E12 Identity` (+11.7%p) at `±6h` because `E12` emits more events per year and has higher chance crowding. Temporal agreement must therefore **always** be reported alongside chance controls.
+
+### 6.7 Reproducibility
+
+```bash
+cd ~/stereo_cor2_lasco
+source ~/stereo_cor2_demo_light/.venv/bin/activate
+PYTHONPATH=. python scripts/run_l4_full_archive_validation.py --n-perm 100
+PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_matching.py tests/test_l4_validation.py
+```
+
+Outputs under `results/l4_full_archive_validation_001/` include `annual_run_audit.csv`, `annual_rd_coverage_2007_2023.csv`, `reference_event_eligibility.csv`, `matching_sensitivity_with_chance.csv`, `identity_vs_r1_paired.csv`, `subgroup_summary.csv`, `unmatched_reference_events_id_6h.csv`, `external_catalog_comparison_2011.csv`, `conservative_assignment_identity_6h.csv`, and `figures/fig1`–`fig6`.
