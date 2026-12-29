@@ -497,3 +497,67 @@ Because `NWTV = Var(tile_means) / Mean(tile_means)^2` measures spatial concentra
 4. **Does `S1` (Global Median/MAD) remain comparable or better with less complexity?** **Yes.** Under QC-OFF, `S1` matches or exceeds `E3` on B01 (`982` vs `207 px`), B03 (`3,839` vs `3,454 px`), and B04 (`4,607` vs `4,149 px`), with no extra histogram parameters and much stronger NWTV separation (`2.43–6.51` vs `1.54–2.70`).
 5. **Does disabling QC affect `S1` B02→B03 merging?** Yes: removing the single pair-113 QC break merges B03 back into B02 (`3 → 2` families in `Q3`).
 6. **Is P16 Spatial QC measuring a property suppressed by local equalization?** **Yes.** Local CDF equalization inherently compresses tile-excess coefficient of variation (`NWTV`).
+
+---
+
+# Phase P6 — Independent Validation (`B06` & `B07`)
+
+- **Status**: Complete for `V0` (`global_zscore`), `V1` (`global_median_mad`), and `V2` (`robust_masked_signed_clahe`, `N3R6`), all with P16 Spatial QC `ON` (`cutoff=1.5`).
+- **Production default**: `global_zscore` preserved; `main` untouched.
+
+## P6-A Benchmark Manifest (Selected Prior to V1/V2 Evaluation)
+
+| Case | Role | Eval Date | Source Sequence | Total Pairs | Warmup | Eval Pairs | Max Gap (min) | Cached Catalogs |
+|---|---|---|---|---:|---:|---:|---:|---|
+| **B06** | Independent active 2024 period | `2024-05-10` | `may20240510_c3_test` | 138 | 48 | 43 | 180.0 | CACTus (4 events), SEEDS (40 frame rows) |
+| **B07** | Independent low-activity control | `2010-12-21` | `cor2_20101221` | 138 | 48 | 48 | 180.0 (0 on eval day) | None cached (control, **not** CME-free ground truth) |
+
+- **B06 raw RD profile**: `std med = 51.0 DN/s` (max `484.3`), `MAD med = 29.1`, `SD/MAD med = 1.70` (max `19.20`), `P99.5 med = 247.0 DN/s` (max `664.8`).
+- **B07 raw RD profile**: `std med = 40.3 DN/s` (max `100.2`), `MAD med = 18.0`, `SD/MAD med = 2.03` (max `5.66`), `P99.5 med = 111.5 DN/s` (max `487.9`).
+
+## P6-B Warmup-Only Causal Calibration (`p6_warmup_calibration.csv`)
+
+| Case | Method | Warmup `n` | `t24_mad_k` | Calibrated `floor` | Warmup P04 med | Warmup P04 P95 |
+|---|---|---:|---:|---:|---:|---:|
+| B06 | V0 | 48 | 3.0000 | 0.5000 | 0.1363 | 0.7068 |
+| B06 | V1 | 48 | 3.0000 | 4.5062 | 1.3384 | 6.4018 |
+| B06 | V2 | 48 | 1.3344 | 0.9066 | 0.5327 | 1.0000 |
+| B07 | V0 | 48 | 3.0000 | 0.5000 | 0.8709 | 2.1334 |
+| B07 | V1 | 48 | 3.0000 | 1.0677 | 1.5748 | 3.5666 |
+| B07 | V2 | 48 | 1.5333 | 0.4664 | 0.6335 | 0.8889 |
+
+*Key observation*: On `B06`, extreme warmup storms collapsed `V0`'s warmup P04 median to `0.136`, triggering **10 `GLOBAL_ACTIVATION` + 2 `P16 Spatial QC` rejections** during evaluation. `V1` and `V2` both eliminated **all 12** QC rejections (`43/43` active frames).
+
+## P6-B Consolidated `B01`–`B07` Comparison (Development vs Independent)
+
+| Set | Case | Method | P16 rej. | GlobAct rej. | Raw P04 | Actual Track In | Active seg fr | Seg px | Families | `NWTV` med | IoU vs N0/V0 |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Dev | B01 | S0 (N0) | 1 | 0 | 730 | 350 | 3 | 456 | 1 | 2.52 | 1.000 |
+| Dev | B01 | S1 (N1) | 0 | 0 | 819 | 396 | 7 | 982 | 2 | 2.43 | 0.223 |
+| Dev | B01 | E3 (N3R6) | 4 | 0 | 830 | 270 | 0 | 0 | 0 | 1.54 | 0.000 |
+| Dev | B02 | S0 (N0) | 0 | 0 | 497 | 475 | 9 | 5,043 | 1 | 8.58 | 1.000 |
+| Dev | B02 | S1 (N1) | 0 | 0 | 1,302 | 1,053 | 9 | 11,489 | 1 | 5.03 | 0.439 |
+| Dev | B02 | E3 (N3R6) | 0 | 0 | 1,110 | 879 | 9 | 9,596 | 1 | 2.27 | 0.526 |
+| Dev | B03 | S0 (N0) | 0 | 0 | 79 | 0 | 0 | 0 | 0 | 15.00 | 1.000 |
+| Dev | B03 | S1 (N1) | 1 | 0 | 1,709 | 989 | 11 | 3,423 | 3 | 6.51 | 0.000 |
+| Dev | B03 | E3 (N3R6) | 5 | 0 | 1,668 | 775 | 7 | 2,713 | 2 | 1.63 | 0.000 |
+| Dev | B04 | S0 (N0) | 0 | 0 | 264 | 128 | 6 | 1,622 | 1 | 8.71 | 1.000 |
+| Dev | B04 | S1 (N1) | 0 | 0 | 685 | 456 | 7 | 4,607 | 2 | 2.78 | 0.352 |
+| Dev | B04 | E3 (N3R6) | 3 | 0 | 690 | 276 | 4 | 2,911 | 2 | 1.58 | 0.330 |
+| Dev | B05 | S0 (N0) | 0 | 0 | 978 | 958 | 10 | 9,024 | 2 | 9.72 | 1.000 |
+| Dev | B05 | S1 (N1) | 0 | 0 | 3,047 | 2,857 | 10 | 29,049 | 2 | 5.68 | 0.311 |
+| Dev | B05 | E3 (N3R6) | 0 | 0 | 2,562 | 2,321 | 10 | 23,472 | 3 | 2.70 | 0.384 |
+| **Indep** | **B06** | **V0 (N0)** | **2** | **10** | 8,751 | 7,319 | 28/43 | 60,091 | 4 | 3.65 | 1.000 |
+| **Indep** | **B06** | **V1 (N1)** | **0** | **0** | 7,621 | 6,733 | **43/43** | 57,643 | 5 | **6.62** | 0.567 |
+| **Indep** | **B06** | **V2 (N3R6)** | **0** | **0** | 7,679 | 6,201 | **43/43** | 54,065 | **8** | 3.40 | 0.516 |
+| **Indep** | **B07** | **V0 (N0)** | 0 | 0 | 3,817 | 3,142 | 42/48 | 22,729 | 4 | 6.03 | 1.000 |
+| **Indep** | **B07** | **V1 (N1)** | 0 | 0 | 5,408 | 4,099 | 48/48 | 30,869 | **1** | 4.22 | 0.617 |
+| **Indep** | **B07** | **V2 (N3R6)** | 0 | 0 | 4,950 | 3,379 | 48/48 | 25,288 | **1** | 3.09 | 0.590 |
+
+## Final Recommendation (P6 Decision Criteria)
+
+- **Outcome**: **Retain multiple candidates (`global_zscore` as unchanged official default; `global_median_mad` as the leading research candidate). Do NOT advance `robust_masked_signed_clahe` (`N3R6`) or `basic_signed_ahe` (`S2`).**
+- **Evidence**:
+  1. `V1` (`global_median_mad`) clearly generalizes on extreme-outlier / solar-maximum storm periods (`B03`, `B04`, `B06`: eliminates all `12` `B06` QC rejections with `NWTV = 6.62` and `43/43` active frames) and outperforms `V2` on simplicity, `NWTV` margin, `B01`/`B04` continuity, and less `B06` fragmentation (`5` vs `8` families).
+  2. `V1` still expands footprints on calm/multi-CME cases (`B02`: `2.28×`, `B05`: `3.22×`, `B07`: `1.36×` and merges `4 → 1` families) and slightly under-captures the faint southern halo skirt at `B06 08:53 UTC` (`4,005` vs `7,090 px` for `V0`).
+  3. Therefore, keeping `global_zscore` as default while advancing `global_median_mad` (alongside earlier `C1` clipped Z-score) for future event-level/quiet-sky and pre-Gaussian despiking studies is the most scientifically justified path.
