@@ -434,3 +434,66 @@ PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_mat
 ```
 
 Total runtime: **5.6 s** (13/13 unit tests passing in `1.20s`).
+
+---
+
+## 9. Phase L6b — Extended External Catalog Comparison (DMLab Full Archives)
+
+### 9.1 Archive Audit & Cohort Expansion
+
+Source (read-only): `~/stereo_cor2_archive/server_backup/cor2_evaluation/e12/references/external_catalogs/common_catalog_001/` (`common_events_primary.csv`: **`114,966`** deduplicated primary CME records; `daily_availability.csv`: **`7,272`** daily status rows across `2007-01-01` to `2026-11-28`; Flow/secondary excluded).
+
+| Cohort | Verified Observed Days | Eligible CME-Seg-LASCO Events | Expansion vs L6 (`n=62, 401d`) |
+|---|---:|---:|---:|
+| **L6 Cohort C** (baseline) | 401 | 62 | 1.00× |
+| **L6b Cohort C** (All 5: E12 Id/R1, CACTus, SEEDS, MVCC) | **2,699** | **416** | **6.71×** |
+| **L6b Cohort B** (E12 Id/R1, CACTus, SEEDS) | **5,599** | **715** | **11.53×** (99.3% of all 720 E12 eligible) |
+
+- **Exact assignment audit**: **`0` non-exact fallback components out of `63` `(cohort, method, window)` pairs** (100% exact Hungarian assignment).
+
+### 9.2 Expanded All-Catalog Common Cohort C (`n = 416`, `2,699` Observed Days, Shared `C1` Null)
+
+| Method | Events (per day) | `±2h` Obs / Cons 1:1 / C1 Chance / **Excess** / Adj | `±6h` Obs / Cons 1:1 / C1 Chance / **Excess** / Adj |
+|---|---:|---:|---:|
+| **MVCC** (human-curated) | 4,229 (1.57) | 82.5% / 82.2% / 30.5% / **+52.0%p** / **74.8%** | 97.4% / 97.1% / 65.1% / **+32.3%p** / **92.4%** |
+| **CACTus** (automated) | 5,642 (2.09) | 74.8% / 74.0% / 34.1% / **+40.7%p** / **61.7%** | 90.6% / 90.1% / 66.4% / **+24.2%p** / **72.1%** |
+| **SEEDS** (automated) | 8,496 (3.15) | 79.6% / 78.9% / 50.4% / **+29.1%p** / **58.8%** | 91.6% / 91.6% / 73.8% / **+17.8%p** / **68.0%** |
+| **E12 Identity** (automated) | 8,159 (3.02) | 72.4% / 71.4% / 50.4% / **+22.0%p** / **44.3%** | 90.9% / 90.4% / 83.8% / **+7.1%p** / **43.7%** |
+| **E12 R1** (recovery abl.) | 8,173 (3.03) | 72.1% / 71.2% / 50.4% / **+21.7%p** / **43.8%** | 90.9% / 90.4% / 83.8% / **+7.1%p** / **43.7%** |
+
+*Crucial correction vs L6*: Across the full verified `2,699`-day overlap, `MVCC` jumps from `56.5%` (L6 2011 subset) to **`97.4%` at `±6h` (`A_adjusted = 92.4%`)**, outperforming every automated pipeline (expected for a human-curated catalog).
+
+### 9.3 Multi-Year Automated Cohort B (`n = 715`, `5,599` Observed Days, Shared `C1` Null)
+
+| Method | Events (per day) | `±2h` Obs / C1 Chance / **Excess** / Adj | `±6h` Obs / C1 Chance / **Excess** / Adj |
+|---|---:|---:|---:|
+| **E12 Identity** | 20,258 (3.62) | 72.0% / 53.0% / **+19.1%p** / 40.6% | 92.2% / 86.5% / **+5.6%p** / 41.9% |
+| **E12 R1** | 20,297 (3.63) | 72.0% / 53.0% / **+19.1%p** / 40.5% | 92.2% / 86.6% / **+5.6%p** / 41.8% |
+| **CACTus** | 9,972 (1.78) | 72.0% / 30.1% / **+41.9%p** / **60.0%** | 89.0% / 60.1% / **+28.9%p** / **72.3%** |
+| **SEEDS** | 33,568 (6.00) | 83.2% / 58.8% / **+24.4%p** / **59.2%** | 94.4% / 80.2% / **+14.2%p** / **71.7%** |
+
+### 9.4 Quantitative Proof of Temporal Clustering Hypothesis (`Cohort B`, `5,599` Days)
+
+| Method | Daily Mean | Daily Max | **VMR (Var/Mean)** | **Zero-Event Days** | **Events on ≥10/day** | **IET ≤ 2h (burst)** |
+|---|---:|---:|---:|---:|---:|---:|
+| **SEEDS** | 6.00 | 171 | **11.35** | 18.2% | **53.0%** | **55.8%** |
+| **CACTus** | 1.78 | 25 | **2.81** | **40.2%** | 5.0% | 32.6% |
+| **E12 Identity** | 3.62 | 14 | **1.48** | **9.1%** | 3.6% | 23.5% |
+| **MVCC** *(Cohort C)* | 1.57 | 9 | **1.40** | 26.6% | 0.0% | 13.8% |
+
+**Conclusion**: The L6 hypothesis is quantitatively confirmed. `SEEDS` produces hyper-clustered storm bursts (`VMR = 11.35`, `55.8%` of inter-event times `≤ 2h`), while `E12 Identity` spreads detections nearly uniformly across quiet and active days (`VMR = 1.48`, only `9.1%` zero-event days). That uniform background occupancy drives `E12`'s elevated `C1` chance agreement (`86.5%` at `±6h`) even though `SEEDS` has `1.66×` more events/day.
+
+### 9.5 Updated L7 Disagreement Case Candidates (`Cohort C`, `n = 416`, `±2h`)
+
+- `ALL_CATALOGS_MATCHED`: **201** | `EXT_ONLY_MISSED_BY_E12`: **98** | `MIXED_PARTIAL`: **84** | `NONE_MATCHED`: **17** | `ONLY_E12`: **16** (`l7_disagreement_case_candidates.csv`).
+
+### 9.6 Reproducibility
+
+```bash
+cd ~/stereo_cor2_lasco
+source ~/stereo_cor2_demo_light/.venv/bin/activate
+PYTHONPATH=. python scripts/run_l6b_extended_comparison.py --n-perm 1000 --n-boot 1000
+PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_matching.py tests/test_l4_validation.py tests/test_l5_robustness.py tests/test_l6_external_catalog.py tests/test_l6b_extended.py
+```
+
+Total runtime: **21.4 s** (14/14 unit tests passing in `1.22s`). Results under `results/l6b_extended_external_catalog_comparison_001/`.
