@@ -497,3 +497,61 @@ PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_mat
 ```
 
 Total runtime: **21.4 s** (14/14 unit tests passing in `1.22s`). Results under `results/l6b_extended_external_catalog_comparison_001/`.
+
+---
+
+## 10. Phase L7 — Qualitative CME Event Investigation & Quiet-Period Detection Audit
+
+### 10.1 Preliminary Verification & Scope
+
+- `daily_availability.csv` status (`PARSED`) reflects successful catalog acquisition, **not** independent spacecraft uptime logs; `e12_rd_pairs` reflects actual processed STEREO-A COR2 RD pairs.
+- `common_events_primary.csv` contains **only** `event_type == 'CME'` (0 Flow rows).
+- **Human visual review status**: `PENDING_HUMAN_VISUAL_REVIEW` (`human_visual_review_completed = false`). No local annual RD arrays were downloaded; exact selective retrieval entries are recorded in `selective_rd_retrieval_manifest.csv` and blinded review fields in `case_review_sheet.csv` (external catalog agreement intentionally hidden).
+
+### 10.2 L7-A — Reference-Centered Timing Recovery (`EXT_ONLY_MISSED_BY_E12`, `n = 98` at `±2h`)
+
+Of the **98** Cohort C reference events matched by external catalogs but missed by `E12_IDENTITY` within `±2h`:
+- `±3h`: **`29/98`** (29.6%)
+- `±6h`: **`67/98`** (68.4%)
+- `±12h`: **`89/98`** (90.8%)
+- `±24h`: **`97/98`** (99.0%)
+- `>24h`: only **`1/98`** (1.0%)
+
+This confirms that the vast majority of `±2h` E12 misses represent **cross-spacecraft onset timing disagreements**, not complete absence of nearby detections.
+
+### 10.3 L7-B — Pipeline-Centered External Support (`8,160` E12 Identity Events in Cohort C)
+
+| Support Pattern | `±2h` Events (%) | `±6h` Events (%) |
+|---|---:|---:|
+| `E12_ONLY_0_EXT` | **2,739** (33.6%) | **1,266** (15.5%) |
+| `ONE_EXTERNAL` | 2,116 (25.9%) | 1,288 (15.8%) |
+| `TWO_EXTERNAL` | 1,470 (18.0%) | 1,477 (18.1%) |
+| `ALL_3_EXTERNAL` | 1,835 (22.5%) | **4,129** (50.6%) |
+
+### 10.4 L7-C — Quiet-Period Detection Audit (Key Physical Finding!)
+
+Comparing `E12_IDENTITY` events across externally quiet (`0` CACTus/SEEDS/MVCC events) vs active days in Cohort C (`2,699` observed days):
+
+| External Activity Regime | Days | E12 Events | Duration (min) | Pixels | **Width (deg)** | **Max Front (R☉)** | **Median Speed (km/s)** | **Speed Fit R²** |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Externally Quiet (`0 ext`)** | 476 | **636** | **120** | **1,001** | **99.2°** | **5.63** | **3.9** | **0.151** |
+| Low (`1–2 ext`) | 480 | 889 | 120 | 1,035 | 86.5° | 6.51 | 17.0 | 0.245 |
+| Moderate (`3–4 ext`) | 323 | 811 | 150 | 1,271 | 75.3° | 7.55 | 54.0 | 0.317 |
+| **High (`≥5 ext`)** | 1,420 | **5,824** | **180** | **1,818** | **64.8°** | **8.89** | **88.7** | **0.446** |
+
+> **Diagnostic Interpretation**: On externally quiet days, `E12_IDENTITY` events are systematically **shorter, smaller, *wider* (`99.2°` vs `64.8°`), reach lower heights (`5.63` vs `8.89 R☉`), are virtually stationary (`3.9` vs `88.7 km/s`), and show `3×` weaker radial-motion linearity (`R² = 0.151` vs `0.446`)**. This is consistent with diffuse background, streamer, or low-coherence noise-like detections entering the catalog upstream of Recovery — directly explaining the L6b finding of quasi-uniform daily counts (`VMR = 1.48`, only `9.1%` zero-event days) and elevated `C1` chance agreement (`86.5%` at `±6h`).
+
+### 10.5 L7-D & L7-E — Stratified Case Sample, Fragmentation Candidates & Reproducibility
+
+- **Stratified case sample (`seed = 42`)**: **`60` unique cases** (`EXTERNALLY_QUIET_0`: 15, `EXT_ONLY_MISSED_BY_E12`: 12, `ONLY_E12`: 8, `MIXED_PARTIAL`: 8, `NONE_MATCHED`: 6, `ALL_CATALOGS_MATCHED`: 6, `HIGH_ACTIVITY_GE5`: 5).
+- **1:N fragmentation candidates (`±2h`)**: **`88` reference events** with `>1` E12 candidate within `±2h`.
+- **Reproducibility**:
+
+```bash
+cd ~/stereo_cor2_lasco
+source ~/stereo_cor2_demo_light/.venv/bin/activate
+PYTHONPATH=. python scripts/run_l7_investigation.py --seed 42
+PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_matching.py tests/test_l4_validation.py tests/test_l5_robustness.py tests/test_l6_external_catalog.py tests/test_l6b_extended.py tests/test_l7_investigation.py
+```
+
+Total runtime: **2.3 s** (16/16 unit tests passing in `1.47s`). All tables, rubric, blinded review sheet, and 4 figures saved under `results/l7_qualitative_event_investigation_001/`.
