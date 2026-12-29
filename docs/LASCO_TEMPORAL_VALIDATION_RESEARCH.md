@@ -684,3 +684,26 @@ Continuing from `0d443f7`, a read-only, memory-mapped server-side extraction pip
   - Extracted via DMLab `/home/dyoo12/micromamba/envs/cor2/bin/python` in **4.45 s** → **130 frames, 18.78 MiB** compressed lossless NPZ.
   - All sparse family mask shapes and orientations verified (`0` alignment mismatches).
   - Human review sheet (`review/human_review_sheet.csv`) leaves all judgment fields blank (`PENDING_HUMAN_REVIEW`).
+
+## 16. Phase L7-H2 — Full 135-Case Extraction, Visualization & Blinded HTML Review UI
+
+Continuing from `81f33be`, the complete primary visual review queue was selectively extracted from DMLab, verified, rendered, and packaged into a standalone local HTML review interface.
+
+- **Extraction (`server_extract_rd_frames.py` via DMLab `/home/dyoo12/micromamba/envs/cor2/bin/python`)**:
+  - **16/16** annual runs (`2007–2018`, `2020–2023`), **3,142** unique RD frames, **451.93 MiB** compressed lossless NPZ in **109.59 s**.
+  - SHA256 verification: **16/16 OK (`checksums_all_ok: true`)**.
+- **Integrity & Alignment Audit (`scripts/audit_l7h2_extraction.py`)**:
+  - `timestamp_mismatches = 0`, `pair_index_mismatches = 0` across all 3,142 frames.
+  - `n_family_alignments_audited = 431`, `n_alignment_shape_mismatches = 0`.
+  - Rendered **135 / 135** cases (`0` missing) in **441.17 s**.
+- **Storage Breakdown (`1,012.25 MiB` total)**:
+  - Extracted NPZs: **451.92 MiB**
+  - RD-only contact sheets: **152.09 MiB**
+  - Segmentation contact sheets: **147.96 MiB**
+  - GIF animations: **241.45 MiB**
+  - Kinematic plots: **18.09 MiB**
+  - Metadata & HTML UI: **0.73 MiB**
+- **Blinded HTML Review Interface (`scripts/build_l7h2_review_html.py`)**:
+  - Output: `results/l7_case_visualization_001/review/index.html` (`101,153 bytes`, standalone `file://`).
+  - Organizes all 135 cases into **10 prioritized review groups**, hides external catalog / pipeline context behind a reveal toggle, supports RD-only / Segmentation / GIF / Kinematics tabs, blank localStorage-backed human review fields, and **CSV/JSON export**.
+  - `human_visual_review_completed: false`.
