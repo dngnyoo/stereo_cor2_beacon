@@ -373,3 +373,64 @@ PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_mat
 ```
 
 Total runtime: **42.8 s** (11/11 unit tests passing in `1.39s`). All 13 CSV/JSON tables and 8 figures saved under `results/l5_methodology_robustness_001/`.
+
+---
+
+## 8. Phase L6 — Multi-Year External Catalog Comparison (Verified Local Common Coverage)
+
+### 8.1 External Catalog Inventory & Coverage Limits
+
+Verified local `STEREO-A COR2` external catalogs (no `STEREO-B` or `LASCO` mixed in):
+
+| Catalog | Local Events | Verified Periods | Missing in 2007–2023 |
+|---|---:|---|---|
+| **CACTus** (`ROB_CACTus_COR2A`) | 1,095 | `2009-12-14..18`, `2010-12`, `2011` full | `2007–2009` (excl Dec 14–18), `2010` (excl Dec), `2012–2023` |
+| **SEEDS** (`GMU_SEEDS_COR2A`) | 1,716 | `2009-12-14..18`, `2010-12`, `2011` full | same |
+| **MVCC** (`MVCC_CORSET_A`) | 210 | `2009-12-14..18`, `2010-12`, `2011` full | same |
+
+- **Spacecraft geometry limitation**: `observation_geometry.csv` contains `rsun_arcsec`, `target_arcsec_per_pixel`, `rsun_px`, and `source_sha256`, **not** STEREO-A/SOHO heliocentric longitude separation angle. Separation angles were therefore **not** inferred from CPA differences.
+- **Exact assignment audit**: **`0` approximate/fallback components across all 35 `(method, window)` pairs** (100% exact Hungarian maximum-cardinality minimum-total-absolute-offset assignment).
+
+### 8.2 All-Catalog Common Cohort (`Cohort C`, `n = 62`, `401` Observed Days)
+
+Using **shared `C1` coverage-aware null realizations (`n_perm = 1,000`, `seed = 42`)** identical across all five methods:
+
+| Method | Events (per obs day) | `±2h` Obs / Cons 1:1 / C1 Chance / **Excess** / Adj | `±6h` Obs / Cons 1:1 / C1 Chance / **Excess** / Adj | Median Δt (`±2h`) |
+|---|---:|---:|---:|---:|
+| **E12 Identity** | 1,435 (3.58) | 69.4% / 67.7% / 50.3% / **+19.1%p** / 38.4% | 95.2% / 93.6% / 86.1% / **+9.1%p** / 65.3% | +12.3 m |
+| **E12 R1** | 1,439 (3.59) | 69.4% / 67.7% / 50.3% / **+19.0%p** / 38.3% | 95.2% / 93.6% / 86.1% / **+9.1%p** / 65.3% | +12.3 m |
+| **CACTus** | 1,095 (2.73) | 74.2% / 74.2% / 34.1% / **+40.1%p** / 60.9% | 88.7% / 88.7% / 68.8% / **+19.9%p** / 63.8% | +20.9 m |
+| **SEEDS** | 1,716 (4.28) | 85.5% / 82.3% / 50.1% / **+35.4%p** / 70.9% | 96.8% / 96.8% / 76.8% / **+20.0%p** / 86.1% | +29.9 m |
+| **MVCC** | 210 (0.52) | 43.6% / 38.7% / 9.0% / **+34.6%p** / 38.0% | 56.5% / 51.6% / 24.1% / **+32.3%p** / 42.6% | +35.9 m |
+
+### 8.3 Paired Differences (`E12 Identity − External`, 95% Month-Bootstrap CI, `n_boot = 1,000`)
+
+- **vs `E12 R1`**: `±2h` `Δobs = 0.0%p` (`both=43, neither=19`); `±6h` `Δobs = 0.0%p` (`both=59, neither=3`).
+- **vs `CACTus`**: `±2h` `Δobs = -4.8%p [-22.6, +11.9]`, `Δadj = -22.5%p [-54.5, +6.0]`; `±6h` `Δobs = +6.5%p [-6.3, +17.4]`, `Δadj = +1.5%p [-57.7, +50.6]`.
+- **vs `SEEDS`**: `±2h` `Δobs = -16.1%p [-27.1, -3.0]`, `Δadj = -32.5%p [-54.7, -6.2]`; `±6h` `Δobs = -1.6%p [-9.4, +4.2]`, `Δadj = -20.8%p [-71.7, +14.9]`.
+- **vs `MVCC`**: `±2h` `Δobs = +25.8%p [+6.5, +47.5]`, `Δadj = +0.4%p [-30.9, +33.2]`; `±6h` `Δobs = +38.7%p [+21.2, +52.8]`, `Δadj = +22.7%p [-27.4, +62.2]`.
+
+### 8.4 Phase L7 Disagreement Case Candidates (`±2h`, `Cohort C`, `n = 62`)
+
+- `MIXED_PARTIAL`: **22**
+- `ALL_CATALOGS_MATCHED`: **19**
+- `EXT_ONLY_MISSED_BY_E12`: **15**
+- `NONE_MATCHED`: **4**
+- `ONLY_E12`: **2**
+
+Saved to `results/l6_external_catalog_full_overlap_001/l7_disagreement_case_candidates.csv`.
+
+### 8.5 Key Scientific Insight & Reproducibility
+
+- **`SEEDS` has higher event density (`4.28/day`) than `E12 Identity` (`3.58/day`), yet lower `C1` chance agreement at `±6h` (`76.8%` vs `86.1%`)** because `SEEDS` events cluster more tightly in storm bursts whereas `E12 Identity` spreads more uniformly across quiet days.
+- At `±24h`, `CACTus` `A_adjusted` drops to `-100%` (unclipped) due to denominator saturation (`1 - A_chance → 0`), reinforcing that wide windows (`±24h`) are unsuitable for ranking.
+- Reproducibility:
+
+```bash
+cd ~/stereo_cor2_lasco
+source ~/stereo_cor2_demo_light/.venv/bin/activate
+PYTHONPATH=. python scripts/run_l6_external_catalog_comparison.py --n-perm 1000 --n-boot 1000
+PYTHONPATH=. pytest -q tests/test_lasco_cdaw_parser.py tests/test_l3_cme_seg_matching.py tests/test_l4_validation.py tests/test_l5_robustness.py tests/test_l6_external_catalog.py
+```
+
+Total runtime: **5.6 s** (13/13 unit tests passing in `1.20s`).
